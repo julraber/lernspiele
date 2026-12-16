@@ -9,6 +9,13 @@ import { renderBuilder } from './builder.js';
 import { renderDuel } from './duel.js';
 
 const view = document.getElementById('view');
+
+// In der Lernspiele-Übersicht eingebettet: deren Leiste hat schon den Weg zurück
+try {
+  if (window.top !== window.self) document.documentElement.classList.add('embedded');
+} catch {
+  document.documentElement.classList.add('embedded');
+}
 let cleanup = () => {};
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

@@ -3,10 +3,19 @@
 Startseite für alle Lernspiele. Jedes Spiel liegt in einem eigenen Ordner mit einer eigenen `index.html`.
 
 ```
-index.html        ← Startseite (Spieleliste steht oben in dieser Datei)
+index.html        ← Startseite (Spieleliste und Musik stehen oben in dieser Datei)
 404.html          ← Seite für falsche Links
+musik/            ← hier die Musikdatei ablegen
 schneeroboter/    ← erstes Spiel
 ```
+
+## Hintergrundmusik
+
+Die Lieder liegen im Ordner `musik/` und stehen in `index.html` in der Liste `MUSIK.dateien`. Sie laufen nacheinander und danach wieder von vorn. Ein neues Lied: MP3 in den Ordner legen und eine Zeile wie `'musik/winter.mp3',` ergänzen. Fehlt eine Datei, wird sie übersprungen. Fehlen alle, bleibt die Seite still und der Regler wird ausgeblendet.
+
+Die Spiele öffnen sich innerhalb der Startseite, deshalb läuft die Musik beim Wechsel ins Spiel einfach weiter. Browser spielen Ton erst nach dem ersten Klick ab. Ob die Musik an oder aus ist und wie laut, merkt sich der Browser.
+
+Achte bei der Musik auf die Rechte: Für eine öffentliche Seite eignet sich freie Musik, zum Beispiel unter einer Creative-Commons-Lizenz.
 
 ## Neues Spiel eintragen
 

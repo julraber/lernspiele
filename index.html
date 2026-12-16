@@ -14,7 +14,19 @@
 
 const SEITE = {
   titel: 'Lernspiele',
+  willkommen: 'Willkommen',
+  willkommenText: 'Hier kannst du spielerisch lernen: mit Rätseln, Spielen und Übungen für deinen Unterricht.',
   text: 'Spiele und Übungen für den Unterricht von Klasse 5 bis 12. Wähle deine Klassenstufe, dann siehst du, was zu dir passt.',
+};
+
+/* Hintergrundmusik: die Lieder in den Ordner "musik" legen und hier eintragen.
+   Sie laufen nacheinander und danach wieder von vorn. Fehlt eine Datei, wird sie übersprungen. */
+const MUSIK = {
+  dateien: [
+    'musik/cozy-learning-groove-1.mp3',
+    'musik/cozy-learning-groove-2.mp3',
+  ],
+  lautstaerke: 0.3,                    // Startlautstärke: 0 = aus, 1 = volle Lautstärke
 };
 
 const SPIELE = [
@@ -170,6 +182,45 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 .empty b { display: block; margin-bottom: 4px; color: var(--text); font-size: 17px; font-weight: 600; }
 .empty button { margin-top: 16px; height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font-weight: 500; }
 
+/* Musik */
+.head-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.music { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.music-btn { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-2); transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.music-btn:hover { background: var(--raised); color: var(--text); }
+.music.off .music-btn { color: var(--muted); }
+.music input[type='range'] { width: 84px; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.music.off input[type='range'] { opacity: 0.45; }
+
+/* Willkommensseite */
+.welcome { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: rgba(245, 246, 248, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade 240ms var(--ease); }
+.welcome.leaving { opacity: 0; transition: opacity 220ms var(--ease); }
+.welcome-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(400px, 100%); padding: 40px 32px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 24px 64px rgba(19, 32, 51, 0.14); text-align: center; animation: rise 360ms var(--ease) both; }
+.brand-mark.big { width: 56px; height: 56px; padding: 9px; gap: 6px; border-radius: 14px; margin-bottom: 8px; }
+.brand-mark.big i { border-radius: 4px; }
+.welcome-box h2 { font: 600 32px/1.1 var(--round); letter-spacing: -0.02em; }
+.welcome-box p { color: var(--text-2); max-width: 30ch; }
+.welcome-go { width: 100%; height: 52px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 600 18px/1 var(--round); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.welcome-go:hover { background: #22324a; }
+.welcome-go:active { transform: scale(0.98); }
+.welcome-note { margin-top: 4px; font-size: 13px; color: var(--muted) !important; }
+.welcome-quiet { padding: 6px 8px; border: 0; background: none; color: var(--muted); font-size: 14px; }
+.welcome-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Spiel in der Seite */
+.player { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
+.player-bar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 12px; background: var(--ink); color: #fff; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease); }
+.back-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.player-title { font: 600 15px/1 var(--round); color: rgba(255, 255, 255, 0.8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player-slot { margin-left: auto; }
+.player .music { height: 32px; background: rgba(255, 255, 255, 0.1); border-color: transparent; }
+.player .music-btn { color: #fff; }
+.player .music-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.player .music.off .music-btn { color: rgba(255, 255, 255, 0.6); }
+.player .music input[type='range'] { accent-color: #fff; }
+.player iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 860px) {
@@ -177,6 +228,9 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
   .head { padding: 32px 0 20px; }
   h1 { font-size: 40px; }
   .lead { font-size: 16px; }
+  .head-top { align-items: flex-start; }
+  .music input[type='range'] { width: 64px; }
+  .back-btn span { display: none; }
   .search { margin-left: 0; width: 100%; }
   .search input { width: 100%; }
   .filters { position: static; }
@@ -190,7 +244,13 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 </head>
 <body>
 <header class="head wrap">
+  <div class="head-top">
   <h1 id="title"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="title-text"></span></h1>
+  <div class="music" id="music" hidden>
+    <button type="button" class="music-btn" id="music-btn"></button>
+    <input type="range" id="music-vol" min="0" max="100" step="1" aria-label="Lautstärke der Musik">
+  </div>
+  </div>
   <p class="lead" id="lead"></p>
 </header>
 
@@ -209,6 +269,29 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
       <input id="q" type="search" placeholder="Suchen" aria-label="Spiele durchsuchen" autocomplete="off">
     </label>
   </div>
+</div>
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-box">
+    <span class="brand-mark big" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <h2 id="welcome-title"></h2>
+    <p id="welcome-text"></p>
+    <button type="button" class="welcome-go" id="welcome-go">Los geht's</button>
+    <p class="welcome-note" data-music hidden>Mit dem Klick startet die Musik. Ausschalten kannst du sie oben rechts.</p>
+    <button type="button" class="welcome-quiet" id="welcome-quiet" data-music hidden>Ohne Musik starten</button>
+  </div>
+</div>
+
+<div class="player" id="player" hidden>
+  <div class="player-bar">
+    <button type="button" class="back-btn" id="close">
+      <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      <span>Alle Lernspiele</span>
+    </button>
+    <span class="player-title" id="player-title"></span>
+    <div class="player-slot" id="music-slot"></div>
+  </div>
+  <iframe id="frame" title="Spiel" allow="fullscreen; clipboard-write; autoplay"></iframe>
 </div>
 
 <main class="wrap">
@@ -270,6 +353,7 @@ const subjects = document.getElementById('subjects');
 if (faecher.length < 2) document.getElementById('subject-group').hidden = true;
 subjects.innerHTML = `<button type="button" class="chip" data-f="">Alle</button>` + faecher.map((f) => `<button type="button" class="chip" data-f="${esc(f)}"><span class="dot" style="background:${farbe(f)}"></span>${esc(f)}</button>`).join('');
 
+const extern = (s) => /^[a-z]+:/i.test(s.ordner || '');
 function link(s) {
   return s.ordner || '#';
 }
@@ -281,7 +365,7 @@ function card(s, n) {
     ? `<div class="cover"><img src="${esc(s.bild)}" alt="" loading="lazy"></div>`
     : `<div class="cover art"><span class="cover-icon">${icon(SYMBOLE[s.symbol] || SYMBOLE.spiel, 34)}</span></div>`;
   const scale = [5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<span class="${k >= s.von && k <= s.bis ? 'on' : ''}">${k}</span>`).join('');
-  return `<a class="game" href="${esc(link(s))}" style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
+  return `<a class="game" href="${esc(link(s))}"${extern(s) ? ' target="_blank" rel="noopener"' : ''} style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
     ${cover}
     <div class="body">
       <span class="tagline"><span class="dot"></span>${esc(s.fach)} · ${range}</span>
@@ -322,6 +406,7 @@ function render() {
 }
 
 function update() {
+  if (current) return;
   const p = new URLSearchParams();
   if (state.klasse) p.set('klasse', state.klasse);
   if (state.fach) p.set('fach', state.fach);
@@ -364,7 +449,169 @@ function checkFolders() {
 const filters = document.getElementById('filters');
 new IntersectionObserver(([e]) => filters.classList.toggle('stuck', e.intersectionRatio < 1), { threshold: [1], rootMargin: '-1px 0px 0px 0px' }).observe(filters);
 
+// ---------- Spiele in der Seite öffnen, damit die Musik weiterläuft ----------
+const player = document.getElementById('player');
+const frame = document.getElementById('frame');
+const musicEl = document.getElementById('music');
+const headTop = document.querySelector('.head-top');
+let current = null;
+
+function openGame(s) {
+  current = s;
+  document.getElementById('player-title').textContent = s.titel;
+  frame.title = s.titel;
+  frame.src = s.ordner;
+  player.hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('music-slot').append(musicEl);
+  document.title = `${s.titel} · ${SEITE.titel}`;
+  // Adresse anpassen, damit man den Link zu einem Spiel weitergeben kann
+  history.replaceState(null, '', location.pathname + '?spiel=' + encodeURIComponent(s.ordner));
+}
+frame.addEventListener('load', () => {
+  if (current) frame.focus();
+});
+
+function closeGame() {
+  current = null;
+  player.hidden = true;
+  frame.removeAttribute('src');
+  document.body.style.overflow = '';
+  headTop.append(musicEl);
+  document.title = SEITE.titel;
+}
+
+document.getElementById('grid').addEventListener('click', (e) => {
+  const a = e.target.closest('.game');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const s = spiele.find((x) => x.i === Number(a.dataset.i));
+  if (!s || !s.ordner || extern(s)) return;
+  e.preventDefault();
+  openGame(s);
+});
+document.getElementById('close').addEventListener('click', () => {
+  closeGame();
+  update();
+});
+window.addEventListener('popstate', () => {
+  const sp = new URLSearchParams(location.search).get('spiel');
+  const s = sp && spiele.find((x) => x.ordner === sp);
+  if (s) openGame(s);
+  else if (current) closeGame();
+});
+
+// ---------- Hintergrundmusik ----------
+const ICON_ON = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>';
+const ICON_OFF = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>';
+const MKEY = 'lernspiele-musik';
+let musik = { an: true, lautstaerke: Number(MUSIK.lautstaerke) || 0.3 };
+try {
+  musik = { ...musik, ...JSON.parse(localStorage.getItem(MKEY)) };
+} catch {}
+const audio = new Audio();
+audio.loop = false;
+audio.preload = 'auto';
+audio.volume = Math.min(1, Math.max(0, musik.lautstaerke));
+const btn = document.getElementById('music-btn');
+const vol = document.getElementById('music-vol');
+vol.value = Math.round(audio.volume * 100);
+
+function drawMusic() {
+  const on = musik.an && audio.volume > 0;
+  musicEl.classList.toggle('off', !on);
+  btn.innerHTML = icon(on ? ICON_ON : ICON_OFF, 18);
+  btn.setAttribute('aria-label', on ? 'Musik ausschalten' : 'Musik einschalten');
+  btn.title = on ? 'Musik aus' : 'Musik an';
+}
+function saveMusic() {
+  try {
+    localStorage.setItem(MKEY, JSON.stringify(musik));
+  } catch {}
+}
+function playIfWanted() {
+  if (musik.an && audio.volume > 0 && audio.paused) audio.play().catch(() => {});
+}
+btn.addEventListener('click', () => {
+  musik.an = !(musik.an && audio.volume > 0);
+  if (musik.an && audio.volume === 0) {
+    audio.volume = 0.3;
+    vol.value = 30;
+    musik.lautstaerke = 0.3;
+  }
+  if (musik.an) playIfWanted();
+  else audio.pause();
+  saveMusic();
+  drawMusic();
+});
+vol.addEventListener('input', () => {
+  audio.volume = vol.value / 100;
+  musik.lautstaerke = audio.volume;
+  if (audio.volume > 0 && !musik.an) musik.an = true;
+  if (audio.volume === 0) audio.pause();
+  else playIfWanted();
+  saveMusic();
+  drawMusic();
+});
+// Browser erlauben Ton erst nach dem ersten Klick oder Tastendruck
+['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => {
+  if (!musicEl.contains(e.target)) playIfWanted();
+}, { capture: true }));
+// Willkommensseite: ihr Klick erlaubt dem Browser auch die Musik
+const welcome = document.getElementById('welcome');
+document.getElementById('welcome-title').textContent = SEITE.willkommen || SEITE.titel;
+document.getElementById('welcome-text').textContent = SEITE.willkommenText || '';
+document.getElementById('welcome-go').focus();
+function closeWelcome() {
+  welcome.classList.add('leaving');
+  setTimeout(() => (welcome.hidden = true), 220);
+  if (current) frame.focus();
+}
+document.getElementById('welcome-go').addEventListener('click', () => {
+  musik.an = true;
+  if (audio.volume === 0) {
+    audio.volume = 0.3;
+    vol.value = 30;
+  }
+  playIfWanted();
+  saveMusic();
+  drawMusic();
+  closeWelcome();
+});
+document.getElementById('welcome-quiet').addEventListener('click', () => {
+  musik.an = false;
+  audio.pause();
+  saveMusic();
+  drawMusic();
+  closeWelcome();
+});
+
+audio.addEventListener('canplay', () => {
+  musicEl.hidden = false;
+  welcome.querySelectorAll('[data-music]').forEach((e) => (e.hidden = false));
+  if (welcome.hidden) playIfWanted();
+}, { once: true });
+// Lieder nacheinander abspielen, danach wieder von vorn
+const lieder = [].concat(MUSIK.dateien || [], MUSIK.datei || []).filter(Boolean);
+let lied = 0;
+let kaputt = 0;
+function naechstes() {
+  lied = (lied + 1) % lieder.length;
+  audio.src = lieder[lied];
+  playIfWanted();
+}
+audio.addEventListener('ended', naechstes);
+audio.addEventListener('playing', () => (kaputt = 0));
+audio.addEventListener('error', () => {
+  kaputt++;
+  if (kaputt >= lieder.length) musicEl.hidden = true;
+  else naechstes();
+});
+if (lieder.length) audio.src = lieder[0];
+drawMusic();
+
 render();
+const start = spiele.find((x) => x.ordner === params.get('spiel'));
+if (start) openGame(start);
 </script>
 </body>
 </html>

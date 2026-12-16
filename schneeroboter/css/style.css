@@ -97,6 +97,8 @@ button { cursor: pointer; }
   text-decoration: none;
   transition: background-color 150ms var(--ease), color 150ms var(--ease);
 }
+.embedded .hub-link { display: none; }
+.embedded .star-total { margin-left: auto; }
 .hub-link:hover { background: var(--raised); color: var(--text); }
 .star-total {
   display: flex;
