@@ -103,7 +103,7 @@ button { cursor: pointer; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 
 /* Kopf */
-.head { padding: 56px 0 32px; }
+.head { padding-top: 56px; padding-bottom: 32px; }
 .brand-mark { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 0.8em; height: 0.8em; padding: 0.12em; border-radius: 0.2em; background: var(--ink); flex: none; }
 .brand-mark i { border-radius: 3px; background: #fff; }
 .brand-mark i:nth-child(1) { background: #f2b14c; }
@@ -184,11 +184,11 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 
 /* Musik */
 .head-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.music { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.music { display: flex; align-items: center; gap: 8px; width: 240px; height: 40px; padding: 0 14px 0 5px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); flex: none; }
 .music-btn { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-2); transition: background-color 150ms var(--ease), color 150ms var(--ease); }
 .music-btn:hover { background: var(--raised); color: var(--text); }
 .music.off .music-btn { color: var(--muted); }
-.music input[type='range'] { width: 84px; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.music input[type='range'] { flex: 1; min-width: 0; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }
 .music.off input[type='range'] { opacity: 0.45; }
 
 /* Willkommensseite */
@@ -214,7 +214,7 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 .back-btn:hover { background: rgba(255, 255, 255, 0.18); }
 .player-title { font: 600 15px/1 var(--round); color: rgba(255, 255, 255, 0.8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .player-slot { margin-left: auto; }
-.player .music { height: 32px; background: rgba(255, 255, 255, 0.1); border-color: transparent; }
+.player .music { width: 200px; height: 32px; background: rgba(255, 255, 255, 0.1); border-color: transparent; }
 .player .music-btn { color: #fff; }
 .player .music-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .player .music.off .music-btn { color: rgba(255, 255, 255, 0.6); }
@@ -225,18 +225,29 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 
 @media (max-width: 860px) {
   .wrap { padding: 0 16px; }
-  .head { padding: 32px 0 20px; }
+  .head { padding-top: 32px; padding-bottom: 20px; }
   h1 { font-size: 40px; }
   .lead { font-size: 16px; }
-  .head-top { align-items: flex-start; }
-  .music input[type='range'] { width: 64px; }
+  .group { width: 100%; }
+  .seg { width: 100%; }
+  .seg button { height: 36px; }
+  .seg button { flex: 1; min-width: 0; padding: 0; }
+  .foot { flex-wrap: wrap; gap: 8px 12px; }
+  .scale span { width: 19px; }
   .back-btn span { display: none; }
   .search { margin-left: 0; width: 100%; }
   .search input { width: 100%; }
   .filters { position: static; }
-  .seg { overflow-x: auto; max-width: calc(100vw - 32px); }
   .group { flex-wrap: wrap; }
 }
+/* Handy und Tablet: Lautstärke regelt man mit den Tasten am Gerät, hier nur an und aus */
+@media (max-width: 860px), (pointer: coarse) {
+  .music, .player .music { width: auto; padding: 0; gap: 0; }
+  .music input[type='range'] { display: none; }
+  .music-btn { width: 38px; height: 38px; border-radius: 9px; }
+  .player .music-btn { width: 32px; height: 32px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
@@ -586,8 +597,6 @@ document.getElementById('welcome-quiet').addEventListener('click', () => {
 });
 
 audio.addEventListener('canplay', () => {
-  musicEl.hidden = false;
-  welcome.querySelectorAll('[data-music]').forEach((e) => (e.hidden = false));
   if (welcome.hidden) playIfWanted();
 }, { once: true });
 // Lieder nacheinander abspielen, danach wieder von vorn
@@ -601,11 +610,18 @@ function naechstes() {
 }
 audio.addEventListener('ended', naechstes);
 audio.addEventListener('playing', () => (kaputt = 0));
+// Regler und Musik-Hinweise gleich zeigen, nicht erst nach dem Laden:
+// Handys laden Musik erst nach der ersten Berührung, sonst verrutscht die Willkommensseite beim Tippen
+function zeigeMusik(an) {
+  musicEl.hidden = !an;
+  welcome.querySelectorAll('[data-music]').forEach((e) => (e.hidden = !an));
+}
 audio.addEventListener('error', () => {
   kaputt++;
-  if (kaputt >= lieder.length) musicEl.hidden = true;
+  if (kaputt >= lieder.length) zeigeMusik(false);
   else naechstes();
 });
+zeigeMusik(lieder.length > 0);
 if (lieder.length) audio.src = lieder[0];
 drawMusic();
 
