@@ -1,13 +1,370 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lernspiele</title>
-    <style>
-      body {
-        background: red;
-      }
-    </style>
-  </head>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernspiele</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23132033'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23f2b14c'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%232a5bd7'/%3E%3C/svg%3E">
+<script>
+/* ==========================================================================
+   HIER BEARBEITEN
+   Jedes Spiel ist ein Eintrag in der Liste SPIELE.
+   Neues Spiel: einen Eintrag kopieren, Komma nicht vergessen, Werte ändern.
+   ========================================================================== */
+
+const SEITE = {
+  titel: 'Lernspiele',
+  text: 'Spiele und Übungen für den Unterricht von Klasse 5 bis 12. Wähle deine Klassenstufe, dann siehst du, was zu dir passt.',
+};
+
+const SPIELE = [
+  {
+    titel: 'Schneeroboter',
+    ordner: 'schneeroboter/',           // Ordner im Repository, in dem die index.html des Spiels liegt (oder eine volle Adresse https://…)
+    beschreibung: 'Programmiere einen Roboter, der Pakete durch Schnee und Glatteis zur Winterstation bringt. Mit Wiederholungen, Fehlersuche und eigenem Kartenbauer.',
+    fach: 'MBI',
+    klassen: [5, 7],                     // von Klasse … bis Klasse …
+    dauer: '45 Min',
+    bild: 'schneeroboter/vorschau.svg',  // optional: Vorschaubild. Ohne Bild wird ein Symbol gezeigt.
+    symbol: 'roboter',                   // optional, siehe Liste SYMBOLE weiter unten
+    sichtbar: true,                      // auf false setzen, um das Spiel auszublenden
+  },
+
+  /* Vorlage zum Kopieren:
+  {
+    titel: 'Name des Spiels',
+    ordner: 'ordnername/',
+    beschreibung: 'Ein bis zwei Sätze, worum es geht.',
+    fach: 'Mathe',
+    klassen: [7, 8],
+    dauer: '20 Min',
+    symbol: 'rechnen',
+    sichtbar: true,
+  },
+  */
+];
+
+/* Farben der Fächer. Fehlt ein Fach, bekommt es automatisch eine Farbe. */
+const FAECHER = {
+  MBI: '#2a5bd7',
+  Informatik: '#0f766e',
+  Mathe: '#c2410c',
+  Deutsch: '#b42318',
+  Englisch: '#0e7490',
+  Physik: '#4f46e5',
+  Chemie: '#15803d',
+  Biologie: '#4d7c0f',
+  Geschichte: '#92400e',
+  Erdkunde: '#0369a1',
+  Musik: '#be185d',
+  Kunst: '#a16207',
+};
+
+/* ===================== Ab hier nichts mehr ändern nötig ===================== */
+</script>
+<style>
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --raised: #eef0f4;
+  --line: rgba(19, 32, 51, 0.1);
+  --line-strong: rgba(19, 32, 51, 0.18);
+  --text: #132033;
+  --text-2: #4a5568;
+  --muted: #64707f;
+  --ink: #132033;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --round: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --sans: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #2a5bd7; outline-offset: 2px; }
+.ic { display: block; flex: none; }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+/* Kopf */
+.head { padding: 56px 0 32px; }
+.brand-mark { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 0.8em; height: 0.8em; padding: 0.12em; border-radius: 0.2em; background: var(--ink); flex: none; }
+.brand-mark i { border-radius: 3px; background: #fff; }
+.brand-mark i:nth-child(1) { background: #f2b14c; }
+.brand-mark i:nth-child(4) { background: #5b8cff; }
+h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--round); letter-spacing: -0.03em; }
+.lead { margin-top: 16px; max-width: 40rem; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+
+/* Filter */
+.filters { position: sticky; top: 0; z-index: 5; padding: 12px 0; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color 150ms var(--ease); }
+.filters.stuck { border-bottom-color: var(--line); }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.group { display: flex; align-items: center; gap: 8px; }
+.group-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.seg { display: flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--raised); border: 1px solid var(--line); }
+.seg button {
+  min-width: 36px; height: 34px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--text-2); font-weight: 500; font-variant-numeric: tabular-nums;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed='true'] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(19, 32, 51, 0.12), inset 0 0 0 1px var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text-2); font-size: 14px; font-weight: 500;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+}
+.chip:hover { border-color: var(--line-strong); color: var(--text); }
+.chip[aria-pressed='true'] { border-color: var(--text); color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.search { position: relative; margin-left: auto; }
+.search .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input {
+  width: 240px; height: 40px; padding: 0 12px 0 38px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card);
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.search input:focus { outline: none; border-color: #2a5bd7; box-shadow: 0 0 0 3px rgba(42, 91, 215, 0.16); }
+.search input::placeholder { color: var(--muted); }
+
+/* Karten */
+.meta-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 24px 0 16px; font-size: 14px; color: var(--muted); }
+.meta-row b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding-bottom: 64px; }
+.game {
+  --c: #2a5bd7;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-decoration: none;
+  box-shadow: 0 1px 2px rgba(19, 32, 51, 0.04);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease), transform 160ms var(--ease);
+  animation: rise 360ms var(--ease) both;
+}
+.game:hover { border-color: var(--line-strong); box-shadow: 0 8px 24px rgba(19, 32, 51, 0.08); transform: translateY(-2px); }
+.game:active { transform: scale(0.99); }
+.cover { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--c) 10%, #fff); }
+.cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover.art { display: grid; place-items: center; background-image: radial-gradient(color-mix(in srgb, var(--c) 22%, transparent) 1.5px, transparent 1.6px); background-size: 18px 18px; }
+.cover-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: var(--c); color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 8px 20px color-mix(in srgb, var(--c) 30%, transparent); transform: rotate(-4deg); }
+.body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 20px; }
+.tagline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.tagline .dot { background: var(--c); }
+.game h2 { font: 600 22px/1.2 var(--round); letter-spacing: -0.01em; }
+.desc { color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.foot { display: flex; align-items: center; gap: 16px; margin-top: auto; padding-top: 12px; }
+.scale { display: flex; gap: 3px; }
+.scale span {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+  background: var(--raised); color: var(--muted); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.scale span.on { background: var(--c); color: #fff; }
+.dur { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.go { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--raised); color: var(--text); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.game:hover .go { background: var(--c); color: #fff; }
+.missing { font-size: 12px; color: #b42318; }
+
+.empty { padding: 64px 24px; text-align: center; color: var(--text-2); border: 1.5px dashed var(--line-strong); border-radius: 16px; grid-column: 1 / -1; }
+.empty b { display: block; margin-bottom: 4px; color: var(--text); font-size: 17px; font-weight: 600; }
+.empty button { margin-top: 16px; height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font-weight: 500; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 860px) {
+  .wrap { padding: 0 16px; }
+  .head { padding: 32px 0 20px; }
+  h1 { font-size: 40px; }
+  .lead { font-size: 16px; }
+  .search { margin-left: 0; width: 100%; }
+  .search input { width: 100%; }
+  .filters { position: static; }
+  .seg { overflow-x: auto; max-width: calc(100vw - 32px); }
+  .group { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+<header class="head wrap">
+  <h1 id="title"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="title-text"></span></h1>
+  <p class="lead" id="lead"></p>
+</header>
+
+<div class="filters" id="filters">
+  <div class="wrap filter-row">
+    <div class="group" role="group" aria-label="Klasse">
+      <span class="group-label">Klasse</span>
+      <div class="seg" id="classes"></div>
+    </div>
+    <div class="group" role="group" aria-label="Fach" id="subject-group">
+      <span class="group-label">Fach</span>
+      <div class="chips" id="subjects"></div>
+    </div>
+    <label class="search">
+      <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="Suchen" aria-label="Spiele durchsuchen" autocomplete="off">
+    </label>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="meta-row" aria-live="polite"><span id="count"></span></div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<script>
+const SYMBOLE = {
+  roboter: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  rechnen: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
+  buch: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  sprache: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+  globus: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  karte: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+  labor: '<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>',
+  atom: '<circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.52-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.52 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>',
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  musik: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  kunst: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+  geschichte: '<line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+  idee: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  spiel: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+};
+const icon = (paths, size) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ARROW = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
+const CLOCK = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
+const ERSATZ = ['#2a5bd7', '#0f766e', '#c2410c', '#be185d', '#4d7c0f', '#0369a1', '#a16207', '#b42318'];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+function farbe(fach) {
+  if (FAECHER[fach]) return FAECHER[fach];
+  let h = 0;
+  for (const ch of String(fach)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return ERSATZ[h % ERSATZ.length];
+}
+
+const spiele = SPIELE.filter((s) => s && s.sichtbar !== false).map((s, i) => {
+  const k = Array.isArray(s.klassen) ? s.klassen : [s.klassen ?? 5, s.klassen ?? 12];
+  return { ...s, i, von: Number(k[0]) || 5, bis: Number(k[k.length - 1]) || Number(k[0]) || 12, fach: s.fach || 'Sonstiges' };
+});
+const faecher = [...new Set(spiele.map((s) => s.fach))];
+
+// Filter aus der Adresse lesen: ?klasse=6&fach=MBI (so kann man einen fertigen Link weitergeben)
+const params = new URLSearchParams(location.search);
+const state = {
+  klasse: Number(params.get('klasse')) || 0,
+  fach: faecher.includes(params.get('fach')) ? params.get('fach') : '',
+  q: '',
+};
+
+document.title = SEITE.titel;
+document.getElementById('title-text').textContent = SEITE.titel;
+document.getElementById('lead').textContent = SEITE.text;
+
+const classes = document.getElementById('classes');
+classes.innerHTML = ['Alle', 5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<button type="button" data-k="${k === 'Alle' ? 0 : k}">${k}</button>`).join('');
+const subjects = document.getElementById('subjects');
+if (faecher.length < 2) document.getElementById('subject-group').hidden = true;
+subjects.innerHTML = `<button type="button" class="chip" data-f="">Alle</button>` + faecher.map((f) => `<button type="button" class="chip" data-f="${esc(f)}"><span class="dot" style="background:${farbe(f)}"></span>${esc(f)}</button>`).join('');
+
+function link(s) {
+  return s.ordner || '#';
+}
+
+function card(s, n) {
+  const c = farbe(s.fach);
+  const range = s.von === s.bis ? `Klasse ${s.von}` : `Klasse ${s.von} bis ${s.bis}`;
+  const cover = s.bild
+    ? `<div class="cover"><img src="${esc(s.bild)}" alt="" loading="lazy"></div>`
+    : `<div class="cover art"><span class="cover-icon">${icon(SYMBOLE[s.symbol] || SYMBOLE.spiel, 34)}</span></div>`;
+  const scale = [5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<span class="${k >= s.von && k <= s.bis ? 'on' : ''}">${k}</span>`).join('');
+  return `<a class="game" href="${esc(link(s))}" style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
+    ${cover}
+    <div class="body">
+      <span class="tagline"><span class="dot"></span>${esc(s.fach)} · ${range}</span>
+      <h2>${esc(s.titel)}</h2>
+      <p class="desc">${esc(s.beschreibung)}</p>
+      <span class="missing" hidden>Ordner „${esc(s.ordner)}“ nicht gefunden. Ist er schon hochgeladen?</span>
+      <div class="foot">
+        <span class="scale" aria-label="${range}">${scale}</span>
+        ${s.dauer ? `<span class="dur">${icon(CLOCK, 14)}${esc(s.dauer)}</span>` : ''}
+        <span class="go" aria-hidden="true">${icon(ARROW, 18)}</span>
+      </div>
+    </div>
+  </a>`;
+}
+
+function render() {
+  const q = state.q.trim().toLowerCase();
+  const list = spiele.filter(
+    (s) =>
+      (!state.klasse || (state.klasse >= s.von && state.klasse <= s.bis)) &&
+      (!state.fach || s.fach === state.fach) &&
+      (!q || [s.titel, s.beschreibung, s.fach].join(' ').toLowerCase().includes(q)),
+  );
+  classes.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.k) === state.klasse));
+  subjects.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === state.fach));
+  const grid = document.getElementById('grid');
+  grid.innerHTML = list.length
+    ? list.map(card).join('')
+    : `<div class="empty"><b>${spiele.length ? 'Hier passt gerade nichts' : 'Noch keine Spiele eingetragen'}</b>${spiele.length ? 'Probier eine andere Klasse oder ein anderes Fach.' : 'Trag oben in der Datei unter SPIELE dein erstes Spiel ein.'}${spiele.length ? '<br><button type="button" id="reset">Alle Spiele zeigen</button>' : ''}</div>`;
+  document.getElementById('reset')?.addEventListener('click', () => {
+    Object.assign(state, { klasse: 0, fach: '', q: '' });
+    document.getElementById('q').value = '';
+    update();
+  });
+  const n = list.length;
+  document.getElementById('count').innerHTML = `<b>${n}</b> ${n === 1 ? 'Spiel' : 'Spiele'}${state.klasse ? ` für Klasse ${state.klasse}` : ''}${state.fach ? ` in ${esc(state.fach)}` : ''}`;
+  checkFolders();
+}
+
+function update() {
+  const p = new URLSearchParams();
+  if (state.klasse) p.set('klasse', state.klasse);
+  if (state.fach) p.set('fach', state.fach);
+  history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+  render();
+}
+
+classes.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.klasse = Number(b.dataset.k);
+  update();
+});
+subjects.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  state.fach = b.dataset.f;
+  update();
+});
+document.getElementById('q').addEventListener('input', (e) => {
+  state.q = e.target.value;
+  render();
+});
+
+// Prüfen, ob die eingetragenen Ordner wirklich da sind (nur online, nur einmal pro Ordner)
+const checked = new Map();
+function checkFolders() {
+  if (location.protocol === 'file:') return;
+  document.querySelectorAll('.game').forEach((a) => {
+    const s = spiele.find((x) => x.i === Number(a.dataset.i));
+    if (!s.ordner || /^[a-z]+:/i.test(s.ordner)) return;
+    if (!checked.has(s.ordner)) checked.set(s.ordner, fetch(s.ordner, { method: 'HEAD' }).then((r) => r.ok).catch(() => true));
+    checked.get(s.ordner).then((ok) => {
+      const m = a.querySelector('.missing');
+      if (m) m.hidden = ok;
+    });
+  });
+}
+
+const filters = document.getElementById('filters');
+new IntersectionObserver(([e]) => filters.classList.toggle('stuck', e.intersectionRatio < 1), { threshold: [1], rootMargin: '-1px 0px 0px 0px' }).observe(filters);
+
+render();
+</script>
+</body>
 </html>

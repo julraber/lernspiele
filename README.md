@@ -1,0 +1,39 @@
+# Lernspiele
+
+Startseite für alle Lernspiele. Jedes Spiel liegt in einem eigenen Ordner mit einer eigenen `index.html`.
+
+```
+index.html        ← Startseite (Spieleliste steht oben in dieser Datei)
+404.html          ← Seite für falsche Links
+schneeroboter/    ← erstes Spiel
+```
+
+## Neues Spiel eintragen
+
+1. Den Ordner des Spiels hochladen, zum Beispiel `bruchrechnen/` mit einer `index.html` darin.
+2. Auf GitHub `index.html` öffnen, auf den Stift klicken und in der Liste `SPIELE` einen Eintrag ergänzen:
+
+```js
+{
+  titel: 'Bruchrechen-Rallye',
+  ordner: 'bruchrechnen/',
+  beschreibung: 'Brüche kürzen, erweitern und vergleichen.',
+  fach: 'Mathe',
+  klassen: [6, 7],
+  dauer: '20 Min',
+  symbol: 'rechnen',
+  sichtbar: true,
+},
+```
+
+3. Unten auf „Commit changes“ klicken. Nach etwa einer Minute ist das Spiel auf der Seite.
+
+Mögliche Symbole: `roboter`, `rechnen`, `buch`, `sprache`, `globus`, `karte`, `labor`, `atom`, `code`, `musik`, `kunst`, `geschichte`, `idee`, `spiel`. Statt eines Symbols geht auch ein Bild: `bild: 'bruchrechnen/vorschau.png'` (Seitenverhältnis 2 : 1).
+
+Ein Spiel vorübergehend ausblenden: `sichtbar: false`.
+
+## Link nur für eine Klasse
+
+Die Filter stehen in der Adresse. `…/?klasse=6` zeigt nur Spiele für Klasse 6, `…/?klasse=9&fach=Mathe` nur Mathe für Klasse 9. Diesen Link kannst du direkt an eine Klasse weitergeben.
+
+Wenn ein eingetragener Ordner online nicht gefunden wird, zeigt die Karte einen roten Hinweis.
