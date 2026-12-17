@@ -6,7 +6,8 @@ Startseite für alle Lernspiele. Jedes Spiel liegt in einem eigenen Ordner mit e
 index.html        ← Startseite (Spieleliste und Musik stehen oben in dieser Datei)
 404.html          ← Seite für falsche Links
 musik/            ← hier die Musikdatei ablegen
-schneeroboter/    ← erstes Spiel
+schneeroboter/    ← erstes Spiel (MBI)
+woerterwerkstatt/ ← Deutsch, Klasse 5
 ```
 
 ## Hintergrundmusik
@@ -50,6 +51,6 @@ Wenn ein eingetragener Ordner online nicht gefunden wird, zeigt die Karte einen 
 ## Impressum, Datenschutz und Sicherheit
 
 - `rechtliches.html` enthält Impressum und Datenschutzerklärung. Oben in der Datei stehen im Block `ANGABEN` Name, Anschrift und E-Mail. Solange dort noch eckige Klammern stehen, sind die Stellen auf der Seite gelb markiert.
-- Verlinkt ist die Seite oben in der Leiste der Übersicht, in der Leiste über jedem geöffneten Spiel und im Schneeroboter, wenn er direkt aufgerufen wird.
-- `_headers` enthält Sicherheitsregeln für Cloudflare Pages. Strenge Regeln gelten nur für die Übersicht, `rechtliches.html` und `schneeroboter/`. Neue Spiele in anderen Ordnern sind davon nicht betroffen. Die Seite kann nicht in fremde Seiten eingebettet werden.
+- Verlinkt ist die Seite oben links in der Leiste der Übersicht (rechts daneben die Musik), in der Leiste über jedem geöffneten Spiel und in den Spielen, wenn sie direkt aufgerufen werden. In der Übersicht öffnet sie sich innerhalb der Seite, damit die Musik weiterläuft.
+- `_headers` enthält Sicherheitsregeln für Cloudflare Pages. Strenge Regeln gelten nur für die Übersicht, `rechtliches.html`, `schneeroboter/` und `woerterwerkstatt/`. Neue Spiele in anderen Ordnern sind davon nicht betroffen. Die Seite kann nicht in fremde Seiten eingebettet werden.
 - Das Online-Duell lässt sich in `schneeroboter/js/duel.js` mit `ONLINE_DUELL = false` ausblenden. Dann kannst du in `rechtliches.html` den Abschnitt „Online-Duell zu zweit“ löschen.

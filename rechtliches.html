@@ -40,6 +40,7 @@ const ANGABEN = {
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
 a { color: #2a5bd7; text-underline-offset: 2px; }
 :focus-visible { outline: 3px solid #2a5bd7; outline-offset: 2px; }
+.embedded .bar { display: none; }
 .bar { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); }
 .bar-row { display: flex; align-items: center; gap: 24px; max-width: 760px; height: 48px; margin: 0 auto; padding: 0 24px; font-size: 14px; }
 .bar a { color: var(--text-2); text-decoration: none; font-weight: 500; }
@@ -126,6 +127,8 @@ mark { padding: 0 4px; border-radius: 4px; background: #fdecc8; color: #7a4b00; 
 </main>
 
 <script>
+// In der Lernspiele-Übersicht geöffnet: deren Leiste hat schon den Weg zurück
+try { if (window.top !== window.self) document.documentElement.classList.add('embedded'); } catch { document.documentElement.classList.add('embedded'); }
 document.querySelectorAll('[data-feld]').forEach((el) => {
   const wert = String(ANGABEN[el.dataset.feld] || '');
   if (/^\[.*\]$/.test(wert) || !wert) {

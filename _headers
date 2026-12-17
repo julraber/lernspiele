@@ -9,7 +9,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
   Strict-Transport-Security: max-age=31536000
 
-# Strenge Regeln nur für die Übersicht, Impressum/Datenschutz und den Schneeroboter.
+# Strenge Regeln nur für die Übersicht, Impressum/Datenschutz, den Schneeroboter und die Wörterwerkstatt.
 # Neue Spiele in anderen Ordnern sind davon nicht betroffen und laufen wie gewohnt.
 /
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
@@ -22,3 +22,6 @@
 
 /schneeroboter/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+/woerterwerkstatt/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'

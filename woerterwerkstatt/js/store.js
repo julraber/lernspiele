@@ -1,0 +1,56 @@
+// Fortschritt im Browser speichern (localStorage). Keine Daten verlassen das Gerät.
+import { SCENES, CHAPTERS } from './scenes.js';
+
+const KEY = 'woerterwerkstatt-v1';
+
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+export const state = Object.assign({ done: {}, teacher: false }, load());
+
+export function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* privater Modus: dann eben ohne Speichern */
+  }
+}
+
+// ?lehrkraft schaltet alles frei, ?lehrkraft=aus wieder ab, ?neustart löscht den Fortschritt
+const params = new URLSearchParams(location.search);
+if (params.has('lehrkraft')) {
+  state.teacher = params.get('lehrkraft') !== 'aus';
+  save();
+}
+if (params.has('neustart')) {
+  state.done = {};
+  save();
+}
+if (params.has('lehrkraft') || params.has('neustart')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+
+export const isDone = (id) => !!state.done[id];
+export const starsOf = (id) => state.done[id] || 0;
+export const totalStars = () => Object.values(state.done).reduce((a, b) => a + b, 0);
+export const maxStars = () => SCENES.length * 3;
+
+export function finish(id, stars) {
+  state.done[id] = Math.max(state.done[id] || 0, stars);
+  save();
+}
+
+export function isUnlocked(scene) {
+  if (state.teacher) return true;
+  const i = SCENES.indexOf(scene);
+  return i === 0 || isDone(SCENES[i - 1].id);
+}
+
+export const nextScene = () => SCENES.find((s) => !isDone(s.id)) || null;
+export const chapterDone = (ci) => CHAPTERS[ci].scenes.every((s) => isDone(s.id));
+export const baukastenOpen = () => state.teacher || chapterDone(1);
