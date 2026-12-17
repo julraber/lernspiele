@@ -20,7 +20,7 @@ Der Fortschritt wird nur im Browser gespeichert (localStorage). Es gibt keine An
 
 ## Online-Duell: was dahinter steckt
 
-Das Duell verbindet zwei Browser direkt miteinander (WebRTC). Zum Finden nutzt es den kostenlosen öffentlichen Vermittlungsserver von PeerJS (`0.peerjs.com`), die Bibliothek wird von `unpkg.com` geladen. Beides passiert nur, wenn jemand im Duell auf „Verbinden“ klickt. Übertragen werden nur die Spielzüge.
+Das Duell verbindet zwei Browser direkt miteinander (WebRTC). Zum Finden nutzt es den kostenlosen öffentlichen Vermittlungsserver von PeerJS (`0.peerjs.com`). Die Bibliothek PeerJS 1.5.4 liegt in `js/vendor/` (MIT-Lizenz). Die Verbindung entsteht nur, wenn jemand im Duell auf „Verbinden“ klickt. Übertragen werden nur die Spielzüge.
 
 Wenn das Schulnetz WebRTC oder diese Server blockiert, zeigt die Seite einen Hinweis. Dann bleibt „Gegen den Computer“.
 

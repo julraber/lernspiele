@@ -102,8 +102,14 @@ button { cursor: pointer; }
 
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 
+/* Leiste oben */
+.topline { position: sticky; top: 0; z-index: 6; height: 40px; background: var(--card); border-bottom: 1px solid var(--line); }
+.topline-row { display: flex; align-items: center; justify-content: flex-end; gap: 24px; height: 100%; font-size: 13px; }
+.topline a, .legal-link { color: var(--muted); font-weight: 500; text-decoration: none; transition: color 150ms var(--ease); }
+.topline a:hover { color: var(--text); }
+
 /* Kopf */
-.head { padding-top: 56px; padding-bottom: 32px; }
+.head { padding-top: 48px; padding-bottom: 32px; }
 .brand-mark { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 0.8em; height: 0.8em; padding: 0.12em; border-radius: 0.2em; background: var(--ink); flex: none; }
 .brand-mark i { border-radius: 3px; background: #fff; }
 .brand-mark i:nth-child(1) { background: #f2b14c; }
@@ -112,7 +118,7 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 .lead { margin-top: 16px; max-width: 40rem; font-size: 18px; line-height: 1.55; color: var(--text-2); }
 
 /* Filter */
-.filters { position: sticky; top: 0; z-index: 5; padding: 12px 0; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color 150ms var(--ease); }
+.filters { position: sticky; top: 40px; z-index: 5; padding: 12px 0; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color 150ms var(--ease); }
 .filters.stuck { border-bottom-color: var(--line); }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .group { display: flex; align-items: center; gap: 8px; }
@@ -213,7 +219,8 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 .back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease); }
 .back-btn:hover { background: rgba(255, 255, 255, 0.18); }
 .player-title { font: 600 15px/1 var(--round); color: rgba(255, 255, 255, 0.8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.player-slot { margin-left: auto; }
+.player .legal-link { margin-left: auto; color: rgba(255, 255, 255, 0.7); font-size: 13px; white-space: nowrap; }
+.player .legal-link:hover { color: #fff; }
 .player .music { width: 200px; height: 32px; background: rgba(255, 255, 255, 0.1); border-color: transparent; }
 .player .music-btn { color: #fff; }
 .player .music-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
@@ -235,6 +242,8 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
   .foot { flex-wrap: wrap; gap: 8px 12px; }
   .scale span { width: 19px; }
   .back-btn span { display: none; }
+  .legal-link span { display: none; }
+  .topline-row { gap: 20px; }
   .search { margin-left: 0; width: 100%; }
   .search input { width: 100%; }
   .filters { position: static; }
@@ -254,6 +263,12 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 </style>
 </head>
 <body>
+<div class="topline">
+  <nav class="wrap topline-row" aria-label="Rechtliches">
+    <a href="rechtliches.html#impressum" target="_blank" rel="noopener">Impressum</a>
+    <a href="rechtliches.html#datenschutz" target="_blank" rel="noopener">Datenschutz</a>
+  </nav>
+</div>
 <header class="head wrap">
   <div class="head-top">
   <h1 id="title"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="title-text"></span></h1>
@@ -300,6 +315,7 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
       <span>Alle Lernspiele</span>
     </button>
     <span class="player-title" id="player-title"></span>
+    <a class="legal-link" href="rechtliches.html#impressum" target="_blank" rel="noopener">Impressum<span> und Datenschutz</span></a>
     <div class="player-slot" id="music-slot"></div>
   </div>
   <iframe id="frame" title="Spiel" allow="fullscreen; clipboard-write; autoplay"></iframe>
@@ -376,7 +392,7 @@ function card(s, n) {
     ? `<div class="cover"><img src="${esc(s.bild)}" alt="" loading="lazy"></div>`
     : `<div class="cover art"><span class="cover-icon">${icon(SYMBOLE[s.symbol] || SYMBOLE.spiel, 34)}</span></div>`;
   const scale = [5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<span class="${k >= s.von && k <= s.bis ? 'on' : ''}">${k}</span>`).join('');
-  return `<a class="game" href="${esc(link(s))}"${extern(s) ? ' target="_blank" rel="noopener"' : ''} style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
+  return `<a class="game" href="${esc(link(s))}"${extern(s) ? ' target="_blank" rel="noopener noreferrer"' : ''} style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
     ${cover}
     <div class="body">
       <span class="tagline"><span class="dot"></span>${esc(s.fach)} · ${range}</span>
@@ -458,7 +474,7 @@ function checkFolders() {
 }
 
 const filters = document.getElementById('filters');
-new IntersectionObserver(([e]) => filters.classList.toggle('stuck', e.intersectionRatio < 1), { threshold: [1], rootMargin: '-1px 0px 0px 0px' }).observe(filters);
+new IntersectionObserver(([e]) => filters.classList.toggle('stuck', e.intersectionRatio < 1), { threshold: [1], rootMargin: '-41px 0px 0px 0px' }).observe(filters);
 
 // ---------- Spiele in der Seite öffnen, damit die Musik weiterläuft ----------
 const player = document.getElementById('player');

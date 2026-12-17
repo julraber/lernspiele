@@ -9,7 +9,16 @@ const H = 7;
 const ROUNDS = 8;
 const MOVES = 4;
 const PEER_PREFIX = 'schneeroboter-mbi-duell-';
-const PEERJS_URL = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+// Auf false setzen, um das Spiel zu zweit übers Internet auszublenden. Gegen den Computer geht immer.
+const ONLINE_DUELL = true;
+// PeerJS 1.5.4 liegt im eigenen Ordner, es wird nichts von fremden Servern nachgeladen
+const PEERJS_URL = new URL('./vendor/peerjs.min.js', import.meta.url).href;
+// Hilfsserver, über die zwei Geräte ihren Weg zueinander finden: Anbieter aus Deutschland statt Google
+const PEER_OPTIONS = {
+  config: {
+    iceServers: [{ urls: ['stun:stun.nextcloud.com:443', 'stun:stun.sipgate.net:3478'] }],
+  },
+};
 const PLAYERS = [
   { name: 'Rot', scarf: '#d8433b', tail: '#b5332c', trail: '#d8433b' },
   { name: 'Blau', scarf: '#2a5bd7', tail: '#1f47ad', trail: '#2a5bd7' },
@@ -226,20 +235,22 @@ export function renderDuel(view) {
     side.innerHTML = `
       <div class="panel-head"><h2>Mitspielen</h2></div>
       <button type="button" class="btn big wide" id="vsbot">${icon('bot', 18)}<span>Gegen den Computer</span></button>
-      <div class="divider"><span>oder</span></div>
+      ${ONLINE_DUELL ? `<div class="divider"><span>oder</span></div>
       <h3>Zu zweit übers Internet</h3>
-      <p class="small">Ihr gebt beide denselben Code ein, zum Beispiel ${WORDS[0]}-42. Wer zuerst da ist, wartet auf den anderen.</p>
+      <p class="small">Ihr gebt beide denselben Code ein, zum Beispiel ${WORDS[0]}-42. Wer zuerst da ist, wartet auf den anderen. Nehmt keinen Namen als Code.</p>
       <form id="join" class="inline-form">
         <input id="code" type="text" autocomplete="off" spellcheck="false" maxlength="16" placeholder="Code" aria-label="Spiel-Code">
         <button class="btn primary" type="submit">${icon('users', 18)}<span>Verbinden</span></button>
       </form>
       <button type="button" class="link-btn" id="dice">${icon('dice', 16)}<span>Code würfeln</span></button>
+      <p class="small net-note">Die Verbindung läuft über einen fremden Vermittlungsserver. Er und das Gerät des Mitspielers sehen dabei eure IP-Adresse. <a href="../rechtliches.html#datenschutz" target="_blank" rel="noopener">Mehr zum Datenschutz</a></p>` : ''}
       <div class="msg ${note ? 'error' : ''}" id="lobby-msg" role="status">${note ? icon('alert', 18) + '<span>' + note + '</span>' : ''}</div>`;
     document.getElementById('vsbot').onclick = () => {
       mode = 'bot';
       me = 0;
       startGame((Math.random() * 1e9) | 0);
     };
+    if (!ONLINE_DUELL) return;
     document.getElementById('dice').onclick = () => {
       document.getElementById('code').value = WORDS[Math.floor(Math.random() * WORDS.length)] + '-' + (10 + Math.floor(Math.random() * 90));
     };
@@ -250,7 +261,7 @@ export function renderDuel(view) {
         lobbyMsg('Der Code braucht mindestens 3 Zeichen.', true);
         return;
       }
-      connect(code, document.getElementById('code').value.toUpperCase());
+      connect(code, code);
     };
   }
 
@@ -273,7 +284,7 @@ export function renderDuel(view) {
     if (!alive) return;
     const id = PEER_PREFIX + code;
     closePeer();
-    peer = new window.Peer(id);
+    peer = new window.Peer(id, PEER_OPTIONS);
     peer.on('open', () => {
       me = 0;
       mode = 'online';
@@ -301,7 +312,7 @@ export function renderDuel(view) {
       if (err.type === 'unavailable-id') {
         // Code ist schon vergeben: also ist jemand anderes Gastgeber, wir verbinden uns
         peer.destroy();
-        peer = new window.Peer();
+        peer = new window.Peer(PEER_OPTIONS);
         peer.on('open', () => {
           me = 1;
           mode = 'online';
@@ -341,7 +352,10 @@ export function renderDuel(view) {
       }
     });
     c.on('data', (m) => {
-      if (!alive || !m) return;
+      // Nur Nachrichten annehmen, die genau so aussehen, wie dieses Spiel sie schickt
+      if (!alive || !m || typeof m !== 'object') return;
+      if (m.t === 'start' && !Number.isInteger(m.seed)) return;
+      if (m.t === 'plan' && !(Number.isInteger(m.round) && m.round >= 0 && m.round < 100 && typeof m.prog === 'string' && /^[UDLR]{0,4}$/.test(m.prog))) return;
       if (m.t === 'full') {
         closePeer();
         lobby('Unter diesem Code spielen schon zwei. Nehmt einen anderen Code.');

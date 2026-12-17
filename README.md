@@ -46,3 +46,10 @@ Ein Spiel vorübergehend ausblenden: `sichtbar: false`.
 Die Filter stehen in der Adresse. `…/?klasse=6` zeigt nur Spiele für Klasse 6, `…/?klasse=9&fach=Mathe` nur Mathe für Klasse 9. Diesen Link kannst du direkt an eine Klasse weitergeben.
 
 Wenn ein eingetragener Ordner online nicht gefunden wird, zeigt die Karte einen roten Hinweis.
+
+## Impressum, Datenschutz und Sicherheit
+
+- `rechtliches.html` enthält Impressum und Datenschutzerklärung. Oben in der Datei stehen im Block `ANGABEN` Name, Anschrift und E-Mail. Solange dort noch eckige Klammern stehen, sind die Stellen auf der Seite gelb markiert.
+- Verlinkt ist die Seite oben in der Leiste der Übersicht, in der Leiste über jedem geöffneten Spiel und im Schneeroboter, wenn er direkt aufgerufen wird.
+- `_headers` enthält Sicherheitsregeln für Cloudflare Pages. Strenge Regeln gelten nur für die Übersicht, `rechtliches.html` und `schneeroboter/`. Neue Spiele in anderen Ordnern sind davon nicht betroffen. Die Seite kann nicht in fremde Seiten eingebettet werden.
+- Das Online-Duell lässt sich in `schneeroboter/js/duel.js` mit `ONLINE_DUELL = false` ausblenden. Dann kannst du in `rechtliches.html` den Abschnitt „Online-Duell zu zweit“ löschen.
