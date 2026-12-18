@@ -51,7 +51,11 @@ function badge({ editable = false, fresh = 0 } = {}) {
             ? `<label class="sr" for="badge-name">Dein Name</label><input id="badge-name" class="badge-name" maxlength="28" autocomplete="off" placeholder="Dein Name" value="${esc(state.name)}">`
             : `<b class="badge-name-text">${name ? esc(name) : 'Praktikant oder Praktikantin'}</b>`
         }
-        <span class="meta">Praktikum · Klasse 7 und 8</span>
+        ${
+          editable
+            ? `<span class="meta badge-class"><label for="badge-class">Praktikum · Klasse</label><input id="badge-class" class="badge-num" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="?" value="${esc(state.klasse)}"></span>`
+            : `<span class="meta">Praktikum${state.klasse ? ` · Klasse ${esc(state.klasse)}` : ''}</span>`
+        }
       </div>
     </div>
     <div class="badge-stamps" aria-label="${doneCount()} von ${DEPTS.length} Abteilungen geschafft">
@@ -62,11 +66,20 @@ function badge({ editable = false, fresh = 0 } = {}) {
 
 function wireBadgeName(root) {
   const inp = root.querySelector('#badge-name');
-  if (!inp) return;
-  inp.addEventListener('input', () => {
-    state.name = inp.value;
-    save();
-  });
+  if (inp)
+    inp.addEventListener('input', () => {
+      state.name = inp.value;
+      save();
+    });
+  const num = root.querySelector('#badge-class');
+  if (num)
+    num.addEventListener('input', () => {
+      // nur Ziffern, höchstens zwei
+      const v = num.value.replace(/\D/g, '').slice(0, 2);
+      if (v !== num.value) num.value = v;
+      state.klasse = v;
+      save();
+    });
 }
 
 // ---------------------------------------------------------------- Startseite
