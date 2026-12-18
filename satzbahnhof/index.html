@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Der Satzbahnhof · Satzglieder bestimmen</title>
+  <meta name="description" content="Deutsch für Klasse 6: Im Güterbahnhof Satzweiler ist jeder Satz ein Zug. Die Lok ist das Prädikat, die Waggons sind die Satzglieder.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Der Satzbahnhof, zum Stellwerk">
+      <img class="brand-mark" src="favicon.svg" width="36" height="36" alt="">
+      <span>Der Satzbahnhof</span>
+    </a>
+    <a class="hub-link" href="../" title="Zur Übersicht aller Lernspiele">
+      <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      <span>Alle Lernspiele</span>
+    </a>
+    <a class="legal-link" href="../rechtliches.html#impressum" target="_blank" rel="noopener">Impressum</a>
+    <div class="totals" id="totals"></div>
+  </header>
+  <main id="view" class="view"></main>
+  <button type="button" class="heft-fab" data-spick="lok" aria-label="Fahrplanheft öffnen"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Fahrplanheft</span></button>
+  <dialog id="dialog" class="dialog"></dialog>
+  <noscript><p class="noscript">Für den Satzbahnhof muss JavaScript eingeschaltet sein.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
