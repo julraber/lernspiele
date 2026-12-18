@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { DEPTS, PEOPLE, TOPICS, FEED_TITLES, FEED_DAYS, MIA_START, MOMENTS, TAGS, FAIR, FAIR_PICK, FEATURES, INFLUENCER } from '../js/content.js';
 import { PHONES } from '../js/phone.js';
 import { ICON_NAMES } from '../js/icons.js';
+import { avatarSvg, CATEGORIES, DEFAULT, allowed } from '../js/avatar.js';
 
 const here = new URL('..', import.meta.url);
 const errors = [];
@@ -67,6 +68,17 @@ if (FEATURES.filter((f) => f.need).length !== 4) err('Baukasten: genau 4 richtig
 if (MOMENTS.length < 4 || MOMENTS.filter((m) => m.nice).length < 3) err('Profil: mindestens 3 schöne Momente nötig');
 if (!TAGS.some((t) => !t.ok)) err('Tracking: Ablenker fehlen');
 if (FAIR.length <= FAIR_PICK) err('Abschluss: zu wenige Vorschläge');
+
+// Avatar: jede Variante muss sich zeichnen lassen
+for (const g of ['m', 'w', 'd']) {
+  for (const c of CATEGORIES) {
+    if (!allowed(c, g)) continue;
+    c.options(g).forEach((name, i) => {
+      const svg = avatarSvg({ ...DEFAULT[g], [c.key]: i }, { crop: c.crop });
+      if (/undefined|NaN/.test(svg)) err(`Avatar ${g}: ${c.name} „${name}“ ist kaputt`);
+    });
+  }
+}
 
 // Bilder: alle Dateien, die das Spiel lädt, müssen in BILDER.md beschrieben sein
 const files = new Set([
