@@ -123,7 +123,7 @@ function openSpick(tab = 'arten') {
               <dt>Ich helfe <mark class="hl">ihr</mark>.</dt><dd>Ich helfe <b>dem</b> Mann. Also Dativ.</dd>
               <dt>Wir sehen <mark class="hl">sie</mark>.</dt><dd>Wir sehen <b>den</b> Mann. Also Akkusativ.</dd>
               <dt><mark class="hl">Jemand</mark> klopft.</dt><dd><b>Der</b> Mann klopft. Also Nominativ.</dd>
-              <dt><mark class="hl">Diese</mark> Detektive suchen die Spur.</dt><dd><b>Der</b> Detektiv sucht die Spur. Das Verb ändert sich mit: suchen wird zu sucht. Also Nominativ.</dd>
+              <dt><mark class="hl">Diese</mark> Detektive suchen die Spur.</dt><dd><b>Der</b> Detektiv sucht die Spur. Also Nominativ. (Das Verb ändert sich mit: suchen wird zu sucht.)</dd>
             </dl>
           </div>`;
     dlg.innerHTML = `
