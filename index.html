@@ -16,7 +16,7 @@ const SEITE = {
   titel: 'Lernspiele',
   willkommen: 'Willkommen',
   willkommenText: 'Hier kannst du spielerisch lernen: mit Rätseln, Spielen und Übungen für deinen Unterricht.',
-  text: 'Spiele und Übungen für den Unterricht von Klasse 5 bis 12. Wähle deine Klassenstufe, dann siehst du, was zu dir passt.',
+  text: 'Spiele und Übungen für den Unterricht von Klasse 5 bis 12. Wähle deine Klasse, dein Fach oder beides, dann siehst du, was zu dir passt.',
 };
 
 /* Hintergrundmusik: die Lieder in den Ordner "musik" legen und hier eintragen.
@@ -132,13 +132,20 @@ button { cursor: pointer; }
 .topline a:hover { color: var(--text); }
 
 /* Kopf */
-.head { padding-top: 48px; padding-bottom: 32px; }
-.brand-mark { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 0.8em; height: 0.8em; padding: 0.12em; border-radius: 0.2em; background: var(--ink); flex: none; }
-.brand-mark i { border-radius: 3px; background: #fff; }
-.brand-mark i:nth-child(1) { background: #f2b14c; }
-.brand-mark i:nth-child(4) { background: #5b8cff; }
-h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--round); letter-spacing: -0.03em; }
-.lead { margin-top: 16px; max-width: 40rem; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+.head { display: flex; align-items: center; gap: 48px; padding-bottom: 32px; }
+/* Der Roboter hängt oben im Bild: Die Bildkante liegt 2px unter der Leiste, damit nie ein Spalt entsteht */
+.head h1 { flex: none; margin-top: -2px; }
+.head .logo { width: clamp(360px, 40vw, 480px); }
+.logo { position: relative; display: block; width: min(480px, 100%); }
+.logo img { display: block; width: 100%; height: auto; }
+/* Lider über den Augen des Roboters, Maße in Prozent des Bildes (2000 × 513) */
+.lid { position: absolute; top: 40.74%; width: 2.5%; height: 13.26%; border-radius: 50%; background: #191f0d; transform: scaleY(0); transform-origin: top; }
+.lid.l1 { left: 62.25%; }
+.lid.l2 { left: 67.85%; }
+.logo.blink .lid, .logo.wink .lid.l2 { animation: blink 200ms ease-in-out; }
+@keyframes blink { 0% { transform: scaleY(0); } 40%, 60% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+h1 { margin: 0; }
+.lead { max-width: 40rem; font-size: 18px; line-height: 1.55; color: var(--text-2); }
 
 /* Filter */
 .filters { position: sticky; top: 48px; z-index: 5; padding: 12px 0; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color 150ms var(--ease); }
@@ -222,9 +229,9 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 /* Willkommensseite */
 .welcome { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: rgba(245, 246, 248, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade 240ms var(--ease); }
 .welcome.leaving { opacity: 0; transition: opacity 220ms var(--ease); }
-.welcome-box { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(400px, 100%); padding: 40px 32px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 24px 64px rgba(19, 32, 51, 0.14); text-align: center; animation: rise 360ms var(--ease) both; }
-.brand-mark.big { width: 56px; height: 56px; padding: 9px; gap: 6px; border-radius: 14px; margin-bottom: 8px; }
-.brand-mark.big i { border-radius: 4px; }
+.welcome-box { overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(400px, 100%); padding: 40px 32px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 24px 64px rgba(19, 32, 51, 0.14); text-align: center; animation: rise 360ms var(--ease) both; }
+/* Oben am Rahmen: 2px über die Innenkante, der Rest wird vom Fenster abgeschnitten */
+.welcome-box .logo { width: 100%; margin: -42px 0 8px; }
 .welcome-box h2 { font: 600 32px/1.1 var(--round); letter-spacing: -0.02em; }
 .welcome-box p { color: var(--text-2); max-width: 30ch; }
 .welcome-go { width: 100%; height: 52px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 600 18px/1 var(--round); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
@@ -237,25 +244,20 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 
 /* Spiel in der Seite */
 .player { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
-.player-bar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 12px; background: var(--ink); color: #fff; }
-.back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease); }
-.back-btn:hover { background: rgba(255, 255, 255, 0.18); }
-.player-title { font: 600 15px/1 var(--round); color: rgba(255, 255, 255, 0.8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.player .legal-link { margin-left: auto; color: rgba(255, 255, 255, 0.7); font-size: 13px; white-space: nowrap; }
-.player .legal-link:hover { color: #fff; }
-.player .music { width: 200px; height: 32px; background: rgba(255, 255, 255, 0.1); border-color: transparent; }
-.player .music-btn { color: #fff; }
-.player .music-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
-.player .music.off .music-btn { color: rgba(255, 255, 255, 0.6); }
-.player .music input[type='range'] { accent-color: #fff; }
+.player-bar { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 12px; background: var(--card); border-bottom: 1px solid var(--line); color: var(--text); }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text-2); font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.back-btn:hover { background: var(--raised); color: var(--text); }
+.player-title { font: 600 15px/1 var(--round); color: var(--text-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player .legal-link { margin-left: auto; font-size: 13px; white-space: nowrap; }
+.player .legal-link:hover { color: var(--text); }
 .player iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 860px) {
   .wrap { padding: 0 16px; }
-  .head { padding-top: 32px; padding-bottom: 20px; }
-  h1 { font-size: 40px; }
+  .head { flex-direction: column; align-items: flex-start; gap: 16px; padding-bottom: 20px; }
+  .head .logo { width: min(360px, 100%); }
   .lead { font-size: 16px; }
   .group { width: 100%; }
   .seg { width: 100%; }
@@ -296,7 +298,7 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
   </div>
 </div>
 <header class="head wrap">
-  <h1 id="title"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="title-text"></span></h1>
+  <h1 id="title"><span class="logo" id="logo"><img src="logo.webp" alt="Lernspiele-Bot" width="2000" height="513"><i class="lid l1"></i><i class="lid l2"></i></span></h1>
   <p class="lead" id="lead"></p>
 </header>
 
@@ -319,7 +321,7 @@ h1 { display: flex; align-items: center; gap: 0.28em; font: 600 56px/1.04 var(--
 
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
   <div class="welcome-box">
-    <span class="brand-mark big" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="logo"><img src="logo.webp" alt="" width="2000" height="513"></span>
     <h2 id="welcome-title"></h2>
     <p id="welcome-text"></p>
     <button type="button" class="welcome-go" id="welcome-go">Los geht's</button>
@@ -391,7 +393,6 @@ const state = {
 };
 
 document.title = SEITE.titel;
-document.getElementById('title-text').textContent = SEITE.titel;
 document.getElementById('lead').textContent = SEITE.text;
 
 const classes = document.getElementById('classes');
@@ -627,7 +628,28 @@ const welcome = document.getElementById('welcome');
 document.getElementById('welcome-title').textContent = SEITE.willkommen || SEITE.titel;
 document.getElementById('welcome-text').textContent = SEITE.willkommenText || '';
 document.getElementById('welcome-go').focus();
+// Der Roboter im Logo zwinkert ab und zu, sobald es losgeht
+const logo = document.getElementById('logo');
+let blinking = false;
+function startBlink() {
+  if (blinking || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  blinking = true;
+  const once = (cls, then) => {
+    logo.classList.remove('blink', 'wink');
+    void logo.offsetWidth;
+    logo.classList.add(cls);
+    setTimeout(() => { logo.classList.remove(cls); then && then(); }, 220);
+  };
+  const next = () => setTimeout(() => {
+    const r = Math.random();
+    if (r < 0.15) once('wink', next);
+    else if (r < 0.3) once('blink', () => setTimeout(() => once('blink', next), 120));
+    else once('blink', next);
+  }, 2500 + Math.random() * 4500);
+  setTimeout(() => once('wink', next), 600);
+}
 function closeWelcome() {
+  startBlink();
   welcome.classList.add('leaving');
   setTimeout(() => (welcome.hidden = true), 220);
   if (current) frame.focus();
