@@ -11,7 +11,7 @@ function load() {
   }
 }
 
-export const state = Object.assign({ stars: {}, name: '', fair: [], teacher: false }, load());
+export const state = Object.assign({ stars: {}, name: '', fair: [], teacher: false, avatar: null }, load());
 
 export function save() {
   try {

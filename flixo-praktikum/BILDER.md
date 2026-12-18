@@ -103,7 +103,7 @@ Bei jedem Bild dazuschreiben: „Gleiche Figur wie in Bild 4 (Noah).“
 Die Influencer sind junge Erwachsene. Auf Produkten steht nichts, keine Logos.
 
 #### 25 · `post-kim.png`
-> Bild 25: Foto für einen Social-Media-Post: Eine junge Frau mit Kochschürze und Kopftuch in einer hellen Küche hält strahlend eine Glasflasche Limonade ohne Etikett in die Kamera, Zitronen und Minze auf der Arbeitsplatte. Quadratisch.
+> Bild 25: Foto für einen Social-Media-Post: Eine junge Frau mit Kochschürze und Kopftuch in einer hellen Küche hält strahlend eine Glasflasche Limonade ohne Firmenlogo in die Kamera, Zitronen und Minze auf der Arbeitsplatte. Quadratisch.
 
 #### 26 · `post-max.png`
 > Bild 26: Foto für einen Social-Media-Post: Ein junger Mann in Sportkleidung bindet auf einer Laufbahn seine neuen, auffälligen Laufschuhe (petrol und weiß, ohne Logo). Morgensonne. Quadratisch.

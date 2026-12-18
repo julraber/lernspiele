@@ -4,6 +4,8 @@ import { state, save, reset, starsOf, isDone, totalStars, doneCount, allDone, ne
 import { icon, stars, mark } from './icons.js';
 import { esc, shuffle, pic, wirePics, person, ada, topicThumb, post, reduced } from './ui.js';
 import { phone, phoneWith, appBar } from './phone.js';
+import { avatarSvg } from './avatar.js';
+import { openAvatarEditor } from './editor.js';
 
 const view = document.getElementById('view');
 
@@ -18,6 +20,7 @@ const toTop = () => window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'sm
 const paint = (el, html) => {
   el.innerHTML = html;
   wirePics(el);
+  el.querySelectorAll('[data-avatar]').forEach((b) => b.addEventListener('click', () => openAvatarEditor(route)));
 };
 
 // ---------------------------------------------------------------- Kopfleiste
@@ -41,7 +44,7 @@ function badge({ editable = false, fresh = 0 } = {}) {
     <span class="badge-slot" aria-hidden="true"></span>
     <div class="badge-top">${mark(20)}<span>Flixo · Praktikumsausweis</span></div>
     <div class="badge-body">
-      <span class="badge-photo">${icon('user', 32)}</span>
+      <button type="button" class="badge-photo${state.avatar ? ' has' : ''}" data-avatar aria-label="${state.avatar ? 'Avatar ändern' : 'Avatar gestalten'}" title="${state.avatar ? 'Avatar ändern' : 'Avatar gestalten'}">${state.avatar ? avatarSvg(state.avatar, { crop: '34 26 132 156', label: 'Dein Avatar' }) : icon('user', 32)}<span class="badge-edit">${icon('pencil', 12)}</span></button>
       <div class="badge-id">
         ${
           editable
@@ -85,6 +88,7 @@ function renderHome() {
         <p class="lead">${HERO.lead}</p>
         <div class="hero-actions">${cta}</div>
         <p class="meta">Etwa 45 Minuten. Dein Fortschritt bleibt nur in diesem Browser.</p>
+        ${state.avatar ? '' : `<p class="hint">${icon('pencil', 16)}<span>Tipp: Klick im Ausweis auf das Bild und gestalte deinen eigenen Avatar.</span></p>`}
       </div>
       <div class="hero-art">
         ${pic('start-buero.png', 'Das helle Großraumbüro von Flixo mit Whiteboards und Laptops', 'scene', 'image')}
@@ -106,18 +110,26 @@ function renderHome() {
       </ol>
     </section>
 
-    <details class="teacher-box">
-      <summary>Für Lehrkräfte</summary>
-      <p>Einstiegsspiel zu 2.2.3 Social Media (MBI, Klasse 7). Die Abteilungen nehmen die Inhalte der folgenden Stunden spielerisch vorweg, die Fachbegriffe werden nur eingeführt.</p>
-      <ul>${DEPTS.map((d) => `<li><b>${d.stunde}</b>, ${esc(d.title)}: ${d.terms.map(esc).join(', ')}</li>`).join('')}</ul>
-      <p><code>?lehrkraft</code> schaltet alle Abteilungen frei und zeigt fehlende Bilddateien an, <code>?lehrkraft=aus</code> sperrt wieder, <code>?neustart</code> löscht den Fortschritt. App, Personen, Influencer und Marken sind frei erfunden.</p>
-      <button type="button" class="btn" data-reset>${icon('rotate', 18)}Fortschritt zurücksetzen</button>
-    </details>`,
+    <div class="home-foot" id="home-foot">${resetIdle()}</div>`,
   );
   wireBadgeName(view);
-  view.querySelector('[data-reset]').addEventListener('click', () => {
-    reset();
-    renderHome();
+  wireReset(view.querySelector('#home-foot'));
+}
+
+// Zurücksetzen mit Rückfrage, damit niemand aus Versehen alles löscht
+const resetIdle = () => `<button type="button" class="link-btn" data-reset>${icon('rotate', 16)}Fortschritt zurücksetzen</button>`;
+function wireReset(foot) {
+  foot.querySelector('[data-reset]').addEventListener('click', () => {
+    foot.innerHTML = `<span class="meta">Alle Sterne und Stempel löschen?</span><button type="button" class="link-btn" data-no>Abbrechen</button><button type="button" class="link-btn danger" data-yes>${icon('rotate', 16)}Ja, zurücksetzen</button>`;
+    foot.querySelector('[data-no]').addEventListener('click', () => {
+      foot.innerHTML = resetIdle();
+      wireReset(foot);
+    });
+    foot.querySelector('[data-yes]').addEventListener('click', () => {
+      reset();
+      renderHome();
+    });
+    foot.querySelector('[data-no]').focus();
   });
 }
 

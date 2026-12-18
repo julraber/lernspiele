@@ -13,11 +13,13 @@ MBI für Klasse 7, etwa 45 Minuten. Einstiegsspiel zu 2.2.3 Social Media. Die Sc
 | 5 Werbeabteilung | 20 und 21 | Influencer-Posts auf Werbung prüfen, aus Jonas’ Daten ein Nutzerprofil bauen | Kennzeichnung, Schleichwerbung, Tracking, zielgerichtete Werbung |
 | Abschluss | | Drei Vorschläge für ein faireres Flixo, Praktikumszeugnis zum Drucken | alle |
 
+Auf dem Praktikumsausweis können die Schülerinnen und Schüler über einen Klick auf das Bild einen eigenen Avatar gestalten (männlich, weiblich oder divers; bei divers stehen alle Möglichkeiten zur Wahl, Hintergrund, Hautfarbe, Oberteil, Frisur, Haarfarbe, Augen, Nase, Lippen, dazu Bart oder Rouge, Lidschatten und Lippenstift). Der Avatar steht auch im Zeugnis. Die Zeichnungen stehen in `js/avatar.js`.
+
 Jede Abteilung schaltet die nächste frei. Bis zu 3 Sterne pro Abteilung (15 insgesamt): 3 Sterne bei höchstens einem Fehler, 2 bei höchstens drei. Für jede geschaffte Abteilung gibt es einen Stempel auf dem Praktikumsausweis.
 
 ## Für die Lehrkraft
 
-- `…/flixo-praktikum/?lehrkraft` schaltet alle Abteilungen frei und zeigt bei fehlenden Bildern den Dateinamen. `?lehrkraft=aus` sperrt wieder, `?neustart` löscht den Fortschritt.
+- Die folgenden Befehle stehen nur hier und nicht im Spiel. `…/flixo-praktikum/?lehrkraft` schaltet alle Abteilungen frei und zeigt bei fehlenden Bildern den Dateinamen. `?lehrkraft=aus` sperrt wieder, `?neustart` löscht den Fortschritt.
 - Alles wird nur im Browser gespeichert, auch der Name auf dem Ausweis.
 - App, Personen, Influencer und Marken sind frei erfunden.
 
