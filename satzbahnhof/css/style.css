@@ -459,11 +459,14 @@ a.extra-card:hover { border-color: var(--line-strong); }
 /* Schiebt Kuppel, liegen seine Hände an der Sprechblase und drücken sie ein Stück weg */
 .kuppel[data-pose='schieben'] { gap: 0; }
 .kuppel[data-pose='schieben'] .kuppel-pic { z-index: 1; margin-right: -6px; }
+/* Blase auf Höhe der Hände (obere Hand bei etwa 21 %, untere bis etwa 61 % der Bildhöhe) */
+.kuppel[data-pose='schieben'] .bubble { align-self: flex-start; margin-top: 28px; margin-bottom: 0; }
 .kuppel.fresh[data-pose='schieben'] .bubble { animation: push 420ms var(--ease); }
 @keyframes push { from { transform: translateX(-8px); } }
 @media (max-width: 560px) {
   .kuppel-pic { width: 112px; height: 112px; }
   .kuppel { gap: 8px; }
+  .kuppel[data-pose='schieben'] .bubble { margin-top: 20px; }
 }
 
 /* Drehscheibe mit Foto: die Lok wartet vor dem Lokschuppen */
