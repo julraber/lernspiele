@@ -35,7 +35,7 @@ const SPIELE = [
     ordner: 'schneeroboter/',           // Ordner im Repository, in dem die index.html des Spiels liegt (oder eine volle Adresse https://…)
     beschreibung: 'Programmiere einen Roboter, der Pakete durch Schnee und Glatteis zur Winterstation bringt. Mit Wiederholungen, Fehlersuche und eigenem Kartenbauer.',
     fach: 'MBI',
-    klassen: [5, 7],                     // von Klasse … bis Klasse …
+    klassen: [5, 6],                     // von Klasse … bis Klasse …
     dauer: '45 Min',
     bild: 'schneeroboter/vorschau.svg',  // optional: Vorschaubild. Ohne Bild wird ein Symbol gezeigt.
     symbol: 'roboter',                   // optional, siehe Liste SYMBOLE weiter unten
@@ -57,7 +57,7 @@ const SPIELE = [
     ordner: 'pronomen-detektive/',
     beschreibung: 'Ein Kriminalfall im Stadtmuseum: Pronomenarten bestimmen, den Bezug im Bild finden und als Bonus den Fall mit der Maskulinprobe. Am Ende wird der Täter überführt.',
     fach: 'Deutsch',
-    klassen: [5, 6],
+    klassen: [6, 6],
     dauer: '45 Min',
     bild: 'pronomen-detektive/vorschau.svg',
     symbol: 'idee',
@@ -180,7 +180,9 @@ h1 { margin: 0; }
 }
 .chip:hover { border-color: var(--line-strong); color: var(--text); }
 .chip[aria-pressed='true'] { border-color: var(--text); color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
-.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.chip.fach { border: 2px solid var(--c); transition: background-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease); }
+.chip.fach:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, var(--card)); }
+.chip.fach[aria-pressed='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 8%, var(--card)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent), 0 0 12px color-mix(in srgb, var(--c) 28%, transparent); }
 .search { position: relative; margin-left: auto; }
 .search .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search input {
@@ -208,20 +210,19 @@ h1 { margin: 0; }
 .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cover.art { display: grid; place-items: center; background-image: radial-gradient(color-mix(in srgb, var(--c) 22%, transparent) 1.5px, transparent 1.6px); background-size: 18px 18px; }
 .cover-icon { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: var(--c); color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 8px 20px color-mix(in srgb, var(--c) 30%, transparent); transform: rotate(-4deg); }
-.body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 20px; }
+.body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 20px; background: color-mix(in srgb, var(--c) 7%, var(--card)); }
 .tagline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text-2); }
-.tagline .dot { background: var(--c); }
 .game h2 { font: 600 22px/1.2 var(--round); letter-spacing: -0.01em; }
 .desc { color: var(--text-2); font-size: 14px; line-height: 1.5; }
 .foot { display: flex; align-items: center; gap: 16px; margin-top: auto; padding-top: 12px; }
 .scale { display: flex; gap: 3px; }
 .scale span {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
-  background: var(--raised); color: var(--muted); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--c) 10%, var(--raised)); color: var(--muted); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums;
 }
 .scale span.on { background: var(--c); color: #fff; }
 .dur { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
-.go { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--raised); color: var(--text); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.go { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--c) 10%, var(--raised)); color: var(--text); transition: background-color 160ms var(--ease), color 160ms var(--ease); }
 .game:hover .go { background: var(--c); color: #fff; }
 .missing { font-size: 12px; color: #b42318; }
 
@@ -410,7 +411,7 @@ const classes = document.getElementById('classes');
 classes.innerHTML = ['Alle', 5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<button type="button" data-k="${k === 'Alle' ? 0 : k}">${k}</button>`).join('');
 const subjects = document.getElementById('subjects');
 if (faecher.length < 2) document.getElementById('subject-group').hidden = true;
-subjects.innerHTML = `<button type="button" class="chip" data-f="">Alle</button>` + faecher.map((f) => `<button type="button" class="chip" data-f="${esc(f)}"><span class="dot" style="background:${farbe(f)}"></span>${esc(f)}</button>`).join('');
+subjects.innerHTML = `<button type="button" class="chip" data-f="">Alle</button>` + faecher.map((f) => `<button type="button" class="chip fach" data-f="${esc(f)}" style="--c:${farbe(f)}">${esc(f)}</button>`).join('');
 
 const extern = (s) => /^[a-z]+:/i.test(s.ordner || '');
 function link(s) {
@@ -427,7 +428,7 @@ function card(s, n) {
   return `<a class="game" href="${esc(link(s))}"${extern(s) ? ' target="_blank" rel="noopener noreferrer"' : ''} style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
     ${cover}
     <div class="body">
-      <span class="tagline"><span class="dot"></span>${esc(s.fach)} · ${range}</span>
+      <span class="tagline">${esc(s.fach)} · ${range}</span>
       <h2>${esc(s.titel)}</h2>
       <p class="desc">${esc(s.beschreibung)}</p>
       <span class="missing" hidden>Ordner „${esc(s.ordner)}“ nicht gefunden. Ist er schon hochgeladen?</span>
