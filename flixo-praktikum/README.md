@@ -1,6 +1,6 @@
 # Dein Praktikum bei Flixo
 
-MBI für Klasse 7, etwa 45 Minuten. Einstiegsspiel zu 2.2.3 Social Media. Die Schülerinnen und Schüler machen ein Praktikum bei der erfundenen Social-Media-App Flixo und erleben die Inhalte der Stunden 16 bis 21, bevor sie im Unterricht drankommen.
+MBI für Klasse 7 und 8, etwa 45 Minuten. Einstiegsspiel zu 2.2.3 Social Media. Die Schülerinnen und Schüler machen ein Praktikum bei der erfundenen Social-Media-App Flixo und erleben die Inhalte der Stunden 16 bis 21, bevor sie im Unterricht drankommen.
 
 ## Ablauf
 

@@ -51,7 +51,7 @@ function badge({ editable = false, fresh = 0 } = {}) {
             ? `<label class="sr" for="badge-name">Dein Name</label><input id="badge-name" class="badge-name" maxlength="28" autocomplete="off" placeholder="Dein Name" value="${esc(state.name)}">`
             : `<b class="badge-name-text">${name ? esc(name) : 'Praktikant oder Praktikantin'}</b>`
         }
-        <span class="meta">Praktikum · Klasse 7</span>
+        <span class="meta">Praktikum · Klasse 7 und 8</span>
       </div>
     </div>
     <div class="badge-stamps" aria-label="${doneCount()} von ${DEPTS.length} Abteilungen geschafft">
@@ -102,7 +102,10 @@ function renderHome() {
         ${DEPTS.map((d) => deptRow(d)).join('')}
         <li>
           <a class="dept-row finale${finaleOpen() ? '' : ' locked'}" href="#/zeugnis">
-            <span class="dept-no">${icon('idcard', 18)}</span>
+            <span class="finale-pic">
+              ${pic('start-buero.png', '', 'dept-pic', 'idcard')}
+              ${state.avatar ? `<span class="finale-av">${avatarSvg(state.avatar, { background: false, crop: '18 34 164 166', label: 'Dein Avatar' })}</span>` : ''}
+            </span>
             <span class="dept-text"><b>Abschluss: Flixo fairer machen</b><span class="meta">Drei Vorschläge für die Chefetage, dann gibt es dein Praktikumszeugnis</span></span>
             <span class="dept-state">${finaleOpen() ? icon('right', 18) : icon('lock', 18)}</span>
           </a>

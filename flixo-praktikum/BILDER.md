@@ -1,6 +1,6 @@
 # Bilder für „Dein Praktikum bei Flixo“
 
-Alle Bilder kommen in den Ordner `bilder/` und heißen genau so wie hier angegeben (kleingeschrieben, Endung `.png`). Fehlt ein Bild, zeigt das Spiel an seiner Stelle eine ruhige graue Fläche. Mit `?lehrkraft` hinter der Adresse steht dort der fehlende Dateiname. `node tools/check.mjs` listet ebenfalls auf, welche Bilder noch fehlen.
+Alle Bilder kommen in den Ordner `bilder/` und heißen genau so wie hier angegeben (kleingeschrieben, Endung `.png`). Das Spiel nimmt zuerst eine gleichnamige `.webp`-Datei, wenn es eine gibt, sonst das PNG. Die Bilder im Ordner sind bereits als verkleinerte WebP-Dateien gespeichert (zusammen etwa 3 MB statt 77 MB), die Originale liegen in `_originale-flixo-bilder/` im Hauptordner der Website. Ein neues oder ersetztes Bild kann man einfach als PNG ablegen. Dann aber die alte `.webp`-Datei mit demselben Namen löschen, sonst wird weiter die alte gezeigt. Fehlt ein Bild, zeigt das Spiel an seiner Stelle eine ruhige graue Fläche. Mit `?lehrkraft` hinter der Adresse steht dort der fehlende Dateiname. `node tools/check.mjs` listet ebenfalls auf, welche Bilder noch fehlen.
 
 **So geht es am besten mit ChatGPT:** Alle Bilder in einem einzigen Chat erstellen, damit Stil und Figuren gleich bleiben. Zuerst den Stil-Block schicken, dann die Bilder einzeln, eines pro Nachricht. Größen: Querformat 1536 × 1024, Quadrat 1024 × 1024.
 

@@ -532,7 +532,7 @@ export const CROPS = {
   top: '10 118 180 82',
 };
 
-export function avatarSvg(input, { crop = 'full', cls = 'avatar-svg', label = 'Avatar' } = {}) {
+export function avatarSvg(input, { crop = 'full', cls = 'avatar-svg', label = 'Avatar', background = true } = {}) {
   const a = normalize(input);
   const id = `av${++uid}_`;
   const female = a.g === 'w';
@@ -547,7 +547,7 @@ export function avatarSvg(input, { crop = 'full', cls = 'avatar-svg', label = 'A
   const nose = NOSES[a.nose] || NOSES[0];
   const beard = bearded ? BEARDS[a.beard] || BEARDS[0] : BEARDS[0];
   return `<svg class="${cls}" viewBox="${CROPS[crop] || crop}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">
-    ${bg.draw(id)}
+    ${background ? bg.draw(id) : ''}
     ${hair.back(hc)}
     ${top.draw(id)}
     ${lanyard()}

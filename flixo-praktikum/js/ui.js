@@ -13,17 +13,29 @@ export function shuffle(a) {
   return b;
 }
 
-// Ein Bild aus dem Ordner bilder/. Fehlt die Datei, bleibt eine ruhige Fläche stehen
-// (im Lehrkraft-Modus mit dem Dateinamen, siehe BILDER.md).
+// Ein Bild aus dem Ordner bilder/. Zuerst wird die kleine WebP-Datei geladen, sonst das PNG.
+// Fehlen beide, bleibt eine ruhige Fläche stehen (im Lehrkraft-Modus mit dem Dateinamen, siehe BILDER.md).
 export function pic(file, alt = '', cls = '', fallbackIcon = 'image') {
-  return `<figure class="pic ${cls}" data-file="${esc(file)}"><span class="pic-empty">${icon(fallbackIcon, 24)}</span><img src="bilder/${esc(file)}" alt="${esc(alt)}" decoding="async"></figure>`;
+  const base = 'bilder/' + esc(file).replace(/\.png$/, '');
+  return `<figure class="pic ${cls}" data-file="${esc(file)}"><span class="pic-empty">${icon(fallbackIcon, 24)}</span><img src="${base}.webp" data-png="${base}.png" alt="${esc(alt)}" decoding="async"></figure>`;
 }
 
 // Nach jedem Neuzeichnen aufrufen: blendet fehlende Bilder aus
 export function wirePics(root) {
   root.querySelectorAll('.pic img').forEach((img) => {
-    const fail = () => img.closest('.pic').classList.add('missing');
     const ok = () => img.closest('.pic').classList.add('loaded');
+    const fail = () => {
+      // keine WebP-Datei: einmal das PNG versuchen
+      if (img.dataset.png) {
+        const png = img.dataset.png;
+        delete img.dataset.png;
+        img.addEventListener('error', fail, { once: true });
+        img.addEventListener('load', ok, { once: true });
+        img.src = png;
+        return;
+      }
+      img.closest('.pic').classList.add('missing');
+    };
     if (img.complete) (img.naturalWidth ? ok : fail)();
     else {
       img.addEventListener('error', fail, { once: true });

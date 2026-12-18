@@ -2,7 +2,7 @@
 // Danach prüft `node tools/check.mjs`, ob alles noch zusammenpasst.
 
 export const HERO = {
-  kicker: 'MBI · Klasse 7 · Social Media',
+  kicker: 'MBI · Klasse 7 und 8 · Social Media',
   title: 'Dein Praktikum bei Flixo',
   lead: 'Flixo ist eine neue Social-Media-App, und du fängst heute dort an. In fünf Abteilungen baust du die App, steuerst den Feed, prüfst Werbung und findest heraus, wie Flixo Geld verdient.',
 };

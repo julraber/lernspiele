@@ -93,7 +93,8 @@ const bilderMd = readFileSync(new URL('BILDER.md', here), 'utf8');
 const missing = [];
 for (const f of files) {
   if (!bilderMd.includes('`' + f + '`')) err(`BILDER.md beschreibt ${f} nicht`);
-  if (!existsSync(new URL('bilder/' + f, here))) missing.push(f);
+  const base = 'bilder/' + f.replace(/\.png$/, '');
+  if (!existsSync(new URL(base + '.webp', here)) && !existsSync(new URL(base + '.png', here))) missing.push(f);
 }
 
 if (errors.length) {
