@@ -4,7 +4,7 @@
 // fall: Fall des Pronomens    probe: Maskulinprobe, ersetzte Wortgruppe in [ ] (erstes Wort = Artikel)
 // gap / options / answer: Schritt 2, Lücke mit {}   card: Eintrag in der Fallakte   feature: Täter-Merkmal
 import { person, dog, bubble } from './art.js';
-import { adult, magpie, vitrine, footprints, easel, stall, feather, flowerbed, thread, shrub, tree, nest, kammer, box, glassesCase, hookKey, exitDoor, lupeMark, SUSPECTS } from './world.js';
+import { adult, magpie, vitrine, footprints, easel, stall, feather, flowerbed, thread, shrub, tree, nest, kammer, box, glassesCase, hookKey, exitDoor, lupeMark, SUSPECTS, paintedMan } from './world.js';
 
 export const ARTEN = ['Personalpronomen', 'Possessivpronomen', 'Reflexivpronomen', 'Relativpronomen', 'Interrogativpronomen', 'Indefinitpronomen', 'Demonstrativpronomen'];
 export const FAELLE = ['Nominativ', 'Genitiv', 'Dativ', 'Akkusativ'];
@@ -31,7 +31,7 @@ export const HINT_REF = {
 
 export const REF_NAMES = {
   vitrine: 'die Vitrine', berg: 'Frau Berg', falk: 'Herrn Falk', lind: 'Frau Lind', kaya: 'Herrn Kaya', brandt: 'Frau Brandt', okafor: 'Frau Okafor', voss: 'Herrn Voss',
-  mia: 'Mia', ben: 'Ben', lea: 'Lea', bruno: 'Bruno', elster: 'die Elster', bild: 'das Bild', stand: 'den Stand', kiosk: 'den Zeitungsstand', baum: 'den Baum', beet: 'das Beet',
+  mia: 'Mia', ben: 'Ben', lea: 'Lea', bruno: 'Bruno', elster: 'die Elster', bild: 'das Bild', mann: 'den Mann auf dem Bild', stand: 'den Stand', kiosk: 'den Zeitungsstand', baum: 'den Baum', beet: 'das Beet',
   busch: 'den Busch', schluessel: 'den Schlüssel', kammer: 'die Kammer', schachtel: 'die Schachtel', tuer: 'die Tür', spur: 'die Spur',
 };
 
@@ -138,12 +138,14 @@ const C = [
     {
       id: 'h8', bg: 'markt',
       text: 'Frau Lind zeigt auf ihr Bild: „[Diesen] Mann habe ich heute früh gemalt.“',
-      art: 'Demonstrativpronomen', ref: 'bild', fall: 'Akkusativ',
-      probe: '[Den Mann] habe ich heute früh gemalt.',
+      art: 'Demonstrativpronomen', ref: 'mann', fall: 'Akkusativ',
+      refHint: 'Lies, welches Nomen direkt nach dem Pronomen steht. Genau darauf wird gezeigt.',
+      probeIntro: 'Ersetze „diesen“ durch den Artikel. („Mann“ ist bereits ein maskulines Nomen.)',
+      probe: '[Den] Mann habe ich heute früh gemalt.',
       gap: 'Ben fragt: „Wohin ist {} Mann gegangen?“', options: ['dieser', 'diesen', 'diesem', 'dieses'], answer: 'dieser',
       why: 'Maskulinprobe: Wohin ist der Mann gegangen? „der“ zeigt den Nominativ, also „dieser“.',
       card: 'Frau Lind hat einen Mann im braunen Mantel gemalt, der früh über den Markt ging.',
-      draw: (after) => [...trio([110, 168, 226]), grown('lind', 388, 318, { arm: 'point' }), thing('bild', easel(), 476, 318, 1.4, { ref: 'bild' }), after && mark(476, 214, 38)],
+      draw: (after) => [...trio([110, 168, 226]), grown('lind', 388, 318, { arm: 'point' }), thing('bild', easel({ man: false }), 476, 318, 1.4, { ref: 'bild' }), thing('mann', paintedMan(), 476, 318, 1.4, { ref: 'mann', z: 319 }), after && mark(479, 194, 30)],
     },
     {
       id: 'h9', bg: 'markt',
@@ -158,12 +160,14 @@ const C = [
     {
       id: 'h10', bg: 'markt',
       text: 'Frau Okafor tippt auf das Bild: „Genau [dieser] Mann ist zum Park gegangen.“',
-      art: 'Demonstrativpronomen', ref: 'bild', fall: 'Nominativ',
-      probe: 'Genau [der Mann] ist zum Park gegangen.',
+      art: 'Demonstrativpronomen', ref: 'mann', fall: 'Nominativ',
+      refHint: 'Lies, welches Nomen direkt nach dem Pronomen steht. Genau darauf wird gezeigt.',
+      probeIntro: 'Ersetze „dieser“ durch den Artikel. („Mann“ ist bereits ein maskulines Nomen.)',
+      probe: 'Genau [der] Mann ist zum Park gegangen.',
       gap: 'Mia notiert: „{} Hinweis ist wichtig.“', options: ['Dieser', 'Diesen', 'Diesem', 'Dieses'], answer: 'Dieser',
       why: 'Maskulinprobe: Der Hinweis ist wichtig. „der“ zeigt den Nominativ, also „Dieser“.',
       card: 'Der Mann auf dem Bild hat etwas auf dem Kopf.', feature: 'hut', featureText: 'Auf dem Bild trägt der Mann einen Hut. Der Täter hatte etwas auf dem Kopf.',
-      draw: (after) => [kid('mia', 96, 322, { hold: 'notebook' }), kid('ben', 150), kid('lea', 204), thing('bild', easel(), 400, 318, 1.4, { ref: 'bild' }), grown('okafor', 520, 318, { flip: true, arm: 'point' }), after && mark(401, 184, 24)],
+      draw: (after) => [kid('mia', 96, 322, { hold: 'notebook' }), kid('ben', 150), kid('lea', 204), thing('bild', easel({ man: false }), 400, 318, 1.4, { ref: 'bild' }), thing('mann', paintedMan(), 400, 318, 1.4, { ref: 'mann', z: 319 }), grown('okafor', 520, 318, { flip: true, arm: 'point' }), after && mark(401, 184, 24)],
     },
   ],
   // ---------------- Kapitel 3: Spur
@@ -196,7 +200,7 @@ const C = [
       gap: 'Danach wäscht Lea {} am Teich die Hände.', options: ['sich', 'ihr', 'sie', 'uns'], answer: 'sich',
       why: 'Lea wäscht ihre eigenen Hände: Das Reflexivpronomen „sich“ zeigt auf Lea zurück.',
       card: 'Die Erde im Beet ist rot. Wer hindurchgelaufen ist, hat sie an den Schuhen.',
-      draw: (after) => [kid('mia', 160), kid('ben', 250, 322, after ? { pose: 'cheer' } : { shoe: '#b5523a' }), kid('lea', 340), thing('beet', flowerbed({ steps: true }), 120, 342, 1, { ref: 'beet' }), bruno(430)],
+      draw: (after) => [kid('mia', 120), kid('ben', 200, 322, after ? { pose: 'cheer' } : { shoe: '#b5523a' }), kid('lea', 280), thing('beet', flowerbed({ steps: true }), 500, 342, 1, { ref: 'beet' }), bruno(370)],
     },
     {
       id: 'h14', bg: 'park',
@@ -293,6 +297,7 @@ const C = [
       id: 'h22', bg: 'nacht',
       text: 'Frau Berg ist stolz auf die Arbeit [ihrer] Detektive.',
       art: 'Possessivpronomen', ref: 'berg', fall: 'Genitiv',
+      probeIntro: 'Ersetze „ihrer Detektive“ durch ein maskulines Nomen im Singular:',
       probe: 'Frau Berg ist stolz auf die Arbeit [des Detektivs].',
       gap: 'Die Kinder holen {} Fallakte hervor.', options: ['ihre', 'seine', 'sich', 'sie'], answer: 'ihre',
       why: 'Die Fallakte gehört den Kindern, also mehreren Personen: ihre.',
@@ -313,6 +318,7 @@ const C = [
       id: 'h24', bg: 'nacht',
       text: 'Mia hält die Schachtel hoch: „In [dieser] Schachtel lag der Kompass.“',
       art: 'Demonstrativpronomen', ref: 'schachtel', fall: 'Dativ',
+      probeIntro: 'Ersetze „dieser Schachtel“ durch ein maskulines Nomen mit Artikel:',
       probe: 'In [dem Kasten] lag der Kompass.',
       gap: 'Sie stellt {} Schachtel auf den Tisch.', options: ['diese', 'dieser', 'diesen', 'dieses'], answer: 'diese',
       why: 'Maskulinprobe: Sie stellt den Kasten auf den Tisch. Akkusativ, bei „die Schachtel“ heißt das: diese.',
@@ -364,11 +370,11 @@ export const ENDING = {
 // ---------------------------------------------------------------- Spickzettel
 
 export const SPICKZETTEL = [
-  ['Personalpronomen', 'Steht für eine Person oder Sache: ich, du, er, sie, es, wir, ihr, sie und ihre Formen wie mir, dich, ihm, ihn, uns, ihnen.', 'Mia ruft Ben. Sie zeigt ihm die Spur.'],
-  ['Possessivpronomen', 'Zeigt, wem etwas gehört: mein, dein, sein, ihr, unser, euer.', 'Lea schaut durch ihre Lupe.'],
-  ['Reflexivpronomen', 'Zeigt auf das Subjekt zurück, also auf dieselbe Person: mich, dich, sich, uns, euch.', 'Die Elster versteckt sich.'],
-  ['Relativpronomen', 'Leitet einen Nebensatz ein, meist direkt nach einem Komma, und bezieht sich auf das Nomen davor: der, die, das, dessen, deren, dem, den.', 'Das ist der Mann, der die Uhr repariert.'],
-  ['Interrogativpronomen', 'Damit fragt man: wer, was, wessen, wem, wen.', 'Wem gehört diese Feder?'],
-  ['Indefinitpronomen', 'Bleibt unbestimmt: Man weiß nicht genau, wer oder wie viele. jemand, niemand, etwas, nichts, alle, jeder, keiner, man.', 'Jemand ist durch das Beet gelaufen.'],
-  ['Demonstrativpronomen', 'Zeigt auf etwas Bestimmtes, fast wie mit dem Finger: dieser, diese, dieses, jener.', 'Genau dieser Mann war es.'],
+  ['Personalpronomen', 'Steht für eine Person oder Sache: ich, du, er, sie, es, wir, ihr, sie und ihre Formen wie mir, dich, ihm, ihn, uns, ihnen.', 'Mia ruft Ben und zeigt [ihm] die Spur.'],
+  ['Possessivpronomen', 'Zeigt, wem etwas gehört: mein, dein, sein, ihr, unser, euer.', 'Lea schaut durch [ihre] Lupe.'],
+  ['Reflexivpronomen', 'Zeigt auf das Subjekt zurück, also auf dieselbe Person: mich, dich, sich, uns, euch.', 'Die Elster versteckt [sich].'],
+  ['Relativpronomen', 'Leitet einen Nebensatz ein, meist direkt nach einem Komma, und bezieht sich auf das Nomen davor: der, die, das, dessen, deren, dem, den.', 'Das ist der Mann, [der] die Uhr repariert.'],
+  ['Interrogativpronomen', 'Damit fragt man: wer, was, wessen, wem, wen.', '[Wem] gehört die Feder?'],
+  ['Indefinitpronomen', 'Bleibt unbestimmt: Man weiß nicht genau, wer oder wie viele. jemand, niemand, etwas, nichts, alle, jeder, keiner, man.', '[Jemand] ist durch das Beet gelaufen.'],
+  ['Demonstrativpronomen', 'Zeigt auf etwas Bestimmtes, fast wie mit dem Finger: dieser, diese, dieses, jener.', 'Genau [dieser] Mann war es.'],
 ];

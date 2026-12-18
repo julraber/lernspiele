@@ -12,7 +12,7 @@ for (const h of CLUES) {
   if ((h.text.match(/\[/g) || []).length !== 1) err(h, 'genau ein markiertes Wort nötig');
   if (!ARTEN.includes(h.art)) err(h, 'unbekannte Art ' + h.art);
   if (!FAELLE.includes(h.fall)) err(h, 'unbekannter Fall ' + h.fall);
-  const pm = h.probe.match(/\[(\S+)/);
+  const pm = h.probe.match(/\[([^\s\]]+)/);
   if (!pm) err(h, 'Probe ohne [ ]');
   else if (ARTIKEL[pm[1].toLowerCase()] !== h.fall) err(h, `Probe zeigt ${pm[1]}, Fall ist ${h.fall}`);
   if ((h.gap.match(/\{\}/g) || []).length !== 1) err(h, 'Lücke braucht genau ein {}');

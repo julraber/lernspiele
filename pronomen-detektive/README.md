@@ -21,7 +21,7 @@ Fünf Hinweise verraten je ein Merkmal des Täters. In der **Gegenüberstellung*
 ## Belohnungen
 
 - Bis zu 3 Sterne pro Hinweis (72 insgesamt), Ränge von Hilfsdetektiv bis Meisterdetektiv
-- **Weltbester Detektiv / Weltbeste Detektivin:** nur mit allen 72 Sternen und mindestens 20 goldenen Lupen. Dann erscheint ein Pokal (goldene Lupe mit Diamanten) mit Konfetti.
+- **Weltbester Detektiv / Weltbeste Detektivin:** nur mit mindestens 70 von 72 Sternen und 20 von 24 goldenen Lupen. Dann erscheint ein Pokal (goldene Lupe mit Diamanten) mit Konfetti.
 - **Dienstausweis** mit Name, Bild und Rang zum Ausdrucken, **Fallakte** mit allen Spuren
 
 ## Für die Lehrkraft

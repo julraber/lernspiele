@@ -186,14 +186,19 @@ export function footprints(n = 6, c = '#5a4632', op = 0.62) {
 }
 
 // Staffelei mit Bild: ein Mann im braunen Mantel mit Hut, von hinten gemalt
-export function easel() {
+export function easel({ man = true } = {}) {
   return `<g class="easel"><ellipse cx="0" cy="0" rx="26" ry="3" fill="#1d2a1d" fill-opacity="0.12"/>
     <path d="M-20 0 L-6 -96 M20 0 L6 -96 M0 -60 L0 -4" stroke="#8a5a34" stroke-width="4" stroke-linecap="round"/>
     <rect x="-24" y="-54" width="48" height="5" rx="2" fill="#7a4f30"/>
     <rect x="-31" y="-100" width="62" height="48" rx="2" fill="#fbf6ea" stroke="#c9a46b" stroke-width="2.5"/>
     <rect x="-28" y="-97" width="56" height="26" fill="#dfeef2"/><rect x="-28" y="-71" width="56" height="16" fill="#e3d6bd"/>
     <path d="M-28 -80 L-16 -86 L-16 -71 L-28 -71 Z M18 -88 L28 -84 L28 -71 L18 -71 Z" fill="#e7b48f"/>
-    <g transform="translate(2 -58) scale(0.42)"><path d="M-15 -90 C-19 -72 -20 -50 -19 -30 C-7 -27 7 -27 19 -30 C20 -50 19 -72 15 -90 C6 -94 -6 -94 -15 -90 Z" fill="#7a5a3c"/><rect x="-9" y="-30" width="7" height="26" fill="#3e3a36"/><rect x="2" y="-30" width="7" height="26" fill="#3e3a36"/><circle cx="0" cy="-104" r="14" fill="#b8b2a8"/><ellipse cx="0" cy="-114" rx="20" ry="4.2" fill="#2a2624"/><path d="M-13 -114 C-13.5 -135 13.5 -135 13 -114 Z" fill="#2a2624"/></g></g>`;
+    ${man ? paintedMan(false) : ''}</g>`;
+}
+
+// Der gemalte Mann allein, damit man ihn im Bild antippen kann
+export function paintedMan(hit = true) {
+  return `<g class="painted-man">${hit ? '<rect x="-12" y="-116" width="28" height="58" fill="transparent"/>' : ''}<g transform="translate(2 -58) scale(0.42)"><path d="M-15 -90 C-19 -72 -20 -50 -19 -30 C-7 -27 7 -27 19 -30 C20 -50 19 -72 15 -90 C6 -94 -6 -94 -15 -90 Z" fill="#7a5a3c"/><rect x="-9" y="-30" width="7" height="26" fill="#3e3a36"/><rect x="2" y="-30" width="7" height="26" fill="#3e3a36"/><circle cx="0" cy="-104" r="14" fill="#b8b2a8"/><ellipse cx="0" cy="-114" rx="20" ry="4.2" fill="#2a2624"/><path d="M-13 -114 C-13.5 -135 13.5 -135 13 -114 Z" fill="#2a2624"/></g></g>`;
 }
 
 export function stall(kind = 'brot') {

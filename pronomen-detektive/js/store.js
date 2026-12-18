@@ -34,6 +34,7 @@ if (params.has('neustart')) {
 if (params.has('lehrkraft') || params.has('neustart')) history.replaceState(null, '', location.pathname + location.hash);
 
 export const MAX_STARS = CLUES.length * 3;
+export const STARS_NEEDED = MAX_STARS - 2; // zwei kleine Fehler sind erlaubt
 export const LUPEN_NEEDED = 20;
 
 export const isDone = (id) => !!state.done[id];
@@ -74,7 +75,7 @@ const RANKS = [
 ];
 export const WORLD_TITLE = ['Weltbester Detektiv', 'Weltbeste Detektivin'];
 
-export const worldBest = () => totalStars() >= MAX_STARS && totalLupen() >= LUPEN_NEEDED;
+export const worldBest = () => totalStars() >= STARS_NEEDED && totalLupen() >= LUPEN_NEEDED;
 
 export function rank() {
   const f = state.form === 'w' ? 2 : 1;

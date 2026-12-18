@@ -4,7 +4,7 @@ import { Stage, staticScene } from './stage.js';
 import { icon, stars, lupe } from './icons.js';
 import { person } from './art.js';
 import { ADULTS, SUSPECTS, CULPRIT, FEATURES, adult, trophySvg } from './world.js';
-import { state, save, isDone, starsOf, hasLupe, totalStars, totalLupen, doneCount, finish, giveLupe, isUnlocked, nextClue, lineupOpen, features, rank, worldBest, MAX_STARS, LUPEN_NEEDED, WORLD_TITLE } from './store.js';
+import { state, save, isDone, starsOf, hasLupe, totalStars, totalLupen, doneCount, finish, giveLupe, isUnlocked, nextClue, lineupOpen, features, rank, worldBest, MAX_STARS, STARS_NEEDED, LUPEN_NEEDED, WORLD_TITLE } from './store.js';
 
 const view = document.getElementById('view');
 
@@ -67,7 +67,7 @@ function renderHome() {
     <section class="rules">
       <div><h3>${icon('star', 18)}Sterne</h3><p class="small">Bis zu drei pro Hinweis: einen fürs Lösen und je einen, wenn ein Schritt beim ersten Versuch stimmt.</p></div>
       <div><h3>${lupe(true, 18)}Goldene Lupe</h3><p class="small">Die Bonusfrage: In welchem Fall steht das Pronomen? Wer sie beim ersten Versuch löst, bekommt eine goldene Lupe.</p></div>
-      <div><h3>${icon('trophy', 18)}${WORLD_TITLE[f]}</h3><p class="small">Diesen Titel gibt es nur mit allen ${MAX_STARS} Sternen und mindestens ${LUPEN_NEEDED} goldenen Lupen. Dazu einen besonderen Pokal.</p></div>
+      <div><h3>${icon('trophy', 18)}${WORLD_TITLE[f]}</h3><p class="small">Diesen Titel gibt es nur mit mindestens ${STARS_NEEDED} von ${MAX_STARS} Sternen und ${LUPEN_NEEDED} von ${CLUES.length} goldenen Lupen. Dazu einen besonderen Pokal.</p></div>
     </section>
     ${CHAPTERS.map(
       (c, ci) => `
@@ -108,20 +108,22 @@ function openSpick(tab = 'arten') {
   const show = (t) => {
     const body =
       t === 'arten'
-        ? `<dl class="merk">${SPICKZETTEL.map(([a, d, ex]) => `<dt>${a}</dt><dd>${d}<span class="ex">${esc(ex)}</span></dd>`).join('')}</dl>`
+        ? `<dl class="merk">${SPICKZETTEL.map(([a, d, ex]) => `<dt>${a}</dt><dd>${d}<span class="ex">${markHtml(ex)}</span></dd>`).join('')}</dl>`
         : `<div class="merk">
             <p>Mit der Maskulinprobe findest du den Fall, ohne zu fragen. So geht es:</p>
             <ol class="steps">
-              <li>Ersetze das Pronomen durch ein männliches Nomen mit Artikel, zum Beispiel „der Mann“ oder „der Hund“. Gehört das Pronomen zu einem Nomen (wie bei „ihre Lupe“), ersetzt du beide zusammen.</li>
+              <li>Ersetze das Pronomen durch ein maskulines Nomen im Singular mit Artikel, zum Beispiel „der Mann“ oder „der Hund“. Gehört das Pronomen zu einem Nomen (wie bei „ihre Lupe“), ersetzt du beide zusammen. Ist das Nomen schon maskulin und im Singular (wie bei „diesen Mann“), ersetzt du nur das Pronomen durch den Artikel.</li>
+              <li>Steht das Pronomen oder das Nomen im Plural, passt du auch das Verb an: Aus „sie suchen“ wird „der Mann sucht“.</li>
               <li>Sprich den Satz neu. Der Artikel passt sich von selbst an.</li>
               <li>Lies den Artikel ab.</li>
             </ol>
             ${probeTable()}
-            <p class="small">Warum männlich? Nur bei männlichen Nomen sehen alle vier Artikel verschieden aus.</p>
+            <p class="small">Warum maskulin? Nur bei maskulinen Nomen sehen alle vier Artikel verschieden aus.</p>
             <dl class="examples">
               <dt>Ich helfe <mark class="hl">ihr</mark>.</dt><dd>Ich helfe <b>dem</b> Mann. Also Dativ.</dd>
               <dt>Wir sehen <mark class="hl">sie</mark>.</dt><dd>Wir sehen <b>den</b> Mann. Also Akkusativ.</dd>
               <dt><mark class="hl">Jemand</mark> klopft.</dt><dd><b>Der</b> Mann klopft. Also Nominativ.</dd>
+              <dt><mark class="hl">Diese</mark> Detektive suchen die Spur.</dt><dd><b>Der</b> Detektiv sucht die Spur. Das Verb ändert sich mit: suchen wird zu sucht. Also Nominativ.</dd>
             </dl>
           </div>`;
     dlg.innerHTML = `
@@ -178,7 +180,7 @@ function checkTrophy() {
     <div class="trophy-wrap">${trophySvg()}</div>
     <p class="kicker">Neuer Titel freigeschaltet</p>
     <h2>${t}</h2>
-    <p class="small">Alle ${MAX_STARS} Sterne und ${totalLupen()} goldene Lupen. Besser geht Detektivarbeit nicht.</p>
+    <p class="small">${totalStars()} Sterne und ${totalLupen()} goldene Lupen. Besser geht Detektivarbeit nicht.</p>
     <div class="row center"><a class="btn primary" href="#/ausweis" data-close>${icon('idcard', 18)}Zum Ausweis</a><button type="button" class="btn" data-close>Schließen</button></div>`;
   dlg.onclick = (e) => {
     if (e.target.closest('[data-close]') || e.target === dlg) dlg.close();
@@ -254,8 +256,8 @@ function renderClue(h) {
           </div>
           <button type="button" class="link-btn" id="probe-btn" aria-expanded="false">${icon('bulb', 16)}<span>Tipp: Maskulinprobe</span></button>
           <div class="probe" id="probe" hidden>
-            <p>Ersetze „${esc(word)}“${['Possessivpronomen', 'Demonstrativpronomen'].includes(h.art) || word === 'Wessen' ? ' mit seinem Nomen' : ''} durch ein männliches Nomen mit Artikel:</p>
-            <p class="probe-sent">${markHtml(h.probe).replace(/<mark class="hl">(\S+)/, '<mark class="hl"><b>$1</b>')}</p>
+            <p>${esc(h.probeIntro || `Ersetze „${word}“ durch ein maskulines Nomen mit Artikel:`)}</p>
+            <p class="probe-sent">${markHtml(h.probe).replace(/<mark class="hl">([^\s<]+)/, '<mark class="hl"><b>$1</b>')}</p>
             <p>Der Artikel zeigt dir den Fall:</p>
             ${probeTable()}
           </div>
@@ -338,7 +340,7 @@ function renderClue(h) {
         stage.mark(picked, ok ? 'ok' : 'bad');
         if (!ok) {
           wrong++;
-          hint.textContent = HINT_REF[h.art];
+          hint.textContent = h.refHint || HINT_REF[h.art];
         }
       }
     }
@@ -640,7 +642,7 @@ function renderAusweis() {
       <div>
         <p class="kicker">${r.world ? 'Freigeschaltet' : 'Noch gesperrt'}</p>
         <h2>${WORLD_TITLE[f]}</h2>
-        <p class="small">${r.world ? 'Du hast alle Sterne und genug goldene Lupen gesammelt. Diesen Pokal haben nur die besten.' : `Diesen Titel und den Pokal gibt es nur mit allen ${MAX_STARS} Sternen und mindestens ${LUPEN_NEEDED} goldenen Lupen. Du hast ${totalStars()} Sterne und ${totalLupen()} Lupen.`}</p>
+        <p class="small">${r.world ? 'Du hast genug Sterne und goldene Lupen gesammelt. Diesen Pokal haben nur die besten.' : `Diesen Titel und den Pokal gibt es nur mit mindestens ${STARS_NEEDED} von ${MAX_STARS} Sternen und ${LUPEN_NEEDED} von ${CLUES.length} goldenen Lupen. Du hast ${totalStars()} Sterne und ${totalLupen()} Lupen.`}</p>
         ${r.world ? `<button type="button" class="btn" id="again">${icon('trophy', 18)}Noch einmal feiern</button>` : ''}
       </div>
     </section>`;
