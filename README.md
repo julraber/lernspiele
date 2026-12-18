@@ -9,7 +9,7 @@ musik/            ← hier die Musikdatei ablegen
 schneeroboter/    ← erstes Spiel (MBI)
 woerterwerkstatt/ ← Deutsch, Klasse 5
 pronomen-detektive/ ← Deutsch, Klasse 5 und 6
-flixo-praktikum/   ← MBI, Klasse 7 (Social Media, Bilder siehe flixo-praktikum/BILDER.md)
+flixo-praktikum/   ← MBI, Klasse 7 und 8 (Social Media, Bilder siehe flixo-praktikum/BILDER.md)
 ```
 
 ## Hintergrundmusik
