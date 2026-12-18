@@ -11,10 +11,11 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function renderHalle(s) {
   const idx = HALLE.indexOf(s);
   const ui = playShell({ mode: 'm2', title: '', nr: idx + 1, of: HALLE.length });
-  const yard = new Yard(ui.yardHost, { scene: 'halle', extra: '<div class="ramp" id="ramp"></div>' });
+  const yard = new Yard(ui.yardHost, { scene: 'halle', extra: '<div class="ramp" id="ramp"></div><div class="yard-pop" id="ypop" hidden></div>' });
   ui.yardHost.classList.add('with-ramp');
   const k = kuppelBox(ui.kuppelHost);
   const rampEl = yard.host.querySelector('#ramp');
+  const popEl = yard.host.querySelector('#ypop');
 
   // Wörter mit ihrem Satzglied
   const words = [];
@@ -89,10 +90,21 @@ export function renderHalle(s) {
         return `<button type="button" class="crate${sel.includes(wd.i) ? ' sel' : ''}" data-i="${wd.i}">${esc(shown(wd))}</button>`;
       })
       .join('');
+    // Sobald mindestens eine Kiste markiert ist, erscheint der Knopf direkt unter der Rampe
+    if (phase === 'B' && sel.length)
+      rampEl.insertAdjacentHTML('beforeend', `<div class="ramp-pop"><button type="button" class="btn primary big" id="loadPop">${icon('package', 18)}In Waggon laden: ${esc(gText(sel))}</button></div>`);
+  }
+
+  // Im Rangiergleis: Zurück-Knopf oben im Bild
+  function drawPop() {
+    const show = phase === 'C' && !resolved;
+    popEl.hidden = !show;
+    popEl.innerHTML = show ? `<button type="button" class="btn" id="back">${icon('undo', 18)}Zurück in die Halle, umpacken</button>` : '';
   }
 
   function draw(animate = true) {
     drawRamp();
+    drawPop();
     yard.set(phase === 'C' ? trainShunt() : trainOriginal(), { animate });
     if (phase === 'C') ui.sentence.innerHTML = esc(textOf(order()));
     else ui.sentence.innerHTML = words.map((wd) => `<span class="w${wd.pred && (wd === lokWord ? foundLok : foundSchub) ? ' pred' : ''}">${esc(shown(wd))}</span>`).join(' ');
@@ -106,8 +118,7 @@ export function renderHalle(s) {
     else if (phase === 'B') {
       const all = words.every((wd) => wd.pred || loaded(wd.i));
       body = `
-        <p class="task">Tippe Wortkisten an, die zusammen in einen Waggon gehören. Nur Nachbarn lassen sich zusammen laden. Einen Waggon lädst du aus, indem du ihn antippst.</p>
-        <button type="button" class="btn wide" id="load"${sel.length ? '' : ' disabled'}>${icon('package', 18)}In Waggon laden${sel.length ? `: ${esc(gText(sel))}` : ''}</button>
+        <p class="task">Tippe Wortkisten an, die zusammen in einen Waggon gehören. Dann tippe oben auf „In Waggon laden“. Nur Nachbarn lassen sich zusammen laden. Einen Waggon lädst du aus, indem du ihn antippst.</p>
         ${all ? `<button type="button" class="btn primary big wide" id="toShunt">Zum Rangiergleis${icon('right', 18)}</button>` : ''}`;
     } else if (phase === 'C') {
       const all = groups.every((g) => seen.has(gk(g)));
@@ -116,26 +127,28 @@ export function renderHalle(s) {
         <p class="group-label">Rangier-Checkliste</p>
         ${checklist(order().slice().sort((a, b) => a[0] - b[0]).map((g) => ({ text: gText(g), on: seen.has(gk(g)) })))}
         ${all ? `<button type="button" class="btn primary big wide" id="dispatch">${icon('flag', 18)}Zug abfertigen</button>` : ''}
-        ${resolved ? '' : `<button type="button" class="link-btn" id="back">${icon('undo', 16)}<span>Zurück in die Halle, umpacken</span></button>`}`;
+`;
     }
     ui.panel.innerHTML = `
       <div class="panel-head"><h2>Satz ${idx + 1}</h2><button type="button" class="btn small-btn" data-spick="lok">${icon('book', 16)}<span>Fahrplanheft</span></button></div>
       <div class="phases">${['Prädikat finden', 'Waggons beladen', 'Rangieren'].map((p, n) => `<span class="${'ABC'[n] === phase ? 'now' : 'ABC'.indexOf(phase) > n ? 'past' : ''}">${n + 1} ${p}</span>`).join('')}</div>
       ${body}
       <div id="end"></div>`;
-    ui.panel.querySelector('#load')?.addEventListener('click', load);
     ui.panel.querySelector('#toShunt')?.addEventListener('click', toShunt);
     ui.panel.querySelector('#dispatch')?.addEventListener('click', dispatch);
-    ui.panel.querySelector('#back')?.addEventListener('click', () => {
-      phase = 'B';
-      ui.under.innerHTML = '';
-      draw();
-      k.say('denken', 'Zurück in der Halle. Tippe einen Waggon im Zug an, um ihn auszuladen.');
-    });
   }
+
+  popEl.addEventListener('click', (e) => {
+    if (!e.target.closest('#back')) return;
+    phase = 'B';
+    ui.under.innerHTML = '';
+    draw();
+    k.say('denken', 'Zurück in der Halle. Tippe einen Waggon im Zug an, um ihn auszuladen.');
+  });
 
   // ------------------------------------------------ Phase A und B: Kisten antippen
   rampEl.addEventListener('click', (e) => {
+    if (e.target.closest('#loadPop')) return load();
     const b = e.target.closest('.crate[data-i]');
     if (!b) return;
     const wd = words[+b.dataset.i];

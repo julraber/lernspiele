@@ -309,6 +309,7 @@ export function kuppelBox(host) {
         pic.classList.add('pop');
       }
       host.dataset.kind = kind;
+      host.dataset.pose = p;
       text.innerHTML = html;
       host.classList.remove('fresh');
       void host.offsetWidth;

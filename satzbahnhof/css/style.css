@@ -159,6 +159,11 @@ img.bild.loaded { opacity: 1; }
 .crate:hover { background: #ddb680; }
 .crate.sel { transform: translateY(-4px); border-color: #2a5bd7; background: #f0d7a8; box-shadow: inset 0 0 0 3px #e6c48e, 0 4px 0 #2a5bd7; }
 .crate.gone { visibility: hidden; }
+.ramp-pop { position: absolute; left: 50%; top: 100%; z-index: 5; transform: translate(-50%, 12px); animation: pop-in 220ms var(--ease); }
+.ramp-pop .btn { max-width: min(90vw, 560px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); }
+.yard-pop { position: absolute; left: 50%; top: 16px; z-index: 5; transform: translateX(-50%); }
+.yard-pop .btn { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); white-space: nowrap; }
+@keyframes pop-in { from { opacity: 0; translate: 0 -6px; } }
 .crate.lift { animation: lift 380ms var(--ease) forwards; }
 .crate.shake { animation: shake 420ms var(--ease); }
 @keyframes lift { to { opacity: 0; transform: translateY(-40px); } }
@@ -425,6 +430,9 @@ a.extra-card:hover { border-color: var(--line-strong); }
   .tt { width: 60%; }
   .ramp { gap: 6px; padding: 8px; left: 8px; right: 8px; top: 8px; }
   .crate { padding: 6px 10px; font-size: 15px; }
+  .ramp-pop { transform: translate(-50%, 8px); }
+  .ramp-pop .btn.big { height: 44px; padding: 0 16px; font-size: 15px; }
+  .yard-pop { top: 8px; }
 }
 
 @page { size: A4 portrait; margin: 10mm; }
@@ -447,7 +455,16 @@ a.extra-card:hover { border-color: var(--line-strong); }
 .yard.has-bild .scene-bg { visibility: hidden; }
 .kuppel-pic img.bild { transition: none; }
 .kuppel-pic.photo .kuppel-fallback { visibility: hidden; }
-.kuppel-pic { width: 112px; height: 112px; }
+.kuppel-pic { width: 148px; height: 148px; }
+/* Schiebt Kuppel, liegen seine Hände an der Sprechblase und drücken sie ein Stück weg */
+.kuppel[data-pose='schieben'] { gap: 0; }
+.kuppel[data-pose='schieben'] .kuppel-pic { z-index: 1; margin-right: -6px; }
+.kuppel.fresh[data-pose='schieben'] .bubble { animation: push 420ms var(--ease); }
+@keyframes push { from { transform: translateX(-8px); } }
+@media (max-width: 560px) {
+  .kuppel-pic { width: 112px; height: 112px; }
+  .kuppel { gap: 8px; }
+}
 
 /* Drehscheibe mit Foto: die Lok wartet vor dem Lokschuppen */
 .yard.has-bild .tt-disc { display: none; }
