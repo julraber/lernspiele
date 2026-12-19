@@ -251,8 +251,8 @@ function spielen(m) {
         <span class="streak" id="serie" title="Richtige Antworten in Folge" aria-label="Serie: 0 richtig in Folge">${FLAMME()}<span>Serie</span><b>0</b></span>
       </div>
       <div class="task" id="aufgabe">
-        <span class="eq" id="term"></span>
-        <span class="answer" id="eingabe" aria-live="off"></span>
+        <span class="term" id="term"></span>
+        <span class="result"><span>=</span><span class="answer" id="eingabe" aria-live="off"></span></span>
       </div>
       <p class="feedback" id="rueck" aria-live="polite"></p>
       <div class="pad" id="pad"></div>
@@ -279,7 +279,7 @@ function naechsteAufgabe() {
   aufgabe = trainer.naechste();
   eingabe = '';
   sperre = false;
-  $('#term').textContent = `${aufgabe.a} · ${aufgabe.b} =`;
+  $('#term').textContent = `${aufgabe.a} · ${aufgabe.b}`;
   $('#aufgabe').className = 'task';
   $('#rueck').textContent = aufgabe.wiederholung ? 'Die kennst du schon von vorhin' : '';
   zeigeEingabe();
@@ -502,7 +502,136 @@ function loginPin(code, k, schueler) {
 }
 
 // ---------- Skyline der Klasse
-const FASSADEN = ['#e9d6bd', '#dca58c', '#cdd6dc', '#e5cd86', '#bccfb3', '#dcbcc6', '#c9c1e0', '#e8c2a0'];
+// Braun, Weiß, Blau, Grün, Gelb, Rot, Rosa, Orange, Violett, Türkis, Dunkelgrau: gedämpft, damit die Fenster sichtbar bleiben
+const FASSADEN = ['#c9a27e', '#eceee9', '#9fbfdc', '#a9cf9a', '#ecd27a', '#d98a7c', '#e8b6c4', '#eeb07a', '#b9a8d9', '#8fcfc8', '#6b7078'];
+const DUNKLE_FASSADE = '#6b7078';
+const SKY_ETAGE = 9; // Höhe einer gezeichneten Etage
+const SKY_HOEHE = 440;
+const SKY_BODEN = SKY_HOEHE - 56; // darunter die Wiese mit den Namen
+const SKY_OBEN = 60; // darüber Platz für Zahl und Dachaufbau
+const SKY_REIHEN = Math.floor((SKY_BODEN - SKY_OBEN) / SKY_ETAGE);
+
+// fester Zufall: gleiche Eingabe, gleiches Ergebnis (wie in turm.js)
+function rnd(i, salt = 0) {
+  let x = Math.imul((i | 0) ^ Math.imul(salt + 1, 0x9e3779b1), 0x85ebca6b);
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35);
+  x ^= x >>> 16;
+  return (x >>> 0) / 4294967296;
+}
+const nameSamen = (name) => [...name].reduce((a, c) => (Math.imul(a, 31) + c.codePointAt(0)) | 0, 7);
+
+// Wie viele Etagen ein Turm in der Skyline bekommt: solange alles ins Bild passt, eine je Etage.
+// Bei höheren Türmen wird maßstäblich verkleinert, aber immer auf ganze Etagen gerundet.
+function skyReihen(etagen, max) {
+  if (etagen <= 0) return 0;
+  if (max <= SKY_REIHEN) return etagen;
+  return Math.max(1, Math.round((etagen / max) * SKY_REIHEN));
+}
+
+function skyWolke(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="36" ry="11"/><circle cx="-15" cy="-6" r="13"/><circle cx="7" cy="-12" r="17"/><circle cx="24" cy="-4" r="11"/></g>`;
+}
+
+function skyHuegel(breite) {
+  const y0 = SKY_BODEN - 18;
+  let d = `M0 ${SKY_BODEN} L0 ${y0}`;
+  let x = 0;
+  for (let i = 0; x < breite; i++) {
+    d += ` Q${x + 130} ${y0 - 16 - rnd(i, 71) * 30} ${x + 260} ${y0 + (rnd(i, 72) - 0.5) * 10}`;
+    x += 260;
+  }
+  return `<path d="${d} L${x} ${SKY_BODEN} Z" fill="#b5d59c"/>`;
+}
+
+// Dächer für die ersten drei Plätze: goldene Kuppel, silberne Kuppel, Holzdach, jeweils mit der Platzzahl
+function skyDach(platz, mitte, tw, b) {
+  if (platz === 1) {
+    const rx = Math.max(14, Math.round(tw * 0.44));
+    const ry = Math.round(rx * 0.95);
+    const k = b - 3;
+    return {
+      teile: `<rect x="${mitte - rx - 2}" y="${k}" width="${2 * rx + 4}" height="3" fill="#b8860b"/>
+        <path d="M${mitte - rx} ${k}A${rx} ${ry} 0 0 1 ${mitte + rx} ${k}Z" fill="url(#sky-gold)"/>
+        <path d="M${mitte} ${k - ry}V${k - ry - 7}" stroke="#b8860b" stroke-width="1.5"/><circle cx="${mitte}" cy="${k - ry - 8}" r="2" fill="#f2c94c"/>
+        <text class="sky-rang" x="${mitte}" y="${k - 3}" text-anchor="middle" fill="#5c3d00">1</text>`,
+      oben: k - ry - 10,
+    };
+  }
+  if (platz === 2) {
+    const rx = Math.max(13, Math.round(tw * 0.4));
+    const ry = Math.round(rx * 0.8);
+    return {
+      teile: `<path d="M${mitte - rx} ${b}A${rx} ${ry} 0 0 1 ${mitte + rx} ${b}Z" fill="url(#sky-silber)" stroke="#7d8894" stroke-width="1"/>
+        <text class="sky-rang" x="${mitte}" y="${b - 2}" text-anchor="middle" fill="#3a4350">2</text>`,
+      oben: b - ry,
+    };
+  }
+  const hh = 17;
+  return {
+    teile: `<path d="M${mitte - tw / 2 - 3} ${b}L${mitte} ${b - hh}L${mitte + tw / 2 + 3} ${b}Z" fill="#a8743f"/>
+      <path d="M${mitte - tw / 2 - 3} ${b}L${mitte} ${b - hh}L${mitte + tw / 2 + 3} ${b}" fill="none" stroke="#7a5230" stroke-width="1.5"/>
+      <text class="sky-rang" x="${mitte}" y="${b - 2}" text-anchor="middle" fill="#fff4e3">3</text>`,
+    oben: b - hh,
+  };
+}
+
+function skyTurm(s, x, tw, max, farbe, platz) {
+  const n = skyReihen(s.etagen, max);
+  const samen = nameSamen(s.name);
+  const mitte = x + tw / 2;
+  if (!n) {
+    return { teile: `<rect x="${x - 2}" y="${SKY_BODEN - 3}" width="${tw + 4}" height="3" fill="#8f8a80"/>`, oben: SKY_BODEN - 3 };
+  }
+  const h = n * SKY_ETAGE;
+  const top = SKY_BODEN - h;
+  const licht = Math.round(tw * 0.22);
+  const schatten = Math.round(tw * 0.28);
+  let teile = `<rect x="${x}" y="${top}" width="${tw}" height="${h}" fill="${farbe}"/>
+    <rect x="${x}" y="${top}" width="${licht}" height="${h}" fill="#fff" opacity=".18"/>
+    <rect x="${x + tw - schatten}" y="${top}" width="${schatten}" height="${h}" fill="#000" opacity=".08"/>`;
+  // Fenster: jedes einzeln an oder aus, für jeden Turm immer gleich
+  const proReihe = tw >= 36 ? 3 : 2;
+  const fw = 6;
+  const rand = Math.round(tw * 0.18);
+  const schritt = (tw - 2 * rand - fw) / (proReihe - 1);
+  const anteil = 0.2 + rnd(samen, 5) * 0.22;
+  let dunkel = '';
+  let hell = '';
+  for (let r = 0; r < n; r++) {
+    const fy = SKY_BODEN - (r + 1) * SKY_ETAGE + 2;
+    for (let k = 0; k < proReihe; k++) {
+      if (r === 0 && proReihe === 3 && k === 1) continue; // dort ist die Haustür
+      const fx = Math.round(x + rand + k * schritt);
+      const kasten = `M${fx} ${fy}h${fw}v5h-${fw}z`;
+      if (rnd(samen + r * 7 + k, 9) < anteil) hell += kasten;
+      else dunkel += kasten;
+    }
+  }
+  teile += farbe === DUNKLE_FASSADE ? `<path d="${dunkel}" fill="#2c333b"/>` : `<path d="${dunkel}" fill="#4f6274" opacity=".75"/>`;
+  if (hell) teile += `<path d="${hell}" fill="#ffe3a3"/>`;
+  teile += `<rect x="${Math.round(mitte - 3)}" y="${SKY_BODEN - 7}" width="6" height="7" fill="#6b5545"/>`;
+  // Dach: Kante und, je nach Turm, ein Aufbau
+  teile += `<rect x="${x - 2}" y="${top - 3}" width="${tw + 4}" height="3" fill="#6f675d"/>`;
+  let oben = top - 3;
+  const aufbau = platz <= 3 ? 0 : n >= 4 ? Math.abs(samen >> 3) % 4 : 0;
+  if (platz <= 3) {
+    const dach = skyDach(platz, mitte, tw, top - 3);
+    teile += dach.teile;
+    oben = dach.oben;
+  } else if (aufbau === 1) {
+    teile += `<rect x="${Math.round(mitte + 2)}" y="${top - 12}" width="9" height="7" rx="1.5" fill="#8a8178"/><rect x="${Math.round(mitte + 3)}" y="${top - 5}" width="7" height="2" fill="#6f675d"/>`;
+    oben = top - 12;
+  } else if (aufbau === 2) {
+    teile += `<path d="M${mitte} ${top - 3}V${top - 18}" stroke="#6f675d" stroke-width="1.5"/><circle cx="${mitte}" cy="${top - 18}" r="1.8" fill="#e4572e"/>`;
+    oben = top - 20;
+  } else if (aufbau === 3) {
+    teile += `<rect x="${Math.round(x + tw * 0.18)}" y="${top - 10}" width="${Math.round(tw * 0.42)}" height="7" fill="${farbe}"/><rect x="${Math.round(x + tw * 0.18)}" y="${top - 10}" width="${Math.round(tw * 0.42)}" height="7" fill="#000" opacity=".1"/>`;
+    oben = top - 10;
+  }
+  if (s.ich) teile += `<rect class="sky-rahmen" x="${x - 1}" y="${top - 1}" width="${tw + 2}" height="${h + 1}" fill="none"/>`;
+  return { teile, oben };
+}
 
 async function zeigeRangliste() {
   const v = $('#rangliste');
@@ -523,28 +652,44 @@ async function zeigeRangliste() {
     return;
   }
   const liste = [...daten.schueler].sort((a, b) => b.etagen - a.etagen || a.name.localeCompare(b.name, 'de'));
-  const max = Math.max(10, ...liste.map((s) => s.etagen));
-  const spalte = 68;
-  const tw = 42;
-  const hoeheSvg = 380;
-  const boden = hoeheSvg - 44;
-  const raum = boden - 44;
-  const breite = Math.max(liste.length * spalte + 32, 320);
+  const max = Math.max(1, ...liste.map((s) => s.etagen));
+  // Farbe nach dem Namen in alphabetischer Reihenfolge: bleibt für jedes Kind gleich, Nachbarn unterscheiden sich
+  const farbIndex = new Map([...liste].map((s) => s.name).sort((a, b) => a.localeCompare(b, 'de')).map((n, i) => [n, i]));
+  // Platz wie beim Sport: gleich viele Etagen, gleicher Platz; nach zwei Ersten kommt Platz 3
+  const platzVon = (s) => 1 + liste.filter((t) => t.etagen > s.etagen).length;
+  // Spaltenbreite nach dem Platz auf dem Bildschirm; wird es eng, stehen die Namen abwechselnd in zwei Reihen
+  const rand = getComputedStyle(v);
+  const platz = Math.min(1200, v.clientWidth - parseFloat(rand.paddingLeft) - parseFloat(rand.paddingRight)) - 2;
+  const spalte = Math.max(52, Math.min(72, Math.floor((platz - 32) / Math.max(1, liste.length))));
+  const eng = spalte < 66;
+  const tw = Math.round(spalte * 0.62);
+  const breite = Math.max(liste.length * spalte + 32, platz);
+  const hoeheSvg = SKY_HOEHE;
+  const spitzen = [];
   const tuerme = liste.map((s, i) => {
-    const x = 16 + i * spalte + (spalte - tw) / 2;
-    const h = s.etagen ? Math.max(6, Math.round((s.etagen / max) * raum)) : 2;
-    const ich = s.ich;
-    const farbe = FASSADEN[[...s.name].reduce((a, c) => a + c.charCodeAt(0), 0) % FASSADEN.length];
-    const kurz = s.name.length > 9 ? `${s.name.slice(0, 8)}…` : s.name;
+    const x = Math.round(16 + i * spalte + (spalte - tw) / 2);
+    const farbe = FASSADEN[farbIndex.get(s.name) % FASSADEN.length];
+    const { teile, oben } = skyTurm(s, x, tw, max, farbe, s.etagen > 0 ? platzVon(s) : 99);
+    spitzen.push({ links: x - 12, rechts: x + tw + 12, oben: oben - 22 });
+    const zeichen = eng ? 12 : Math.floor(spalte / 7);
+    const kurz = s.name.length > zeichen ? `${s.name.slice(0, zeichen - 1)}…` : s.name;
+    const nameY = SKY_BODEN + (eng && i % 2 ? 40 : 22);
     return `
-      <g class="sky-tower${ich ? ' me' : ''}">
-        <rect x="${x}" y="${boden - h}" width="${tw}" height="${h}" fill="${farbe}" rx="1"/>
-        ${h > 12 ? `<rect x="${x}" y="${boden - h}" width="${tw}" height="${h}" fill="url(#fenster)"/>` : ''}
-        <rect x="${x - 2}" y="${boden - h - 3}" width="${tw + 4}" height="3" fill="#6f675d"/>
-        <text class="sky-num" x="${x + tw / 2}" y="${boden - h - 10}" text-anchor="middle">${zahl(s.etagen)}</text>
-        <text class="sky-name" x="${x + tw / 2}" y="${boden + 22}" text-anchor="middle">${esc(kurz)}</text>
+      <g class="sky-tower${s.ich ? ' me' : ''}">
+        ${teile}
+        <text class="sky-num" x="${x + tw / 2}" y="${oben - 6}" text-anchor="middle">${zahl(s.etagen)}</text>
+        <text class="sky-name" x="${x + tw / 2}" y="${nameY}" text-anchor="middle">${esc(kurz)}</text>
       </g>`;
   }).join('');
+  const wolken = [];
+  for (let i = 0; i < Math.ceil(breite / 230); i++) {
+    const wx = Math.round(i * 230 + 40 + rnd(i, 61) * 130);
+    const wy = Math.round(34 + rnd(i, 62) * 120);
+    const ws = 0.6 + rnd(i, 63) * 0.6;
+    // passt die Wolke nicht über die Türme darunter, fällt sie weg
+    const frei = spitzen.every((t) => t.rechts < wx - 52 * ws || t.links > wx + 42 * ws || t.oben > wy + 12 * ws);
+    if (frei) wolken.push(skyWolke(wx, wy, ws.toFixed(2)));
+  }
   v.innerHTML = `
     <div class="sky-head">
       <button type="button" class="btn btn-quiet btn-sm" id="sky-zu">${icon('zurueck', 16)}Zurück zum Turm</button>
@@ -555,17 +700,19 @@ async function zeigeRangliste() {
       <svg class="sky-svg" width="${breite}" height="${hoeheSvg}" viewBox="0 0 ${breite} ${hoeheSvg}" role="img" aria-label="Türme der Klasse nebeneinander, der höchste links">
         <defs>
           <linearGradient id="sky-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c8ec"/><stop offset="1" stop-color="#e2f1fa"/></linearGradient>
-          <pattern id="fenster" width="${tw}" height="10" patternUnits="userSpaceOnUse" x="0" y="${boden}">
-            <rect x="8" y="3" width="6" height="5" fill="#4f6274" opacity=".55"/><rect x="18" y="3" width="6" height="5" fill="#4f6274" opacity=".55"/><rect x="28" y="3" width="6" height="5" fill="#4f6274" opacity=".55"/>
-          </pattern>
+          <linearGradient id="sky-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#f2c94c"/><stop offset="1" stop-color="#c9971c"/></linearGradient>
+          <linearGradient id="sky-silber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#a9b3be"/></linearGradient>
         </defs>
-        <rect width="${breite}" height="${boden}" fill="url(#sky-bg)"/>
-        <rect y="${boden}" width="${breite}" height="${hoeheSvg - boden}" fill="#86b86c"/>
+        <rect width="${breite}" height="${SKY_BODEN}" fill="url(#sky-bg)"/>
+        <g fill="#fff" opacity=".9">${wolken.join('')}</g>
+        ${skyHuegel(breite)}
+        <rect y="${SKY_BODEN}" width="${breite}" height="${hoeheSvg - SKY_BODEN}" fill="#86b86c"/>
+        <rect y="${SKY_BODEN}" width="${breite}" height="3" fill="#76a85d"/>
         ${tuerme}
       </svg>
     </div>
     <ol class="sky-list">
-      ${liste.map((s, i) => `<li class="${s.ich ? 'me' : ''}"><span class="rank">${i + 1}</span><span class="nm">${esc(s.name)}</span><span class="fl">${zahl(s.etagen)} Etagen</span></li>`).join('')}
+      ${liste.map((s, i) => `<li class="${s.ich ? 'me' : ''}"><span class="rank">${platzVon(s)}</span><span class="nm">${esc(s.name)}</span><span class="fl">${zahl(s.etagen)} ${s.etagen === 1 ? 'Etage' : 'Etagen'}</span></li>`).join('')}
     </ol>`;
   $('#sky-zu').addEventListener('click', () => (v.hidden = true));
   $('#sky-zu').focus();
