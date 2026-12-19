@@ -180,6 +180,7 @@ async function aufraeumen(env) {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sitzungen WHERE laeuft_ab < ?').bind(jetzt),
     env.DB.prepare('DELETE FROM drosselung WHERE fenster_start < ?').bind(jetzt - 24 * 60 * 60 * 1000),
+    env.DB.prepare('DELETE FROM tagesstatistik WHERE tag < ?').bind(new Date(jetzt - STATISTIK_TAGE * 86400000).toISOString().slice(0, 10)),
   ]);
 }
 
@@ -187,12 +188,17 @@ async function aufraeumen(env) {
 async function schuelerAusSitzung(request, env) {
   const s = await sitzungLesen(request, env, 'schueler');
   const k = await env.DB.prepare(
-    `SELECT s.*, k.name AS klasse, k.code, k.rangliste FROM schueler s JOIN klassen k ON k.id = s.klasse_id WHERE s.id = ?`,
+    `SELECT s.*, k.name AS klasse, k.code, k.rangliste, k.modus, k.gross_mit_klein FROM schueler s JOIN klassen k ON k.id = s.klasse_id WHERE s.id = ?`,
   ).bind(s.konto_id).first();
   if (!k) fehler(401, 'Dieses Konto gibt es nicht mehr. Bitte frag deine Lehrkraft.');
   return { sitzung: s, kind: k };
 }
 const turmVon = (k) => ({ klein: k.etagen_klein, gross: k.etagen_gross });
+const MODI = ['beide', 'klein', 'gross'];
+const einstellungenVon = (k) => ({ modus: MODI.includes(k.modus) ? k.modus : 'beide', grossMitKlein: !!k.gross_mit_klein });
+// Kalendertag in Deutschland, z. B. 2026-12-19
+const heute = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+const STATISTIK_TAGE = 400; // so lange bleibt die Tagesauswertung gespeichert
 
 async function klasseFuerKinder(env, request, code) {
   const c = String(code || '').toUpperCase().trim();
@@ -215,7 +221,7 @@ async function schuelerAnmelden(env, request, d) {
   const code = String(d.code || '').toUpperCase().trim();
   if (!id || !/^\d{4}$/.test(pin)) fehler(400, 'Die PIN hat vier Ziffern.');
   const k = await env.DB.prepare(
-    'SELECT s.*, k.name AS klasse, k.code, k.rangliste FROM schueler s JOIN klassen k ON k.id = s.klasse_id WHERE s.id = ? AND k.code = ?',
+    'SELECT s.*, k.name AS klasse, k.code, k.rangliste, k.modus, k.gross_mit_klein FROM schueler s JOIN klassen k ON k.id = s.klasse_id WHERE s.id = ? AND k.code = ?',
   ).bind(id, code).first();
   if (!k) fehler(404, 'Diesen Namen gibt es in der Klasse nicht mehr.');
   const jetzt = Date.now();
@@ -234,13 +240,15 @@ async function schuelerAnmelden(env, request, d) {
   }
   await env.DB.prepare('UPDATE schueler SET fehlversuche = 0, gesperrt_bis = 0 WHERE id = ?').bind(k.id).run();
   const s = await sitzungAnlegen(env, 'schueler', k.id);
-  return json({ ...s, name: k.name, klasse: k.klasse, code: k.code, turm: turmVon(k), rangliste: !!k.rangliste });
+  return json({ ...s, name: k.name, klasse: k.klasse, code: k.code, turm: turmVon(k), rangliste: !!k.rangliste, einstellungen: einstellungenVon(k) });
 }
 
 async function etagenMelden(env, kind, d) {
   const klein = ganzzahl(d.klein ?? 0, 0, 500);
   const gross = ganzzahl(d.gross ?? 0, 0, 500);
-  if (klein === null || gross === null) fehler(400, 'Ungültige Etagenzahl.');
+  const fehlerKlein = ganzzahl(d.fehlerKlein ?? 0, 0, 500);
+  const fehlerGross = ganzzahl(d.fehlerGross ?? 0, 0, 500);
+  if (klein === null || gross === null || fehlerKlein === null || fehlerGross === null) fehler(400, 'Ungültige Etagenzahl.');
   const jetzt = Date.now();
   // Guthaben füllt sich mit der Zeit auf, höchstens bis zur Kapazität
   let guthaben = kind.guthaben_zeit ? Math.min(ETAGEN_KAPAZITAET, kind.guthaben + (jetzt - kind.guthaben_zeit) / MS_PRO_ETAGE) : ETAGEN_KAPAZITAET;
@@ -248,11 +256,21 @@ async function etagenMelden(env, kind, d) {
   const ak = Math.min(klein, erlaubt);
   const ag = Math.min(gross, erlaubt - ak);
   guthaben -= ak + ag;
-  const r = await env.DB.prepare(
+  const befehle = [env.DB.prepare(
     `UPDATE schueler SET etagen_klein = etagen_klein + ?, etagen_gross = etagen_gross + ?, guthaben = ?, guthaben_zeit = ?
      WHERE id = ? RETURNING etagen_klein, etagen_gross`,
-  ).bind(ak, ag, guthaben, jetzt, kind.id).first();
-  return json({ angenommen: { klein: ak, gross: ag }, turm: turmVon(r) });
+  ).bind(ak, ag, guthaben, jetzt, kind.id)];
+  // Tagesauswertung für die Lehrkraft: erledigte Aufgaben (richtig + falsch) und Fehler je Tag und 1x1
+  const tag = heute();
+  for (const [modus, richtig, falsch] of [['klein', ak, fehlerKlein], ['gross', ag, fehlerGross]]) {
+    if (!richtig && !falsch) continue;
+    befehle.push(env.DB.prepare(
+      `INSERT INTO tagesstatistik (schueler_id, tag, modus, aufgaben, fehler) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(schueler_id, tag, modus) DO UPDATE SET aufgaben = aufgaben + excluded.aufgaben, fehler = fehler + excluded.fehler`,
+    ).bind(kind.id, tag, modus, richtig + falsch, falsch));
+  }
+  const [r] = await env.DB.batch(befehle);
+  return json({ angenommen: { klein: ak, gross: ag }, turm: turmVon(r.results[0]) });
 }
 
 async function ranglisteFuerKind(env, kind) {
@@ -308,7 +326,12 @@ async function neuerKlassencode(env) {
   }
   return fehler(500, 'Kein freier Klassencode gefunden. Bitte noch einmal versuchen.');
 }
-const klasseOeffentlich = (k) => ({ id: k.id, name: k.name, code: k.code, rangliste: !!k.rangliste, erstelltAm: k.erstellt_am });
+const klasseOeffentlich = (k) => ({ id: k.id, name: k.name, code: k.code, rangliste: !!k.rangliste, ...einstellungenVon(k), erstelltAm: k.erstellt_am });
+function modusAusEingabe(v, alt = 'beide') {
+  if (v === undefined) return alt;
+  if (!MODI.includes(v)) fehler(400, 'Unbekannte Auswahl für das 1x1.');
+  return v;
+}
 
 // Neue Kinder in eine Klasse eintragen. Doppelte Namen bekommen eine Nummer.
 async function kinderEintragen(env, klasse, namen) {
@@ -339,12 +362,15 @@ async function kinderEintragen(env, klasse, namen) {
 
 async function klasseMitKindern(env, klasse) {
   const { results } = await env.DB.prepare(
-    'SELECT id, name, etagen_klein, etagen_gross, gesperrt_bis FROM schueler WHERE klasse_id = ? ORDER BY name COLLATE NOCASE',
+    `SELECT s.id, s.name, s.etagen_klein, s.etagen_gross, s.gesperrt_bis,
+            COALESCE(SUM(t.aufgaben), 0) AS aufgaben, COALESCE(SUM(t.fehler), 0) AS fehler
+     FROM schueler s LEFT JOIN tagesstatistik t ON t.schueler_id = s.id
+     WHERE s.klasse_id = ? GROUP BY s.id ORDER BY s.name COLLATE NOCASE`,
   ).bind(klasse.id).all();
   const jetzt = Date.now();
   return {
     klasse: klasseOeffentlich(klasse),
-    schueler: results.map((s) => ({ id: s.id, name: s.name, klein: s.etagen_klein, gross: s.etagen_gross, gesperrt: s.gesperrt_bis > jetzt })),
+    schueler: results.map((s) => ({ id: s.id, name: s.name, klein: s.etagen_klein, gross: s.etagen_gross, gesperrt: s.gesperrt_bis > jetzt, aufgaben: s.aufgaben, fehler: s.fehler })),
   };
 }
 
@@ -390,7 +416,7 @@ async function verteilen(request, env, teile) {
       return json({ ok: true });
     }
     const { kind } = await schuelerAusSitzung(request, env);
-    if (b === 'ich' && m === 'GET') return json({ name: kind.name, klasse: kind.klasse, turm: turmVon(kind), rangliste: !!kind.rangliste });
+    if (b === 'ich' && m === 'GET') return json({ name: kind.name, klasse: kind.klasse, turm: turmVon(kind), rangliste: !!kind.rangliste, einstellungen: einstellungenVon(kind) });
     if (b === 'etagen' && m === 'POST') return etagenMelden(env, kind, d);
     if (b === 'rangliste' && m === 'GET') return ranglisteFuerKind(env, kind);
   }
@@ -438,8 +464,8 @@ async function verteilen(request, env, teile) {
         const zahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM klassen WHERE lehrkraft_id = ?').bind(ich.id).first();
         if (zahl.n >= MAX_KLASSEN_PRO_LEHRKRAFT) fehler(400, `Du hast schon ${MAX_KLASSEN_PRO_LEHRKRAFT} Klassen. Lösche zuerst eine alte.`);
         const code = await neuerKlassencode(env);
-        const klasse = await env.DB.prepare('INSERT INTO klassen (lehrkraft_id, name, code, erstellt_am) VALUES (?, ?, ?, ?) RETURNING *')
-          .bind(ich.id, klassenname, code, Date.now()).first();
+        const klasse = await env.DB.prepare('INSERT INTO klassen (lehrkraft_id, name, code, modus, gross_mit_klein, erstellt_am) VALUES (?, ?, ?, ?, ?, ?) RETURNING *')
+          .bind(ich.id, klassenname, code, modusAusEingabe(d.modus), d.grossMitKlein ? 1 : 0, Date.now()).first();
         const { neu, hinweis } = namen.length ? await kinderEintragen(env, klasse, namen) : { neu: [], hinweis: '' };
         return json({ klasse: klasseOeffentlich(klasse), karten: neu, hinweis }, 201);
       }
@@ -454,7 +480,10 @@ async function verteilen(request, env, teile) {
         if (m === 'PATCH') {
           const neuName = d.name !== undefined ? name(d.name, 'Der Klassenname', 30) : klasse.name;
           const rang = d.rangliste !== undefined ? (d.rangliste ? 1 : 0) : klasse.rangliste;
-          const k = await env.DB.prepare('UPDATE klassen SET name = ?, rangliste = ? WHERE id = ? RETURNING *').bind(neuName, rang, id).first();
+          const modus = modusAusEingabe(d.modus, klasse.modus);
+          const mitKlein = d.grossMitKlein !== undefined ? (d.grossMitKlein ? 1 : 0) : klasse.gross_mit_klein;
+          const k = await env.DB.prepare('UPDATE klassen SET name = ?, rangliste = ?, modus = ?, gross_mit_klein = ? WHERE id = ? RETURNING *')
+            .bind(neuName, rang, modus, mitKlein, id).first();
           return json({ klasse: klasseOeffentlich(k) });
         }
         if (m === 'DELETE') {
@@ -477,6 +506,16 @@ async function verteilen(request, env, teile) {
         }
         await env.DB.batch(befehle);
         return json({ karten });
+      }
+      if (e === 'auswertung' && m === 'GET') {
+        // Tageswerte der letzten 90 Tage, nur für die Lehrkraft
+        const seit = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+        const { results } = await env.DB.prepare(
+          `SELECT t.schueler_id AS id, t.tag, t.modus, t.aufgaben, t.fehler
+           FROM tagesstatistik t JOIN schueler s ON s.id = t.schueler_id
+           WHERE s.klasse_id = ? AND t.tag >= ? ORDER BY t.tag`,
+        ).bind(id, seit).all();
+        return json({ heute: heute(), tage: results });
       }
       if (e === 'zuruecksetzen' && m === 'POST') {
         await env.DB.prepare('UPDATE schueler SET etagen_klein = 0, etagen_gross = 0 WHERE klasse_id = ?').bind(id).run();

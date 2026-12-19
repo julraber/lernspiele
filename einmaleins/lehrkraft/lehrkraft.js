@@ -271,7 +271,7 @@ async function klassenListe() {
               <span class="class-name">${esc(k.name)}</span>
               <span class="class-code">${esc(k.code)}</span>
               <span class="class-meta">${k.anzahl} ${k.anzahl === 1 ? 'Kind' : 'Kinder'} · ${zahl(k.etagen)} Etagen zusammen</span>
-              <span class="class-meta">${k.rangliste ? 'Skyline an' : 'Skyline aus'}</span>
+              <span class="class-meta">${MODUS_TEXT[k.modus] || MODUS_TEXT.beide} · ${k.rangliste ? 'Skyline an' : 'Skyline aus'}</span>
               ${icon('pfeil')}
             </a>`).join('')}
         </div>` : `
@@ -281,6 +281,36 @@ async function klassenListe() {
           <li><b>Losspielen</b><span>Die Kinder öffnen das Spiel, tippen den Klassencode und ihre PIN.</span></li>
         </ol>`}
     </section>`;
+}
+
+// ----- Was die Klasse übt
+const MODUS_TEXT = { beide: 'Kleines und großes 1x1', klein: 'Nur kleines 1x1', gross: 'Nur großes 1x1' };
+function uebungsFelder(k = { modus: 'beide', grossMitKlein: false }) {
+  return `
+    <fieldset class="practice">
+      <legend>Was die Klasse übt</legend>
+      <div class="segmented" role="radiogroup">
+        ${Object.entries({ beide: 'Beide', klein: 'Nur kleines 1x1', gross: 'Nur großes 1x1' }).map(([wert, text]) => `
+          <label><input type="radio" name="modus" value="${wert}" ${k.modus === wert ? 'checked' : ''}><span>${text}</span></label>`).join('')}
+      </div>
+      <label class="check mix" ${k.modus === 'klein' ? 'hidden' : ''}>
+        <input type="checkbox" name="grossMitKlein" ${k.grossMitKlein ? 'checked' : ''}>
+        <span>Beim großen 1x1 auch Aufgaben aus dem kleinen 1x1 untermischen <small>etwa jede vierte Aufgabe</small></span>
+      </label>
+    </fieldset>`;
+}
+function uebungLesen(wurzel) {
+  return {
+    modus: wurzel.querySelector('[name=modus]:checked')?.value || 'beide',
+    grossMitKlein: wurzel.querySelector('[name=grossMitKlein]').checked,
+  };
+}
+function uebungBeobachten(wurzel, beiAenderung) {
+  wurzel.querySelector('.practice').addEventListener('change', () => {
+    const w = uebungLesen(wurzel);
+    wurzel.querySelector('.mix').hidden = w.modus === 'klein';
+    beiAenderung?.(w);
+  });
 }
 
 // ----- Neue Klasse
@@ -296,6 +326,7 @@ function neueKlasseSeite() {
           <small id="zaehler">0 Namen</small>
         </label>
         <p class="note note-info">Bitte nur Vornamen oder Spitznamen eintragen, keine Nachnamen. Gibt es einen Namen doppelt, hilft ein Buchstabe dahinter, zum Beispiel „Ben S.“.</p>
+        ${uebungsFelder()}
         <p class="form-error" role="alert"></p>
         <button type="submit" class="btn btn-primary btn-lg">Klasse anlegen und Karten erstellen</button>
       </form>
@@ -306,12 +337,13 @@ function neueKlasseSeite() {
     $('#zaehler').textContent = `${n} ${n === 1 ? 'Name' : 'Namen'}`;
   };
   f.namen.addEventListener('input', zaehlen);
+  uebungBeobachten(f);
   f.name.focus();
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     sperren(f);
     try {
-      const r = await api('/lehrkraft/klassen', 'POST', { name: f.name.value, namen: f.namen.value });
+      const r = await api('/lehrkraft/klassen', 'POST', { name: f.name.value, namen: f.namen.value, ...uebungLesen(f) });
       karten = { klasse: r.klasse, liste: r.karten, hinweis: r.hinweis, zurueck: `#/klasse/${r.klasse.id}` };
       location.hash = '#/karten';
     } catch (err) {
@@ -332,6 +364,7 @@ async function klassenSeite(id) {
   }
   const { klasse, schueler } = d;
   const summe = schueler.reduce((a, s) => a + s.klein + s.gross, 0);
+  const quote = (s) => (s.aufgaben ? `${(Math.round((s.fehler / s.aufgaben) * 1000) / 10).toLocaleString('de-DE')}` : '–');
   view.innerHTML = `
     <section>
       <a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck', 16)}Meine Klassen</a>
@@ -347,16 +380,18 @@ async function klassenSeite(id) {
         <button type="button" class="btn" id="alle-karten">Alle Karten neu drucken</button>
         <label class="switch"><input type="checkbox" id="rang" ${klasse.rangliste ? 'checked' : ''}><span>Skyline für die Kinder zeigen</span></label>
       </div>
+      <div class="card-form" id="uebung">${uebungsFelder(klasse)}</div>
 
       ${schueler.length ? `
       <table class="table">
-        <thead><tr><th>Spitzname</th><th class="num">Etagen</th><th class="num">davon großes 1x1</th><th><span class="sr">Aktionen</span></th></tr></thead>
+        <thead><tr><th>Spitzname</th><th class="num">Etagen</th><th class="num">davon großes 1x1</th><th class="num" title="Fehler je 100 erledigte Aufgaben, letzte 400 Tage. Sehen nur Sie">Fehler je 100</th><th><span class="sr">Aktionen</span></th></tr></thead>
         <tbody>
           ${schueler.map((s) => `
             <tr data-id="${s.id}" data-name="${esc(s.name)}">
               <td>${esc(s.name)}${s.gesperrt ? ' <span class="tag">gesperrt</span>' : ''}</td>
               <td class="num">${zahl(s.klein + s.gross)}</td>
               <td class="num muted">${zahl(s.gross)}</td>
+              <td class="num"><button type="button" class="link-num" data-act="verlauf" title="${zahl(s.fehler)} Fehler bei ${zahl(s.aufgaben)} Aufgaben, Verlauf zeigen" ${s.aufgaben ? '' : 'disabled'}>${quote(s)}</button></td>
               <td class="row-actions">
                 <button type="button" class="btn btn-sm" data-act="pin">Neue PIN</button>
                 <button type="button" class="btn btn-sm btn-quiet" data-act="name">Umbenennen</button>
@@ -365,6 +400,21 @@ async function klassenSeite(id) {
             </tr>`).join('')}
         </tbody>
       </table>` : '<p class="muted">Noch keine Kinder in dieser Klasse.</p>'}
+
+      <section class="card-form stats" id="auswertung">
+        <div class="stats-head">
+          <div>
+            <h2>Fehler je 100 Aufgaben</h2>
+            <p class="muted">Pro Tag, an dem geübt wurde. Sinkt die Linie, macht die Klasse weniger Fehler. Die Kinder sehen das nicht.</p>
+          </div>
+          <div class="stats-filter">
+            <label><span class="sr">Wer</span><select id="st-wer"><option value="">Ganze Klasse</option>${schueler.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+            <label><span class="sr">Welches 1x1</span><select id="st-modus"><option value="">Beide 1x1</option><option value="klein">Kleines 1x1</option><option value="gross">Großes 1x1</option></select></label>
+            <label><span class="sr">Zeitraum</span><select id="st-tage"><option value="30">30 Tage</option><option value="90">90 Tage</option></select></label>
+          </div>
+        </div>
+        <div id="st-inhalt"><p class="muted">Auswertung wird geladen</p></div>
+      </section>
 
       <form id="dazu" class="form card-form">
         <h2>Kinder hinzufügen</h2>
@@ -376,7 +426,7 @@ async function klassenSeite(id) {
       <div class="card-form danger-zone">
         <h2>Zum Halbjahr oder Schuljahresende</h2>
         <div class="danger-row">
-          <div><b>Alle Türme zurücksetzen</b><p class="muted">Alle Kinder starten wieder bei Etage 0. Namen und PINs bleiben.</p></div>
+          <div><b>Alle Türme zurücksetzen</b><p class="muted">Alle Kinder starten wieder bei Etage 0. Namen, PINs und die Fehlerauswertung bleiben.</p></div>
           <button type="button" class="btn" id="reset">Türme zurücksetzen</button>
         </div>
         <div class="danger-row">
@@ -385,6 +435,17 @@ async function klassenSeite(id) {
         </div>
       </div>
     </section>`;
+
+  uebungBeobachten($('#uebung'), async (w) => {
+    try {
+      await api(`/lehrkraft/klassen/${id}`, 'PATCH', w);
+      Object.assign(klasse, w);
+      toast(w.modus === 'beide' ? 'Die Klasse übt beide 1x1' : w.modus === 'klein' ? 'Die Klasse übt nur das kleine 1x1' : w.grossMitKlein ? 'Großes 1x1, mit Aufgaben aus dem kleinen' : 'Die Klasse übt nur das große 1x1');
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  auswertung(id, schueler);
 
   $('#rang').addEventListener('change', async (e) => {
     try {
@@ -413,6 +474,12 @@ async function klassenSeite(id) {
     const tr = b.closest('tr');
     const sid = Number(tr.dataset.id);
     const nm = tr.dataset.name;
+    if (b.dataset.act === 'verlauf') {
+      $('#st-wer').value = String(sid);
+      $('#st-wer').dispatchEvent(new Event('change'));
+      $('#auswertung').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     try {
       if (b.dataset.act === 'pin') {
         if (!(await frage(`Neue PIN für ${nm}?`, 'Die alte PIN gilt danach nicht mehr. Eine Sperre nach zu vielen Fehlversuchen wird damit auch aufgehoben.', 'Neue PIN', false))) return;
@@ -470,6 +537,154 @@ async function klassenSeite(id) {
       toast(err.message);
     }
   });
+}
+
+// ----- Fehlerauswertung: eine Linie, Fehler je 100 Aufgaben pro Übungstag
+async function auswertung(id, schueler) {
+  const ziel = $('#st-inhalt');
+  let daten;
+  try {
+    daten = await api(`/lehrkraft/klassen/${id}/auswertung`);
+  } catch (err) {
+    ziel.innerHTML = hinweis(err.message, 'warn');
+    return;
+  }
+  const zeichnen = () => {
+    const wer = $('#st-wer').value;
+    const modus = $('#st-modus').value;
+    const tage = Number($('#st-tage').value);
+    const bis = new Date(`${daten.heute}T12:00:00Z`);
+    const von = new Date(bis.getTime() - (tage - 1) * 86400000);
+    const vonText = von.toISOString().slice(0, 10);
+    const proTag = new Map();
+    for (const t of daten.tage) {
+      if (t.tag < vonText || (wer && String(t.id) !== wer) || (modus && t.modus !== modus)) continue;
+      const e = proTag.get(t.tag) || { aufgaben: 0, fehler: 0 };
+      e.aufgaben += t.aufgaben;
+      e.fehler += t.fehler;
+      proTag.set(t.tag, e);
+    }
+    const punkte = [...proTag.entries()].sort(([a], [b]) => a.localeCompare(b))
+      .map(([tag, e]) => ({ tag, ...e, wert: (e.fehler / e.aufgaben) * 100 }));
+    if (!punkte.length) {
+      ziel.innerHTML = `<p class="stats-empty muted">${wer ? 'Dieses Kind hat' : 'Die Klasse hat'} in diesem Zeitraum noch nicht geübt.</p>`;
+      return;
+    }
+    ziel.innerHTML = diagramm(punkte, von, tage, ziel.clientWidth) + zusammenfassung(punkte) + tabelle(punkte);
+    hoverAnbinden(ziel, punkte);
+  };
+  for (const sel of ['#st-wer', '#st-modus', '#st-tage']) $(sel).addEventListener('change', zeichnen);
+  let breiteAlt = ziel.clientWidth;
+  const beobachter = new ResizeObserver(() => {
+    if (!ziel.isConnected) return beobachter.disconnect();
+    if (Math.abs(ziel.clientWidth - breiteAlt) > 40) {
+      breiteAlt = ziel.clientWidth;
+      zeichnen();
+    }
+  });
+  beobachter.observe(ziel);
+  zeichnen();
+}
+
+const datumKurz = (tag) => new Date(`${tag}T12:00:00Z`).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+const datumLang = (tag) => new Date(`${tag}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const komma = (x) => (Math.round(x * 10) / 10).toLocaleString('de-DE');
+
+function diagramm(punkte, von, tage, breite) {
+  // Breite in echten Pixeln, damit die Beschriftung auch auf dem Handy lesbar bleibt
+  const W = Math.round(Math.max(300, Math.min(960, breite || 760))), H = W < 520 ? 200 : 240, L = 40, R = 16, O = 12, U = 28;
+  const max = Math.max(10, Math.ceil(Math.max(...punkte.map((p) => p.wert)) / 10) * 10);
+  const x = (tag) => L + ((new Date(`${tag}T12:00:00Z`) - von) / 86400000 / Math.max(1, tage - 1)) * (W - L - R);
+  const y = (w) => O + (1 - w / max) * (H - O - U);
+  const schritte = max <= 20 ? 5 : max <= 50 ? 10 : 25;
+  let gitter = '';
+  for (let w = 0; w <= max; w += schritte) {
+    gitter += `<line x1="${L}" x2="${W - R}" y1="${y(w)}" y2="${y(w)}" class="${w ? 'grid' : 'base'}"/><text x="${L - 8}" y="${y(w) + 4}" text-anchor="end" class="axis">${w}</text>`;
+  }
+  const marken = [];
+  const abstand = (tage > 40 ? 14 : 7) * (W < 520 ? 2 : 1);
+  for (let i = 0; i < tage; i += abstand) marken.push(new Date(von.getTime() + i * 86400000).toISOString().slice(0, 10));
+  const xAchse = marken.map((t) => `<text x="${x(t)}" y="${H - 8}" text-anchor="middle" class="axis">${datumKurz(t)}</text>`).join('');
+  const linie = punkte.map((p, i) => `${i ? 'L' : 'M'}${x(p.tag).toFixed(1)} ${y(p.wert).toFixed(1)}`).join(' ');
+  // Tage mit weniger als 20 Aufgaben sind wackelig und bekommen einen hohlen Punkt
+  const dots = punkte.map((p, i) => `<circle cx="${x(p.tag)}" cy="${y(p.wert)}" r="4" class="dot ${p.aufgaben < 20 ? 'thin' : ''}" data-i="${i}"/>`).join('');
+  return `
+    <div class="chart">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fehler je 100 Aufgaben pro Tag, ${punkte.length} Übungstage">
+        ${gitter}${xAchse}
+        <line class="cross" y1="${O}" y2="${H - U}" x1="0" x2="0" hidden/>
+        <path d="${linie}" class="line"/>
+        ${dots}
+        <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}"/>
+      </svg>
+      <div class="tip" hidden></div>
+    </div>`;
+}
+
+function zusammenfassung(punkte) {
+  const summe = (ps) => ps.reduce((a, p) => ({ aufgaben: a.aufgaben + p.aufgaben, fehler: a.fehler + p.fehler }), { aufgaben: 0, fehler: 0 });
+  const g = summe(punkte);
+  let vergleich = '';
+  if (punkte.length >= 4) {
+    const haelfte = Math.floor(punkte.length / 2);
+    const a = summe(punkte.slice(0, haelfte));
+    const b = summe(punkte.slice(-haelfte));
+    const qa = (a.fehler / a.aufgaben) * 100;
+    const qb = (b.fehler / b.aufgaben) * 100;
+    const diff = qb - qa;
+    const richtung = Math.abs(diff) < 0.5 ? 'etwa gleich' : diff < 0 ? `${komma(-diff)} weniger` : `${komma(diff)} mehr`;
+    vergleich = `<div><span>Letzte ${haelfte} Übungstage</span><b>${komma(qb)}</b><small>${richtung} als die ersten ${haelfte} (${komma(qa)})</small></div>`;
+  }
+  return `
+    <div class="stats-sum">
+      <div><span>Im Zeitraum</span><b>${komma((g.fehler / g.aufgaben) * 100)}</b><small>${zahl(g.fehler)} Fehler bei ${zahl(g.aufgaben)} Aufgaben</small></div>
+      ${vergleich}
+    </div>`;
+}
+
+function tabelle(punkte) {
+  return `
+    <details class="stats-table">
+      <summary>Als Tabelle zeigen</summary>
+      <table class="table">
+        <thead><tr><th>Tag</th><th class="num">Aufgaben</th><th class="num">Fehler</th><th class="num">Fehler je 100</th></tr></thead>
+        <tbody>${[...punkte].reverse().map((p) => `<tr><td>${datumLang(p.tag)}</td><td class="num">${zahl(p.aufgaben)}</td><td class="num">${zahl(p.fehler)}</td><td class="num">${komma(p.wert)}</td></tr>`).join('')}</tbody>
+      </table>
+    </details>`;
+}
+
+function hoverAnbinden(ziel, punkte) {
+  const svg = ziel.querySelector('svg');
+  const tip = ziel.querySelector('.tip');
+  const kreuz = svg.querySelector('.cross');
+  const dots = [...svg.querySelectorAll('.dot')];
+  const zeigen = (ev) => {
+    const box = svg.getBoundingClientRect();
+    const mx = ((ev.clientX - box.left) / box.width) * svg.viewBox.baseVal.width;
+    let best = 0;
+    dots.forEach((d, i) => { if (Math.abs(d.cx.baseVal.value - mx) < Math.abs(dots[best].cx.baseVal.value - mx)) best = i; });
+    const d = dots[best];
+    const p = punkte[best];
+    dots.forEach((e) => e.classList.toggle('on', e === d));
+    kreuz.setAttribute('x1', d.cx.baseVal.value);
+    kreuz.setAttribute('x2', d.cx.baseVal.value);
+    kreuz.hidden = false;
+    tip.innerHTML = `<b>${datumLang(p.tag)}</b><span><b>${komma(p.wert)}</b> Fehler je 100</span><span class="muted">${zahl(p.fehler)} von ${zahl(p.aufgaben)} Aufgaben falsch</span>`;
+    tip.hidden = false;
+    const px = (d.cx.baseVal.value / svg.viewBox.baseVal.width) * box.width;
+    const py = (d.cy.baseVal.value / svg.viewBox.baseVal.height) * box.height;
+    tip.style.left = `${Math.min(Math.max(px, 90), box.width - 90)}px`;
+    tip.style.top = `${py}px`;
+  };
+  const weg = () => {
+    tip.hidden = true;
+    kreuz.hidden = true;
+    dots.forEach((e) => e.classList.remove('on'));
+  };
+  const hit = svg.querySelector('.hit');
+  hit.addEventListener('pointermove', zeigen);
+  hit.addEventListener('pointerdown', zeigen);
+  hit.addEventListener('pointerleave', weg);
 }
 
 function namensDialog(alt) {

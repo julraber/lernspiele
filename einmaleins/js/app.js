@@ -30,7 +30,8 @@ let serverDa = false;
 let konto = api.sitzung(); // { token, name, klasse, code, turm: {klein, gross}, offen: {klein, gross}, rangliste }
 if (konto) {
   konto.turm ||= { klein: 0, gross: 0 };
-  konto.offen ||= { klein: 0, gross: 0 };
+  konto.offen = { klein: 0, gross: 0, fehlerKlein: 0, fehlerGross: 0, ...(konto.offen || {}) };
+  konto.einstellungen ||= { modus: 'beide', grossMitKlein: false };
 }
 let modus = null;
 let trainer = null;
@@ -42,6 +43,8 @@ let syncLaeuft = false;
 let letzteEtage = 0;
 
 const $ = (s, r = document) => r.querySelector(s);
+// Flamme für die Serie, wie man sie aus Apps kennt: grau ohne Serie, orange ab 3 richtigen in Folge
+const FLAMME = (groesse = 18) => `<svg class="flame" width="${groesse}" height="${groesse}" viewBox="0 0 24 24" aria-hidden="true"><path class="fl-out" d="M12 1.5c.7 3.3 2.5 5.2 4.3 7 1.9 1.9 3.2 3.9 3.2 6.8a7.5 7.5 0 0 1-15 0c0-2.4 1-4.2 2.4-5.6.2 1.7 1.1 2.9 2.4 3.4-.5-4.2.6-8.1 2.7-11.6z"/><path class="fl-in" d="M12 11c.4 1.8 1.5 2.8 2.4 3.7.8.9 1.4 1.8 1.4 3.1a3.8 3.8 0 0 1-7.6 0c0-1.4.6-2.5 1.6-3.3.1.9.6 1.5 1.2 1.8-.2-2 .2-3.8 1-5.3z"/></svg>`;
 const side = $('#side');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zahl = (n) => n.toLocaleString('de-DE');
@@ -111,7 +114,9 @@ function toast(text) {
   toastZeit = setTimeout(() => (t.hidden = true), 2600);
 }
 let bannerZeit = 0;
-function banner(titel, sub) {
+function banner(titel, sub, flamme = false) {
+  $('#banner-flamme').innerHTML = flamme ? FLAMME(40) : '';
+  $('#banner-flamme').hidden = !flamme;
   $('#banner-titel').textContent = titel;
   $('#banner-sub').textContent = sub || '';
   const b = $('#banner');
@@ -131,6 +136,13 @@ function wer() {
 }
 
 // ---------- Startseite
+// Die Lehrkraft legt fest, welches 1x1 die Klasse übt. Ohne Anmeldung sind beide frei.
+function erlaubteModi() {
+  const m = konto?.einstellungen?.modus || 'beide';
+  return Object.entries(MODI).filter(([k]) => m === 'beide' || m === k);
+}
+const mitKlein = () => !!konto?.einstellungen?.grossMitKlein;
+
 function start() {
   modus = null;
   tastatur = null;
@@ -152,10 +164,10 @@ function start() {
       <h1>Wie hoch wird dein Turm?</h1>
       <p class="lead">Jede richtige Aufgabe baut eine Etage. Ein Fehler kostet nichts, die Aufgabe kommt nur später noch einmal.</p>
       <div class="modes">
-        ${Object.entries(MODI).map(([k, m]) => `
+        ${erlaubteModi().map(([k, m]) => `
           <button type="button" class="mode" data-modus="${k}">
             <span class="mode-eq" aria-hidden="true">${k === 'klein' ? '7 · 8' : '14 · 17'}</span>
-            <span class="mode-text"><b>${m.name}</b><small>${m.kurz}</small></span>
+            <span class="mode-text"><b>${m.name}</b><small>${k === 'gross' && mitKlein() ? `${m.kurz}, auch mit Aufgaben aus dem kleinen 1x1` : m.kurz}</small></span>
             ${icon('pfeil')}
           </button>`).join('')}
       </div>
@@ -229,14 +241,14 @@ document.addEventListener('keydown', (e) => {
 // ---------- Spiel
 function spielen(m) {
   modus = m;
-  trainer = new Trainer(m, st.gewichte[m]);
+  trainer = new Trainer(m, st.gewichte[m], { mitKlein: m === 'gross' && mitKlein() });
   serie = 0;
   side.innerHTML = `
     <div class="side-inner play">
       <div class="play-head">
         <button type="button" class="btn btn-quiet btn-sm" data-act="start">${icon('zurueck', 16)}Start</button>
         <span class="mode-tag">${MODI[m].name}</span>
-        <span class="streak" id="serie" title="Richtige Antworten in Folge">Serie <b>0</b></span>
+        <span class="streak" id="serie" title="Richtige Antworten in Folge" aria-label="Serie: 0 richtig in Folge">${FLAMME()}<span>Serie</span><b>0</b></span>
       </div>
       <div class="task" id="aufgabe">
         <span class="eq" id="term"></span>
@@ -296,6 +308,10 @@ function pruefen() {
   } else {
     trainer.falsch(aufgabe);
     serie = 0;
+    if (konto) {
+      konto.offen[modus === 'klein' ? 'fehlerKlein' : 'fehlerGross']++;
+      api.sitzungSpeichern(konto);
+    }
     box.className = 'task bad';
     $('#eingabe').textContent = String(aufgabe.ergebnis);
     $('#eingabe').classList.remove('empty');
@@ -306,7 +322,14 @@ function pruefen() {
   speichern();
   const s = $('#serie');
   s.querySelector('b').textContent = serie;
+  s.setAttribute('aria-label', `Serie: ${serie} richtig in Folge`);
+  s.classList.toggle('an', serie >= 3);
   s.classList.toggle('hot', serie >= 10);
+  if (ok && serie >= 3) {
+    s.classList.remove('pop');
+    void s.offsetWidth;
+    s.classList.add('pop');
+  }
 }
 
 function etageBauen() {
@@ -327,22 +350,23 @@ function etageBauen() {
   }
   if (serie > 0 && serie % 10 === 0) {
     turm.konfetti();
-    if (!m?.gross) banner(`${serie} richtig in Folge`, serie === 10 ? 'Ohne einen Fehler' : 'Weiter so');
+    if (!m?.gross) banner(`${serie} richtig in Folge`, serie === 10 ? 'Ohne einen Fehler. Bleib dran' : 'Deine Serie brennt weiter', true);
   }
-  if (konto && konto.offen.klein + konto.offen.gross >= 5) syncJetzt();
+  if (konto && konto.offen.klein + konto.offen.gross + konto.offen.fehlerKlein + konto.offen.fehlerGross >= 5) syncJetzt();
 }
 
 // ---------- Speichern auf dem Server
 async function syncJetzt() {
   if (!konto || !serverDa || syncLaeuft) return;
-  const klein = konto.offen.klein;
-  const gross = konto.offen.gross;
-  if (!klein && !gross) return;
+  const { klein, gross, fehlerKlein, fehlerGross } = konto.offen;
+  if (!klein && !gross && !fehlerKlein && !fehlerGross) return;
   syncLaeuft = true;
   try {
-    const r = await api.etagenMelden(konto.token, klein, gross);
+    const r = await api.etagenMelden(konto.token, { klein, gross, fehlerKlein, fehlerGross });
     konto.offen.klein -= klein;
     konto.offen.gross -= gross;
+    konto.offen.fehlerKlein -= fehlerKlein;
+    konto.offen.fehlerGross -= fehlerGross;
     konto.turm = r.turm;
     api.sitzungSpeichern(konto);
     if (r.angenommen.klein + r.angenommen.gross < klein + gross) anzeige();
@@ -445,7 +469,7 @@ function loginPin(code, k, schueler) {
     warte = true;
     try {
       const r = await api.anmelden(code, schueler.id, pin);
-      konto = { ...r.sitzung, turm: r.turm, offen: { klein: 0, gross: 0 }, rangliste: r.rangliste };
+      konto = { ...r.sitzung, turm: r.turm, offen: { klein: 0, gross: 0, fehlerKlein: 0, fehlerGross: 0 }, rangliste: r.rangliste, einstellungen: r.einstellungen };
       api.sitzungSpeichern(konto);
       ton([523, 784], 0.1);
       toast(`Willkommen zurück, ${schueler.name}`);
@@ -591,6 +615,7 @@ async function los() {
       const r = await api.ich(konto.token);
       konto.turm = r.turm;
       konto.rangliste = r.rangliste;
+      konto.einstellungen = r.einstellungen;
       konto.name = r.name;
       konto.klasse = r.klasse;
       api.sitzungSpeichern(konto);

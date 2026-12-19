@@ -2,7 +2,10 @@
 -- Einmal komplett in die D1-Konsole kopieren und ausführen. Mehrfaches Ausführen schadet nicht.
 --
 -- Gespeichert werden nur: Benutzername und Anzeigename der Lehrkräfte, Klassenname,
--- Spitzname der Kinder, gehashte Passwörter und PINs und die Etagenzahl.
+-- Spitzname der Kinder, gehashte Passwörter und PINs, die Etagenzahl und pro Tag
+-- die Zahl der erledigten Aufgaben und Fehler (nur für die Lehrkraft sichtbar).
+--
+-- Bestehende Datenbank von vor Dezember 2026? Dann stattdessen erweiterung-2.sql ausführen.
 
 -- Lehrkräfte. Es gibt keine Registrierung: Die erste Lehrkraft entsteht über die Einrichtung,
 -- alle weiteren legt eine Lehrkraft mit Verwaltungsrecht (ist_admin = 1) an.
@@ -26,7 +29,9 @@ CREATE TABLE IF NOT EXISTS klassen (
   name         TEXT    NOT NULL,
   code         TEXT    NOT NULL UNIQUE,          -- z. B. TURM-7B4K
   rangliste    INTEGER NOT NULL DEFAULT 1,       -- 1 = Skyline für die Kinder sichtbar
-  erstellt_am  INTEGER NOT NULL
+  erstellt_am  INTEGER NOT NULL,
+  modus        TEXT    NOT NULL DEFAULT 'beide', -- welches 1x1: 'beide', 'klein' oder 'gross'
+  gross_mit_klein INTEGER NOT NULL DEFAULT 0     -- 1 = beim großen 1x1 auch Aufgaben aus dem kleinen
 );
 CREATE INDEX IF NOT EXISTS klassen_lehrkraft ON klassen(lehrkraft_id);
 
@@ -63,3 +68,14 @@ CREATE TABLE IF NOT EXISTS drosselung (
   fenster_start INTEGER NOT NULL,
   anzahl        INTEGER NOT NULL
 );
+
+-- Erledigte Aufgaben und Fehler pro Kind, Tag und 1x1 (nur für die Lehrkraft, nach 400 Tagen gelöscht)
+CREATE TABLE IF NOT EXISTS tagesstatistik (
+  schueler_id INTEGER NOT NULL REFERENCES schueler(id) ON DELETE CASCADE,
+  tag         TEXT    NOT NULL,
+  modus       TEXT    NOT NULL,
+  aufgaben    INTEGER NOT NULL DEFAULT 0,
+  fehler      INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (schueler_id, tag, modus)
+);
+CREATE INDEX IF NOT EXISTS tagesstatistik_tag ON tagesstatistik(tag);

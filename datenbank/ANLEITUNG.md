@@ -8,7 +8,8 @@ Dauer: etwa 15 Minuten, einmalig.
 
 ```
 functions/api/[[pfad]].js   ← Server-Schnittstelle, alle Adressen unter /api/
-datenbank/schema.sql        ← Tabellen für die Datenbank
+datenbank/schema.sql        ← Tabellen für eine neue Datenbank
+datenbank/erweiterung-2.sql ← Nachrüstung für Datenbanken von vor dem 19.12.2026 (Auswahl des 1x1, Fehlerauswertung)
 datenbank/ANLEITUNG.md      ← diese Anleitung
 einmaleins/                 ← das Spiel
 einmaleins/lehrkraft/       ← Lehrkraft-Bereich
@@ -22,6 +23,7 @@ Cloudflare Pages erkennt den Ordner `functions/` beim Hochladen auf GitHub von s
 2. **Create** wählen, Name `einmaleins`, Ort (Location) möglichst **Western Europe**. Anlegen.
 3. In der neuen Datenbank auf **Console** gehen.
 4. Den kompletten Inhalt von `datenbank/schema.sql` hineinkopieren und **Execute** drücken.
+   Wurde die Datenbank schon vor dem 19.12.2026 angelegt, stattdessen einmalig `datenbank/erweiterung-2.sql` ausführen. Zweimal ausführen geht nicht, die Konsole meldet dann „duplicate column“, das ist harmlos.
 5. Unter **Tables** sollten jetzt fünf Tabellen stehen: `lehrkraefte`, `klassen`, `schueler`, `sitzungen`, `drosselung`.
 
 ## 2. Datenbank mit der Website verbinden
@@ -94,14 +96,14 @@ PINs werden nur gehasht gespeichert. Deshalb kann man eine Karte nicht später n
 
 ## Datenschutz
 
-Gespeichert werden nur: Benutzername und Anzeigename der Lehrkräfte, Klassenname, Spitzname der Kinder, gehashte Passwörter und PINs, die Etagenzahl und für die Sperren eine gehashte Form der IP-Adresse (höchstens 24 Stunden). Keine Nachnamen, E-Mail-Adressen oder Geburtsdaten. Es werden keine Cookies gesetzt, Anmeldungen liegen im Speicher des Browsers.
+Gespeichert werden nur: Benutzername und Anzeigename der Lehrkräfte, Klassenname, Spitzname der Kinder, gehashte Passwörter und PINs, die Etagenzahl, pro Tag die Zahl der erledigten Aufgaben und Fehler (nur für die Lehrkraft sichtbar, nach 400 Tagen automatisch gelöscht) und für die Sperren eine gehashte Form der IP-Adresse (höchstens 24 Stunden). Keine Nachnamen, E-Mail-Adressen oder Geburtsdaten. Es werden keine Cookies gesetzt, Anmeldungen liegen im Speicher des Browsers.
 
 Vor dem Einsatz mit Klassen: kurz mit der Schulleitung oder dem Datenschutzbeauftragten sprechen, weil die Daten bei Cloudflare liegen. Für Cloudflare gibt es einen Auftragsverarbeitungsvertrag (Data Processing Addendum), der im Dashboard abgeschlossen werden kann.
 
 Vorschlag für einen neuen Abschnitt in `rechtliches.html` (bitte prüfen und anpassen):
 
 > **Meister des 1x1: Anmeldung mit Klassencode**
-> Lehrkräfte können für ihre Klassen Konten anlegen. Dafür werden der Klassenname, ein Vor- oder Spitzname des Kindes, eine vierstellige PIN in verschlüsselter (gehashter) Form und die Zahl der gebauten Etagen gespeichert. Zum Schutz vor Missbrauch wird die IP-Adresse als nicht rückrechenbarer Hashwert höchstens 24 Stunden gespeichert. Die Daten liegen in einer Datenbank von Cloudflare (Cloudflare, Inc.) und werden gelöscht, sobald die Lehrkraft das Kind oder die Klasse löscht. Ohne Anmeldung bleibt der Spielstand nur im Browser des Geräts.
+> Lehrkräfte können für ihre Klassen Konten anlegen. Dafür werden der Klassenname, ein Vor- oder Spitzname des Kindes, eine vierstellige PIN in verschlüsselter (gehashter) Form, die Zahl der gebauten Etagen und pro Tag die Zahl der bearbeiteten Aufgaben und Fehler gespeichert. Die Fehlerzahlen sieht nur die Lehrkraft der Klasse, sie werden nach spätestens 400 Tagen automatisch gelöscht. Zum Schutz vor Missbrauch wird die IP-Adresse als nicht rückrechenbarer Hashwert höchstens 24 Stunden gespeichert. Die Daten liegen in einer Datenbank von Cloudflare (Cloudflare, Inc.) und werden gelöscht, sobald die Lehrkraft das Kind oder die Klasse löscht. Ohne Anmeldung bleibt der Spielstand nur im Browser des Geräts.
 
 ## Lokal testen (optional)
 

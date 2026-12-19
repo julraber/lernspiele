@@ -504,11 +504,11 @@ export class Turm {
       if ((i / 10) % 2 === 1) this.fenster(x0, y, tw, 3, 'gross');
       else this.balkon(x0, y, tw, i);
     } else {
-      this.fenster(x0, y, tw, 4, rnd(i, 3) < 0.18 ? 'licht' : 'klein');
+      this.fenster(x0, y, tw, 4, 'klein', i);
     }
   }
 
-  fenster(x0, y, tw, n, art) {
+  fenster(x0, y, tw, n, art, etage = 0) {
     const { cx } = this;
     const gross = art === 'gross';
     const fw = gross ? 26 : art === 'hell' ? 14 : 12;
@@ -528,7 +528,9 @@ export class Turm {
         cx.fillStyle = 'rgba(60,45,35,0.35)';
         cx.fillRect(fx - 3, fy + fh + 2, fw + 6, 2);
       } else {
-        const licht = art === 'licht' || art === 'hell';
+        // Jedes kleine Fenster entscheidet einzeln, ob Licht brennt. Manche Etagen sind heller, manche dunkler.
+        const anteil = 0.06 + rnd(etage, 3) * 0.42;
+        const licht = art === 'hell' || (art === 'klein' && rnd(etage * 8 + k, 4) < anteil);
         cx.fillStyle = licht ? '#ffe3a3' : '#4f6274';
         cx.fillRect(fx, fy, fw, fh);
         cx.fillStyle = licht ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.18)';

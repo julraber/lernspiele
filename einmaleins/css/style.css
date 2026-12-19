@@ -115,6 +115,15 @@ button:disabled { cursor: default; opacity: 0.6; }
 .streak b { color: var(--text); font-weight: 600; }
 .streak.hot { background: var(--accent-soft); color: var(--accent-dark); }
 .streak.hot b { color: var(--accent-dark); }
+/* Flamme: grau ohne Serie, orange ab 3 in Folge, kurzes Aufflackern bei jeder weiteren richtigen Antwort */
+.flame { display: block; flex: none; }
+.flame .fl-out { fill: #c3cad3; transition: fill 200ms var(--ease); }
+.flame .fl-in { fill: #e3e7ed; transition: fill 200ms var(--ease); }
+.streak.an .fl-out, .banner-flame .fl-out { fill: #f26b1d; }
+.streak.an .fl-in, .banner-flame .fl-in { fill: #ffc43d; }
+.streak.pop .flame { animation: flacker 260ms var(--ease); }
+@keyframes flacker { 40% { transform: scale(1.3) rotate(-6deg); } }
+.banner-flame { display: block; margin-bottom: 2px; }
 
 .task { display: flex; align-items: baseline; justify-content: center; gap: 16px; margin-top: 8px; padding: 28px 16px; border-radius: 16px; background: var(--raised); font: 500 clamp(44px, 5.2vw, 60px)/1 var(--round); font-variant-numeric: tabular-nums; transition: background-color 150ms var(--ease); }
 .answer { min-width: 2.4ch; padding-bottom: 4px; border-bottom: 3px solid var(--text); text-align: center; }

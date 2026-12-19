@@ -74,7 +74,7 @@ export async function anmelden(code, schuelerId, pin) {
   const r = await anfrage('/schueler/anmelden', { methode: 'POST', daten: { code, schuelerId, pin } });
   const s = { token: r.token, ablauf: r.ablauf, name: r.name, klasse: r.klasse, code: r.code };
   sitzungSpeichern(s);
-  return { sitzung: s, turm: r.turm, rangliste: r.rangliste };
+  return { sitzung: s, turm: r.turm, rangliste: r.rangliste, einstellungen: r.einstellungen };
 }
 
 export async function abmelden() {
@@ -90,5 +90,5 @@ export async function abmelden() {
 }
 
 export const ich = (token) => anfrage('/schueler/ich', { token });
-export const etagenMelden = (token, klein, gross) => anfrage('/schueler/etagen', { methode: 'POST', daten: { klein, gross }, token });
+export const etagenMelden = (token, daten) => anfrage('/schueler/etagen', { methode: 'POST', daten, token });
 export const rangliste = (token) => anfrage('/schueler/rangliste', { token });

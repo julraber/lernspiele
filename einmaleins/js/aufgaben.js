@@ -17,14 +17,16 @@ function grundgewicht(a, b, modus) {
   return g;
 }
 
-export function alleAufgaben(modus) {
+// mitKlein: Beim großen 1x1 kommen auch Aufgaben aus dem kleinen 1x1 vor (etwa jede vierte bis fünfte Aufgabe)
+export function alleAufgaben(modus, { mitKlein = false } = {}) {
   const max = MODI[modus].max;
   const liste = [];
   for (let a = 1; a <= max; a++) {
     for (let b = 1; b <= max; b++) {
-      // Das große 1x1 enthält nur Aufgaben mit mindestens einer Zahl über 10
-      if (modus === 'gross' && a <= 10 && b <= 10) continue;
-      liste.push({ a, b, g: grundgewicht(a, b, modus) });
+      // Das große 1x1 enthält sonst nur Aufgaben mit mindestens einer Zahl über 10
+      if (modus === 'gross' && !mitKlein && a <= 10 && b <= 10) continue;
+      const ausKlein = modus === 'gross' && a <= 10 && b <= 10;
+      liste.push({ a, b, g: ausKlein ? grundgewicht(a, b, 'klein') : grundgewicht(a, b, modus) });
     }
   }
   return liste;
@@ -34,9 +36,9 @@ const schluessel = (a, b) => `${a}x${b}`;
 
 export class Trainer {
   // gewichte: gespeicherte Zusatzgewichte für schwierige Aufgaben, wird verändert und gespeichert
-  constructor(modus, gewichte = {}) {
+  constructor(modus, gewichte = {}, optionen = {}) {
     this.modus = modus;
-    this.aufgaben = alleAufgaben(modus);
+    this.aufgaben = alleAufgaben(modus, optionen);
     this.gewichte = gewichte;
     this.zuletzt = [];
     this.wiederholen = []; // { a, b, nach } nach = so viele Aufgaben noch warten
