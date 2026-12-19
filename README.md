@@ -10,6 +10,9 @@ schneeroboter/    ← erstes Spiel (MBI)
 woerterwerkstatt/ ← Deutsch, Klasse 5
 pronomen-detektive/ ← Deutsch, Klasse 5 und 6
 flixo-praktikum/   ← MBI, Klasse 7 und 8 (Social Media, Bilder siehe flixo-praktikum/BILDER.md)
+einmaleins/        ← Mathe, Meister des 1x1 (mit Lehrkraft-Bereich unter einmaleins/lehrkraft/)
+functions/         ← Server-Schnittstelle für den Meister des 1x1 (Cloudflare Pages Functions)
+datenbank/         ← Tabellen und Einrichtungsanleitung für die Datenbank (ANLEITUNG.md)
 ```
 
 ## Hintergrundmusik
@@ -55,4 +58,5 @@ Wenn ein eingetragener Ordner online nicht gefunden wird, zeigt die Karte einen 
 - `rechtliches.html` enthält Impressum und Datenschutzerklärung. Oben in der Datei stehen im Block `ANGABEN` Name, Anschrift und E-Mail. Solange dort noch eckige Klammern stehen, sind die Stellen auf der Seite gelb markiert.
 - Verlinkt ist die Seite oben links in der Leiste der Übersicht (rechts daneben die Musik), in der Leiste über jedem geöffneten Spiel und in den Spielen, wenn sie direkt aufgerufen werden. In der Übersicht öffnet sie sich innerhalb der Seite, damit die Musik weiterläuft.
 - `_headers` enthält Sicherheitsregeln für Cloudflare Pages. Strenge Regeln gelten nur für die Übersicht, `rechtliches.html`, `schneeroboter/`, `woerterwerkstatt/` und `pronomen-detektive/`. Neue Spiele in anderen Ordnern sind davon nicht betroffen. Die Seite kann nicht in fremde Seiten eingebettet werden.
+- Der Meister des 1x1 speichert Türme in einer Cloudflare-D1-Datenbank, sobald sie eingerichtet ist. Anleitung, Datenschutz-Hinweise und ein Textvorschlag für `rechtliches.html` stehen in `datenbank/ANLEITUNG.md`. Ohne Datenbank läuft das Spiel ohne Anmeldung.
 - Das Online-Duell lässt sich in `schneeroboter/js/duel.js` mit `ONLINE_DUELL = false` ausblenden. Dann kannst du in `rechtliches.html` den Abschnitt „Online-Duell zu zweit“ löschen.

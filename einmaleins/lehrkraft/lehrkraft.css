@@ -1,0 +1,128 @@
+/* Lehrkraft-Bereich. Grundfarben und Knöpfe kommen aus ../css/style.css */
+body.admin { height: auto; }
+.brand-sub { padding-left: 10px; border-left: 1px solid var(--line-strong); color: var(--muted); font: 400 14px/1 var(--sans); }
+.admin-nav { display: flex; align-items: center; gap: 4px; margin-left: 16px; }
+.admin-nav a, .nav-out { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--text-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.admin-nav a:hover, .nav-out:hover { background: var(--raised); color: var(--text); }
+.admin-nav a[aria-current='page'] { background: var(--raised); color: var(--text); }
+
+.admin-main { max-width: 1040px; margin: 0 auto; padding: 32px 32px 96px; }
+.admin-main h1 { font: 600 30px/1.2 var(--round); }
+.admin-main h2 { font: 600 19px/1.3 var(--round); }
+.center { text-align: center; padding: 48px 0; }
+.narrow { max-width: 480px; margin: 24px auto 0; }
+.narrow.wide { max-width: 640px; }
+.back { margin: 0 0 16px -10px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+
+/* Formulare */
+.form { display: grid; gap: 16px; margin-top: 24px; }
+.form label { display: grid; gap: 6px; font-weight: 500; }
+.form small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.form input:not([type=checkbox]), .form textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: 400 16px/1.4 var(--sans); }
+.form textarea { resize: vertical; font-family: var(--sans); line-height: 1.6; }
+.form input:focus, .form textarea:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 3px rgba(42, 91, 215, 0.25); }
+.form .btn { justify-self: start; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.check { display: flex !important; align-items: center; gap: 10px; font-weight: 400 !important; }
+.check input { width: 18px; height: 18px; }
+
+.note { padding: 12px 16px; border-radius: 10px; font-size: 14px; }
+.note-info { background: var(--raised); color: var(--text-2); }
+.note-warn { background: #fdf3dc; color: #6b4a07; }
+.note + .note { margin-top: 8px; }
+
+.btn-danger { border-color: var(--bad); background: var(--bad); color: #fff; }
+.btn-danger:hover { background: #8f1c13; border-color: #8f1c13; }
+.btn.danger { color: var(--bad); }
+.btn.danger:hover { background: var(--bad-bg); }
+
+/* Klassenliste */
+.class-list { display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.class-row { display: grid; grid-template-columns: minmax(120px, 1.2fr) 140px 1.6fr 110px 18px; align-items: center; gap: 16px; min-height: 64px; padding: 12px 20px; color: inherit; text-decoration: none; border-top: 1px solid var(--line); transition: background-color 150ms var(--ease); }
+.class-row:first-child { border-top: 0; }
+.class-row:hover { background: var(--raised); }
+.class-name { font: 600 18px/1.2 var(--round); }
+.class-code { font: 500 15px/1 var(--mono); letter-spacing: 0.04em; }
+.class-meta { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.class-row .ic { color: var(--muted); }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: grid; gap: 6px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 4px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-dark); font: 600 16px/1 var(--round); }
+.steps b { font: 600 17px/1.3 var(--round); }
+.steps span { color: var(--text-2); font-size: 14px; }
+
+/* Eine Klasse */
+.code-box { display: grid; gap: 4px; padding: 12px 18px; border-radius: 12px; background: var(--ink); color: #b9b1a3; font-size: 13px; }
+.code-box b { color: #ffd27a; font: 500 28px/1 var(--mono); letter-spacing: 0.06em; }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 16px; }
+.switch { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.switch input { appearance: none; position: relative; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--raised-2); cursor: pointer; transition: background-color 150ms var(--ease); }
+.switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 150ms var(--ease); }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(16px); }
+
+.table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; border-spacing: 0; }
+.table th { padding: 10px 16px; background: var(--raised); color: var(--text-2); font-size: 13px; font-weight: 500; text-align: left; }
+.table td { padding: 8px 16px; border-top: 1px solid var(--line); height: 52px; }
+.table tbody tr:hover { background: #fafbfc; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.mono-cell { font-family: var(--mono); font-size: 14px; }
+.row-actions { display: flex; justify-content: flex-end; gap: 4px; white-space: nowrap; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 6px; background: var(--raised-2); color: var(--text-2); font-size: 12px; font-weight: 500; vertical-align: 1px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.card-form { margin-top: 32px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.card-form.form { gap: 12px; }
+.danger-zone { display: grid; gap: 0; }
+.danger-zone h2 { margin-bottom: 8px; }
+.danger-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.danger-row p { font-size: 14px; }
+
+.access-card { margin-bottom: 24px; padding: 20px 24px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-soft); }
+.access-card p { margin: 6px 0 12px; color: var(--text-2); font-size: 14px; }
+.access-card dl { display: grid; gap: 6px; margin: 0 0 16px; }
+.access-card dl div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
+.access-card dt { color: var(--muted); }
+.access-card dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--mono); }
+
+/* Dialog */
+.dialog-text { margin-top: 8px; color: var(--text-2); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+.dialog .form { margin-top: 0; }
+
+/* ---------- Login-Karten, auf dem Bildschirm und im Druck */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, 90mm); gap: 16px; justify-content: center; margin-top: 24px; }
+.login-card { display: flex; flex-direction: column; width: 90mm; height: 58mm; padding: 4mm 5mm; border: 1px dashed #9aa3ae; border-radius: 3mm; background: #fff; color: #132033; break-inside: avoid; }
+.login-card header { display: flex; align-items: center; gap: 6px; font: 600 12pt/1 var(--round); }
+.login-card dl { display: grid; gap: 1.5mm; margin: 3mm 0 0; }
+.login-card dl div { display: grid; grid-template-columns: 26mm 1fr; align-items: baseline; }
+.login-card dt { color: #64707f; font-size: 9pt; }
+.login-card dd { margin: 0; font: 600 14pt/1.2 var(--round); overflow-wrap: anywhere; }
+.login-card dd.mono { font: 600 14pt/1.2 var(--mono); letter-spacing: 0.04em; }
+.login-card dd.pin { font-size: 18pt; letter-spacing: 0.2em; }
+.login-card footer { display: grid; gap: 1mm; margin-top: auto; color: #4a5568; font-size: 8pt; line-height: 1.3; }
+.login-card footer span:first-child { font-family: var(--mono); color: #132033; }
+
+@media (max-width: 760px) {
+  .admin-main { padding: 24px 16px 64px; }
+  .brand-sub, .brand span:not(.brand-sub) { display: none; }
+  .admin-nav { margin-left: 0; overflow-x: auto; }
+  .class-row { grid-template-columns: 1fr auto; }
+  .class-row .class-meta, .class-row .ic { display: none; }
+  .steps, .form-row { grid-template-columns: 1fr; }
+  .table th:nth-child(3), .table td:nth-child(3) { display: none; }
+  .row-actions { flex-wrap: wrap; }
+  .danger-row { flex-direction: column; align-items: flex-start; }
+}
+
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff; }
+  .topbar, .no-print, .toast, .dialog { display: none !important; }
+  .admin-main { max-width: none; padding: 0; }
+  .cards { grid-template-columns: repeat(2, 90mm); gap: 0; justify-content: center; margin: 0; }
+  .login-card { border-radius: 0; margin: -0.5px; }
+}
