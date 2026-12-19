@@ -433,7 +433,7 @@ const classes = document.getElementById('classes');
 classes.innerHTML = ['Alle', 5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<button type="button" data-k="${k === 'Alle' ? 0 : k}">${k}</button>`).join('');
 const subjects = document.getElementById('subjects');
 if (faecher.length < 2) document.getElementById('subject-group').hidden = true;
-subjects.innerHTML = `<button type="button" class="chip" data-f="">Alle</button>` + faecher.map((f) => `<button type="button" class="chip fach" data-f="${esc(f)}" style="--c:${farbe(f)}">${esc(f)}</button>`).join('');
+subjects.innerHTML = `<button type="button" class="chip fach" data-f="" style="--c:#55657a">Alle</button>` + faecher.map((f) => `<button type="button" class="chip fach" data-f="${esc(f)}" style="--c:${farbe(f)}">${esc(f)}</button>`).join('');
 
 const extern = (s) => /^[a-z]+:/i.test(s.ordner || '');
 function link(s) {
