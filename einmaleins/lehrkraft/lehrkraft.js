@@ -610,7 +610,7 @@ function diagramm(punkte, von, tage, breite) {
   const dots = punkte.map((p, i) => `<circle cx="${x(p.tag)}" cy="${y(p.wert)}" r="4" class="dot ${p.aufgaben < 20 ? 'thin' : ''}" data-i="${i}"/>`).join('');
   return `
     <div class="chart">
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fehler je 100 Aufgaben pro Tag, ${punkte.length} Übungstage">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fehler je 100 Aufgaben pro Tag, ${punkte.length} ${punkte.length === 1 ? 'Übungstag' : 'Übungstage'}">
         ${gitter}${xAchse}
         <line class="cross" y1="${O}" y2="${H - U}" x1="0" x2="0" hidden/>
         <path d="${linie}" class="line"/>
