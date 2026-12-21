@@ -18,7 +18,7 @@ Je nach Antwort wechselt sie die Pose. Die untere Bildkante schneidet sie an der
 | `chefin.png` | neutral, Mappe im Arm | Schreibtisch, vor jeder Antwort |
 | `chefin-zufrieden.png` | Daumen hoch, lächelt | richtige Antwort, fehlerfreier Teil |
 | `chefin-skeptisch.png` | erhobener Zeigefinger: „So nicht.“ | falsche Antwort |
-| `chefin-ganz.webp` | Ganzkörper, blickt und zeigt nach links | nur Schreibtisch (vorhanden, verkleinert auf 683 × 1024; Original in `~/Desktop/Bild-Originale/oberstufenlektorat/`; fehlt es, erscheint `chefin.png`) |
+| `chefin-ganz.webp` | Ganzkörper, blickt und zeigt nach links | zurzeit nicht verwendet: Auf dem Schreibtisch steht `chefin.png`, gespiegelt, damit sie zur Sprechblase schaut (Original in `~/Desktop/Bild-Originale/oberstufenlektorat/`) |
 | `chefin-nachdenklich.png` | Stift am Kinn, Kopf leicht schräg | „möglich, aber weniger passend“, unbekannte Antwort, Hinweis auf Tippfehler oder Wortform |
 
 PNG direkt aus ChatGPT reicht, `.webp` geht auch. Fehlt eine Pose, nimmt das Spiel die neutrale.
@@ -46,7 +46,7 @@ Notfalls in der Mac-Vorschau: Werkzeuge → Hintergrund entfernen.
 
 **Bild 5, Ganzkörper für den Schreibtisch (`chefin-ganz.png`)**
 
-Erscheint nur auf dem Schreibtisch, rechts neben der Sprechblase. Liegt die Datei im Ordner, wird sie automatisch statt `chefin.png` verwendet; die anderen vier Bilder bleiben für die Abteilungen. Am besten im selben Chat wie Bild 1 bis 4 erzeugen.
+Zurzeit nicht im Spiel: Auf dem Schreibtisch steht das gespiegelte Bild 1. Der Prompt bleibt hier, falls das Ganzkörperbild später doch genutzt wird.
 
 > Dieselbe Figur wie in Bild 1: gleiche Person, gleiche Kleidung, gleicher Stil. Diesmal als Ganzkörperbild, vom Scheitel bis zu den Schuhen, nichts abgeschnitten. Hochformat 2:3 (1024 × 1536 Pixel), die Figur füllt die Höhe fast ganz aus, die Schuhsohlen liegen knapp über dem unteren Bildrand. Zum Blazer trägt sie einen dunkelgrauen knielangen Rock oder eine dunkle Stoffhose und schlichte dunkle Halbschuhe. Sie steht aufrecht, Körper leicht nach links gedreht, und blickt nach links aus dem Bild, als würde sie zu jemandem neben sich sprechen. Den linken Arm hebt sie halb und zeigt mit offener Hand nach links oben, die rechte Hand hält die sandgelbe Aktenmappe an der Hüfte. Ausdruck: freundlich, auffordernd. Hintergrund vollständig transparent (PNG mit Alphakanal), kein Boden, kein Schatten auf dem Boden. Keine Schrift, kein Logo, kein Rahmen.
 

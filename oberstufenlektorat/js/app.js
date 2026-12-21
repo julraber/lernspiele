@@ -18,6 +18,9 @@ const plate = $('#plate');
 const dlg = $('#dialog');
 const lupe = $('#lupe');
 const lokal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+// In der Lernspiele-Übersicht eingebettet: Deren Leiste hat schon „Alle Lernspiele“ und das Impressum.
+// Ein eigener Link würde die Übersicht im Rahmen noch einmal laden, Leiste in Leiste.
+try { if (window.top !== window.self) document.documentElement.classList.add('embedded'); } catch { document.documentElement.classList.add('embedded'); }
 
 // ---------- Stand
 const spielVon = (abt) => SPIELE[abt.spiel] || null;
