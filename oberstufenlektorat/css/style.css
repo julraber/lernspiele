@@ -79,7 +79,7 @@ img, svg { max-width: 100%; }
 .hub-tuer { grid-column: 2; grid-row: 3 / span 2; align-self: end; display: flex; justify-content: center; container-type: inline-size; --tuer-b: min(480px, 96cqw); }
 .hub-tuer .tuer-platz { width: var(--tuer-b); margin-bottom: calc(var(--tuer-b) * -0.235); }
 /* Der Zipfel der Sprechblase zeigt nach rechts zur Chefin */
-.hub-notiz .sprech::after { left: auto; right: -12px; top: 50%; bottom: auto; margin-top: -12px; border: 12px solid transparent; border-right: 0; border-left-color: var(--paper); }
+.hub-notiz .sprech::after { left: auto; right: -12px; top: 50%; bottom: auto; margin-top: -12px; border: 12px solid transparent; border-right: 0; border-left-width: 13px; border-left-color: var(--paper); }
 
 /* Chefin */
 /* Die Chefin steht als freigestellte Figur vor dem Hintergrund. Unten schneidet die Kante
@@ -100,7 +100,7 @@ img, svg { max-width: 100%; }
 .tischschild { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #d9c28a; color: #2b2414; border-radius: 4px; padding: 8px 14px; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3); }
 .tischschild span { display: block; font-size: 12px; font-weight: 400; color: #5a4c2c; }
 /* Sprechblase: kleiner Zipfel nach unten zur Figur */
-.sprech::after { content: ""; position: absolute; bottom: -12px; right: 72px; border: 12px solid transparent; border-bottom: 0; border-top-color: var(--paper); }
+.sprech::after { content: ""; position: absolute; bottom: -12px; right: 72px; border: 12px solid transparent; border-bottom: 0; border-top-width: 13px; border-top-color: var(--paper); }
 
 /* Papierzettel mit Klebestreifen */
 .zettel { position: relative; background: var(--paper); color: var(--ink); border-radius: 4px; padding: 24px 24px 20px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16); }
@@ -273,10 +273,10 @@ input:not(.luecke-feld) { height: 44px; padding: 0 12px; border-radius: 8px; bor
   .play-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 340px) 210px; gap: 28px; }
 }
 @media (min-width: 681px) {
-  .ende .sprech::after, .seite .sprech::after { right: -12px; top: 44px; bottom: auto; border: 12px solid transparent; border-right: 0; border-left-color: var(--paper); }
+  .ende .sprech::after, .seite .sprech::after { right: -12px; top: 44px; bottom: auto; border: 12px solid transparent; border-right: 0; border-left-width: 13px; border-left-color: var(--paper); }
 }
 @media (min-width: 681px) and (max-width: 960px) {
-  .seite .sprech::after { right: 72px; top: auto; bottom: -12px; border: 12px solid transparent; border-bottom: 0; border-top-color: var(--paper); }
+  .seite .sprech::after { right: 72px; top: auto; bottom: -12px; border: 12px solid transparent; border-bottom: 0; border-top-width: 13px; border-top-color: var(--paper); }
 }
 .ende .marks { margin-top: 16px; }
 .tipp-kopf { display: block; font-size: 13px; font-weight: 600; color: var(--desk); margin-bottom: 4px; }
@@ -834,7 +834,7 @@ dialog.vollbild::backdrop { background: var(--desk); }
   .hub-notiz { width: auto; justify-self: stretch; margin-top: 8px; }
   .hub-notiz .zettel { padding: 24px 20px 20px; }
   .hub-notiz .zettel p { font-size: 18px; }
-  .hub-notiz .sprech::after { top: auto; right: auto; left: 50%; bottom: -12px; margin: 0 0 0 -12px; border: 12px solid transparent; border-bottom: 0; border-top-color: var(--paper); }
+  .hub-notiz .sprech::after { top: auto; right: auto; left: 50%; bottom: -12px; margin: 0 0 0 -12px; border: 12px solid transparent; border-bottom: 0; border-top-width: 13px; border-top-color: var(--paper); }
   .hub-chefin { justify-self: center; margin: 24px 0 0; }
   .hub-kopf { margin-top: 32px; }
   .hub-mappen { grid-template-columns: minmax(0, 1fr); }
