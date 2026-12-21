@@ -57,7 +57,7 @@ export function bewerteBezug(a, nr, antwort) {
     if (antwort === p.bezug) return { s: 'r', code: 'ok', text: p.richtig };
     if (antwort === 'unklar') {
       if (p.unklarMoeglich) return { s: 'm', code: 'BR3', text: p.unklarMoeglich };
-      return { s: 'f', code: 'BR3', text: `Hier ist der Bezug eindeutig: Nur ${q(name(p.bezug))} passt grammatisch und inhaltlich.` };
+      return { s: 'f', code: 'BR3', text: `Hier ist der Bezug eindeutig: Nur ${q(name(p.bezug))} passt grammatisch und inhaltlich. „Bezug unklar“ wählst du nur, wenn mehrere Nomen infrage kommen.` };
     }
     if (p.falsch?.[antwort]) return { s: 'f', code: 'BR5', text: p.falsch[antwort] };
     const gr = grammatik(a, nr, antwort);
@@ -65,12 +65,12 @@ export function bewerteBezug(a, nr, antwort) {
     return { s: 'f', code: 'BR5', text: `${q(name(antwort))} passt zwar grammatisch, aber nicht zum Inhalt. Gemeint ist ${q(name(p.bezug))}.` };
   }
   // Unklarer Bezug
-  if (antwort === 'unklar') return { s: 'r', code: 'ok', text: `Richtig, der Bezug ist unklar: ${p.warum}` };
+  if (antwort === 'unklar') return { s: 'r', code: 'ok', text: `Richtig, der Bezug ist unklar: ${p.warum} Wer hier einfach ein Nomen antippt, rät nur. Im nächsten Schritt machst du die Stelle eindeutig.` };
   if (p.falsch?.[antwort]) return { s: 'f', code: 'BR5', text: p.falsch[antwort] };
   if (p.kandidaten.includes(antwort)) {
     const andere = p.kandidaten.filter((k) => k !== antwort).map((k) => `${q(name(k))}${k === p.gemeint ? ' (vermutlich gemeint)' : ''}`);
     const vorne = antwort === p.gemeint ? 'Das ist vermutlich gemeint, aber auch' : `${q(name(antwort))} passt grammatisch, aber auch`;
-    return { s: 'f', code: 'BR4', text: `${vorne} ${liste(andere)}${antwort === p.gemeint ? ` ${andere.length > 1 ? 'passen' : 'passt'} grammatisch` : ''}. Ein Leser muss raten. Deshalb ist der Bezug unklar.` };
+    return { s: 'f', code: 'BR4', text: `${vorne} ${liste(andere)}${antwort === p.gemeint ? ` ${andere.length > 1 ? 'passen' : 'passt'} grammatisch` : ''}. Ein Leser muss raten. Deshalb ist der Bezug unklar, auch wenn man das Gemeinte erschließen kann.` };
   }
   const gr = grammatik(a, nr, antwort);
   const rest = `Außerdem ist der Bezug hier unklar: ${p.warum}`;
@@ -196,13 +196,13 @@ export function regelOk(regel, id, ordnung) {
 export function regelText(regel, karte, karten) {
   const k = (id) => karten.find((x) => x.id === id);
   switch (regel.k) {
-    case 'K1': return `${q(anfang(karte.text))} nennt ${regel.was}. Das ist der Einstieg und gehört an den Anfang.`;
-    case 'K5': return `${q(anfang(karte.text))} fasst zusammen oder zieht eine Folgerung. Das steht am Ende.`;
+    case 'K1': return `${q(anfang(karte.text))} nennt ${regel.was}. Das ist der Einstieg und gehört an den Anfang. Erst danach können andere Sätze darauf verweisen.`;
+    case 'K5': return `${q(anfang(karte.text))} fasst zusammen oder zieht eine Folgerung. Das steht am Ende, weil es alles davor voraussetzt.`;
     case 'K2': return `Der Satz ${q(anfang(karte.text))} enthält ${q(regel.wort)}. Worauf bezieht sich das? Das Bezugswort ${q(regel.ziel)} muss vorher genannt werden.`;
-    case 'K3': return `${q(regel.wort)} braucht ${regel.direkt === false ? 'davor' : 'direkt davor'} ${regel.was}.`;
+    case 'K3': return `${q(regel.wort)} braucht ${regel.direkt === false ? 'davor' : 'direkt davor'} ${regel.was}. Ein Signalwort verbindet zwei Sätze, deshalb muss der passende Satz an dieser Stelle stehen.`;
     case 'K4': return regel.nach
-      ? `${q(regel.wort)} beschreibt einen späteren Zeitpunkt und passt erst nach ${q(anfang(k(regel.nach).text))}.`
-      : `${q(regel.wort)} beschreibt einen früheren Zeitpunkt und gehört vor ${q(anfang(k(regel.vor).text))}.`;
+      ? `${q(regel.wort)} beschreibt einen späteren Zeitpunkt und passt erst nach ${q(anfang(k(regel.nach).text))}. Zeitangaben und Textstellen legen die Reihenfolge fest.`
+      : `${q(regel.wort)} beschreibt einen früheren Zeitpunkt und gehört vor ${q(anfang(k(regel.vor).text))}. Zeitangaben und Textstellen legen die Reihenfolge fest.`;
     default: return '';
   }
 }

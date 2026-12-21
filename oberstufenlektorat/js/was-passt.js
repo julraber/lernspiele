@@ -116,18 +116,23 @@ export function spielen(view, abt, st, teil, idx, ctx) {
     const s = erg.stufe;
     const weitere = a.richtig.filter((r) => r !== erg.wort);
     let kopf, text = '', loesung = '';
+    // warum: erklärt die richtige Lösung und die typischen Fehler. Bei richtiger Antwort ist es die
+    // eigentliche Rückmeldung, ohne eigene Erklärung (unbekannt, Lösung gezeigt) steht es unter der Lösung.
+    let warum = '';
     if (s === 'richtig') {
       kopf = LOB[idx % LOB.length];
-      if (a.offen && weitere.length) text = `Ebenfalls richtig: ${weitere.map((w) => `„${esc(w)}“`).join(', ')}.`;
+      text = a.warum ? esc(a.warum) : '';
+      if (a.offen && weitere.length) warum = `Ebenfalls richtig: ${weitere.map((w) => `„${esc(w)}“`).join(', ')}.`;
     } else {
       kopf = KOPF[s];
       text = s === 'unbekannt' ? 'Vergleiche: Ist deine Lösung gleichwertig?' : esc(erg.text);
       loesung = `<p class="loesung-zeile">Richtig ist: „${esc(a.richtig[0])}“${a.offen && a.richtig.length > 1 ? `, ebenso ${a.richtig.slice(1).map((w) => `„${esc(w)}“`).join(', ')}` : ''}</p>`;
+      if (a.warum && (s === 'unbekannt' || erg.gezeigt)) warum = esc(a.warum);
     }
     return rueckmeldung({
       stufe: s,
       kopf,
-      inhalt: `${text ? `<p>${text}</p>` : ''}${loesung}${a.tipp ? `<p class="tipp">${esc(a.tipp)}</p>` : ''}`,
+      inhalt: `${text ? `<p>${text}</p>` : ''}${loesung}${warum ? `<p>${warum}</p>` : ''}${a.tipp ? `<p class="tipp">${esc(a.tipp)}</p>` : ''}`,
       punkte: punkteZeile(s, erg.punkte),
       weiter: weiterText(idx, liste),
       stimmung: STIMMUNG[s],
@@ -163,7 +168,7 @@ export function spielen(view, abt, st, teil, idx, ctx) {
     blatt.querySelector('#pruefen')?.addEventListener('click', () => werten(bewerteOffen(a, wert)));
     blatt.querySelector('#ja')?.addEventListener('click', () => { wert = hinweis.vorschlag; werten(bewerteOffen(a, wert, { ohneTippfehler: true })); });
     blatt.querySelector('#nein')?.addEventListener('click', () => werten(bewerteOffen(a, wert, { ohneTippfehler: true })));
-    blatt.querySelector('#aufgeben')?.addEventListener('click', () => werten({ stufe: 'fehler', eingabe: '', text: 'Kein Problem. Merk dir die Verbindung, beim Wiederholen klappt es.' }));
+    blatt.querySelector('#aufgeben')?.addEventListener('click', () => werten({ stufe: 'fehler', eingabe: '', gezeigt: true, text: 'Kein Problem. Merk dir die Verbindung, beim Wiederholen klappt es.' }));
     rueck.querySelector('#weiter')?.addEventListener('click', () => ctx.weiter(weiterZiel(abt, teil, idx, liste)));
   }
 

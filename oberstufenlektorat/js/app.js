@@ -90,7 +90,7 @@ function notizChefin() {
   const r = rang();
   let text;
   if (n === 0) text = `Guten Morgen, ${esc(vorname())}. Auf deinem Tisch liegen ${ABTEILUNGEN.length} Mappen. Mit welcher du anfängst, entscheidest du selbst.`;
-  else if (r < RAENGE.length - 1) text = `Gute Arbeit, ${esc(vorname())}. ${n === 1 ? 'Eine Abteilung ist' : `${n} Abteilungen sind`} abgeschlossen. Mit der nächsten Mappe wirst du ${esc(RAENGE[r + 1])}.`;
+  else if (r < RAENGE.length - 1) text = `Gute Arbeit, ${esc(vorname())}. ${n === 1 ? 'Eine Abteilung ist' : `${n} Abteilungen sind`} abgeschlossen. Mit der nächsten Mappe steigst du in den Rang „${esc(RAENGE[r + 1])}“ auf.`;
   else text = `${esc(vorname())}, alle Abteilungen sind abgeschlossen. Deine Texte gehen ab sofort ohne meine Durchsicht in den Druck.`;
   return `<div class="zettel notiz sprech"><p>${text}</p><p>Jede abgeschlossene Abteilung bringt dich einen Rang weiter.</p><div class="sig">${CHEFIN.kurz}</div></div>`;
 }
@@ -323,7 +323,7 @@ function freigabe(ziel) {
         <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
         <p><b>Achtung, Prototyp.</b> Der Satzscanner ist noch nicht perfekt. Er meldet manchmal Fehlalarme und kann nicht beurteilen, ob ein Satz insgesamt gut ist. Bei jedem Hinweis entscheidest du deshalb selbst: Hat die Maschine recht, oder ist es ein Fehlalarm?</p>
       </div>
-      <p>Gib ihm am besten Sätze aus deinen eigenen Texten. Dafür ist er gebaut. Du findest ihn hinter der Tür „Prototyp-Tester“.</p>
+      <p>Gib ihm am besten Sätze aus deinen eigenen Texten. Dafür ist er gebaut. Du findest ihn hinter der Tür mit dem Schild „Prototyp“, gleich neben deinen Mappen.</p>
       <div class="sig">${CHEFIN.name}</div>
       <div class="zeile"><button class="btn pri" type="button" id="ok">Zurück ins Büro</button></div>
     </div>

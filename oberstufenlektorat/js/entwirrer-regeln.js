@@ -7,15 +7,15 @@
 
 export const REGELN = {
   N1: ({ teil, verb }) => `‚${teil}‘ ergänzt das Verb ‚${verb}‘. Ohne diesen Teil bliebe der Satz davor unvollständig. Hier darf nicht geschnitten werden.`,
-  N2: ({ paar }) => `Hier würdest du ‚${paar}‘ auseinanderreißen. Beide Teile gehören zusammen.`,
+  N2: ({ paar }) => `Hier würdest du ‚${paar}‘ auseinanderreißen. Beide Teile gehören zusammen. Getrennt stünde der erste Teil ohne seinen Partner da.`,
   N3: () => 'Ein kurzer Relativsatz direkt hinter seinem Bezugswort ist gut lesbar und darf bleiben. Ein eigener Satz ist aber auch möglich.',
-  N4: () => 'Hier beginnt eine neue Aussage. Das ist ein guter Ort für einen Schnitt.',
-  N5: () => 'Mit ‚und‘ beginnt hier eine neue Handlung. Ein eigener Satz macht das übersichtlicher.',
-  U1: ({ wort }) => `Ein Satz, der mit ‚${wort}‘ beginnt, ist ein Nebensatz und kann nicht allein stehen.`,
-  U2: () => 'Beim Umbau zum Hauptsatz wandert das konjugierte Verb von hinten (rechte Satzklammer) an die zweite Stelle (linke Satzklammer).',
+  N4: () => 'Hier beginnt eine neue Aussage. Das ist ein guter Ort für einen Schnitt. Weiterführende Nebensätze mit was, weshalb, wodurch oder wo lassen sich fast immer als eigener Satz abtrennen.',
+  N5: () => 'Mit ‚und‘ beginnt hier eine neue Handlung. Ein eigener Satz macht das übersichtlicher. Er braucht dann ein eigenes Subjekt.',
+  U1: ({ wort }) => `Ein Satz, der mit ‚${wort}‘ beginnt, ist ein Nebensatz und kann nicht allein stehen. Mach daraus einen Hauptsatz: ein Wort wie ‚das‘, ‚dort‘ oder ‚deshalb‘ an den Anfang, das Verb an die zweite Stelle.`,
+  U2: () => 'Beim Umbau zum Hauptsatz wandert das konjugierte Verb von hinten (rechte Satzklammer) an die zweite Stelle (linke Satzklammer). Hier steht es noch am Ende, wie im Nebensatz.',
   U3: ({ wort }) => `‚${wort}‘ als Pronomen am Satzanfang klingt mündlich und wirkt wie ein Relativsatz. Nimm ‚er/sie/es‘, ‚dieser/diese/dieses‘ oder das Nomen.`,
-  U4: () => 'Ohne Subjekt ist das kein vollständiger Satz. Ein abgetrennter Satz braucht ein eigenes Subjekt.',
-  U5: ({ wort }) => `‚${wort}‘ könnte sich jetzt auf mehrere Wörter beziehen. Nenne das gemeinte Nomen.`,
+  U4: () => 'Ohne Subjekt ist das kein vollständiger Satz. Ein abgetrennter Satz braucht ein eigenes Subjekt. Ein ‚und‘ am Anfang ersetzt es nicht.',
+  U5: ({ wort }) => `‚${wort}‘ könnte sich jetzt auf mehrere Wörter beziehen. Nenne das gemeinte Nomen. Durch die neue Satzgrenze ist der Zusammenhang verloren gegangen, der den Bezug vorher klar gemacht hat.`,
 };
 
 const ersteWort = (text) => text.replace(/^…\s*,?\s*/, '').split(/\s+/)[0].replace(/[,.]$/, '');

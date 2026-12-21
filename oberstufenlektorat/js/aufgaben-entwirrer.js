@@ -28,10 +28,10 @@ const WIEDERHOLUNG = [
     schritte: [{
       frage: 'Welche Überarbeitung ist am besten?',
       optionen: [
-        r('Die Handlung spielt in einem kleinen Dorf, in dem jeder jeden kennt. Der Erzähler schildert die Ereignisse aus der Rückschau und kommentiert das Verhalten der Dorfbewohner immer wieder ironisch.'),
-        m('Der Erzähler, der die Ereignisse in einem kleinen Dorf, in dem jeder jeden kennt, aus der Rückschau schildert, kommentiert das Verhalten der Dorfbewohner immer wieder ironisch.', 'Ein Einschub weniger, aber es stecken immer noch zwei Einschübe ineinander, bevor das Verb ‚kommentiert‘ kommt.'),
-        f('Es gibt ein Dorf. Dort kennt jeder jeden. Ein Erzähler erzählt. Er erzählt im Rückblick. Er kommentiert ironisch.', 'Zu viele kurze Sätze, ‚erzählt‘ wiederholt sich, und wessen Verhalten kommentiert wird, fehlt.'),
-        f('Weil im Dorf jeder jeden kennt, kommentiert der Erzähler das Verhalten der Dorfbewohner ironisch.', 'Hier wurde ein ‚weil‘-Zusammenhang erfunden, und die Rückschau fehlt.'),
+        r('Die Handlung spielt in einem kleinen Dorf, in dem jeder jeden kennt. Der Erzähler schildert die Ereignisse aus der Rückschau und kommentiert das Verhalten der Dorfbewohner immer wieder ironisch.', 'Zwei Sätze: Der erste stellt den Ort vor, der zweite sagt, was der Erzähler tut. Nur ein kurzer Relativsatz bleibt, direkt hinter ‚Dorf‘. Alle Informationen sind erhalten, nichts ist erfunden.'),
+        m('Der Erzähler, der die Ereignisse in einem kleinen Dorf, in dem jeder jeden kennt, aus der Rückschau schildert, kommentiert das Verhalten der Dorfbewohner immer wieder ironisch.', 'Ein Einschub weniger, aber es stecken immer noch zwei Einschübe ineinander, bevor das Verb ‚kommentiert‘ kommt. Bis dahin muss sich der Leser ‚der Erzähler‘ merken.'),
+        f('Es gibt ein Dorf. Dort kennt jeder jeden. Ein Erzähler erzählt. Er erzählt im Rückblick. Er kommentiert ironisch.', 'Zu viele kurze Sätze, ‚erzählt‘ wiederholt sich, und wessen Verhalten kommentiert wird, fehlt. Kurze Sätze allein machen einen Text nicht verständlicher.'),
+        f('Weil im Dorf jeder jeden kennt, kommentiert der Erzähler das Verhalten der Dorfbewohner ironisch.', 'Hier wurde ein ‚weil‘-Zusammenhang erfunden, und die Rückschau fehlt. Beim Umbauen darf kein neuer Grund hinzukommen.'),
       ],
     }],
   },
@@ -41,10 +41,10 @@ const WIEDERHOLUNG = [
     schritte: [{
       frage: 'Welche Überarbeitung ist am besten?',
       optionen: [
-        r('Soziale Netzwerke sind besonders bei Jugendlichen beliebt, die oft mehrere Stunden täglich online sind. Viele Experten, die sich mit den Folgen beschäftigen, warnen vor einer Abhängigkeit.'),
-        m('Viele Experten warnen angesichts der hohen täglichen Nutzungsdauer sozialer Netzwerke durch Jugendliche vor einer Abhängigkeit.', 'Kurz, aber Nominalstil: ‚der hohen täglichen Nutzungsdauer sozialer Netzwerke durch Jugendliche‘ ist eine schwer lesbare Kette von Nomen.'),
-        f('Viele Jugendliche sind mehrere Stunden online, weil Experten vor einer Abhängigkeit warnen.', 'Der Zusammenhang ist auf den Kopf gestellt.'),
-        f('Viele Experten beschäftigen sich mit sozialen Netzwerken, und die sind bei Jugendlichen beliebt, und die sind oft mehrere Stunden online, und die Experten warnen vor Abhängigkeit.', 'Eine Kette aus ‚und‘, dazu mündliches ‚die sind‘. Außerdem sind jetzt die Netzwerke online statt der Jugendlichen.'),
+        r('Soziale Netzwerke sind besonders bei Jugendlichen beliebt, die oft mehrere Stunden täglich online sind. Viele Experten, die sich mit den Folgen beschäftigen, warnen vor einer Abhängigkeit.', 'Der erste Satz liefert den Hintergrund, der zweite die Warnung der Experten. Beide Relativsätze stehen direkt hinter ihrem Bezugswort und stecken nicht mehr ineinander. So bleibt jeder Satz gut überschaubar.'),
+        m('Viele Experten warnen angesichts der hohen täglichen Nutzungsdauer sozialer Netzwerke durch Jugendliche vor einer Abhängigkeit.', 'Kurz, aber Nominalstil: ‚der hohen täglichen Nutzungsdauer sozialer Netzwerke durch Jugendliche‘ ist eine schwer lesbare Kette von Nomen. Mit Verben wird derselbe Inhalt leichter verständlich.'),
+        f('Viele Jugendliche sind mehrere Stunden online, weil Experten vor einer Abhängigkeit warnen.', 'Der Zusammenhang ist auf den Kopf gestellt. Die Jugendlichen sind nicht online, weil Experten warnen, sondern die Experten warnen, weil sie so viel online sind.'),
+        f('Viele Experten beschäftigen sich mit sozialen Netzwerken, und die sind bei Jugendlichen beliebt, und die sind oft mehrere Stunden online, und die Experten warnen vor Abhängigkeit.', 'Eine Kette aus ‚und‘, dazu mündliches ‚die sind‘. Außerdem sind jetzt die Netzwerke online statt der Jugendlichen. Mit ‚und‘ aneinandergereiht wird ein Satz nicht kürzer, nur unübersichtlicher.'),
       ],
     }],
   },
@@ -56,18 +56,18 @@ const WIEDERHOLUNG = [
       {
         frage: 'Satz 2 wählen',
         optionen: [
-          r('Lehrerverbände begrüßten das zwar, hielten es aber für unzureichend.'),
-          m('Lehrerverbände begrüßten die Ankündigung zwar, hielten die Ankündigung aber für unzureichend.', 'Korrekt, aber ‚die Ankündigung‘ steht zweimal (Wiederholung). Beim zweiten Mal genügt ‚sie‘.'),
-          f('Was Lehrerverbände zwar begrüßten, aber für unzureichend hielten.', 'Ein Satz mit ‚was‘ ist ein Nebensatz und kann nicht allein stehen.'),
+          r('Lehrerverbände begrüßten das zwar, hielten es aber für unzureichend.', 'Gut: ‚Das‘ greift die Ankündigung auf, und ‚zwar … aber‘ zeigt die gemischte Reaktion. Aus dem ‚was‘-Satz ist ein selbstständiger Hauptsatz geworden.'),
+          m('Lehrerverbände begrüßten die Ankündigung zwar, hielten die Ankündigung aber für unzureichend.', 'Korrekt, aber ‚die Ankündigung‘ steht zweimal (Wiederholung). Beim zweiten Mal genügt ‚sie‘ oder ‚es‘. Wiederholungen machen den Satz unnötig lang.'),
+          f('Was Lehrerverbände zwar begrüßten, aber für unzureichend hielten.', 'Ein Satz mit ‚was‘ ist ein Nebensatz und kann nicht allein stehen. Ersetze ‚was‘ durch ‚das‘ und stell das Verb an die zweite Stelle.'),
         ],
       },
       {
         frage: 'Satz 3 wählen',
         optionen: [
-          r('Die Mittel reichen nämlich nur für zwei Jahre.'),
-          r('Denn die Mittel reichen nur für zwei Jahre.'),
-          f('Deshalb reichen die Mittel nur für zwei Jahre.', '‚Deshalb‘ macht die Kritik zur Ursache. Es ist aber umgekehrt: Die kurze Laufzeit ist der Grund für die Kritik.'),
-          f('Weil die Mittel nur für zwei Jahre reichen.', 'Ein Satz mit ‚weil‘ ist ein Nebensatz und kann nicht allein stehen.'),
+          r('Die Mittel reichen nämlich nur für zwei Jahre.', 'Gut: ‚Nämlich‘ zeigt, dass hier der Grund für die Kritik folgt. Es steht im Hauptsatz nach dem Verb.'),
+          r('Denn die Mittel reichen nur für zwei Jahre.', 'Gut: ‚Denn‘ leitet den Grund ein und lässt das Verb an zweiter Stelle stehen, anders als ‚weil‘.'),
+          f('Deshalb reichen die Mittel nur für zwei Jahre.', '‚Deshalb‘ macht die Kritik zur Ursache. Es ist aber umgekehrt: Die kurze Laufzeit ist der Grund für die Kritik. Für einen Grund passen ‚denn‘ oder ‚nämlich‘.'),
+          f('Weil die Mittel nur für zwei Jahre reichen.', 'Ein Satz mit ‚weil‘ ist ein Nebensatz und kann nicht allein stehen. Nimm ‚denn‘ oder ‚nämlich‘, dann wird daraus ein Hauptsatz.'),
         ],
       },
     ],
@@ -80,18 +80,18 @@ const WIEDERHOLUNG = [
       {
         frage: 'Satz 2 wählen',
         optionen: [
-          r('Dadurch entsteht beim Leser ein Gefühl der Überforderung.'),
-          f('Wodurch beim Leser ein Gefühl der Überforderung entsteht.', 'Ein Satz mit ‚wodurch‘ ist ein Nebensatz und kann nicht allein stehen.'),
+          r('Dadurch entsteht beim Leser ein Gefühl der Überforderung.', 'Gut: Aus ‚wodurch‘ wird ‚dadurch‘, und das Verb ‚entsteht‘ rückt an die zweite Stelle.'),
+          f('Wodurch beim Leser ein Gefühl der Überforderung entsteht.', 'Ein Satz mit ‚wodurch‘ ist ein Nebensatz und kann nicht allein stehen. Aus ‚wodurch‘ wird im Hauptsatz ‚dadurch‘.'),
           f('Dadurch beim Leser ein Gefühl der Überforderung entsteht.', 'Beim Umbau zum Hauptsatz muss das Verb von hinten (rechte Satzklammer) an die zweite Stelle (linke Satzklammer): ‚Dadurch entsteht …‘.'),
         ],
       },
       {
         frage: 'Satz 3 wählen',
         optionen: [
-          r('Die vielen kurzen Sätze verstärken diesen Eindruck noch, weil sie das Tempo erhöhen.'),
-          r('Verstärkt wird dieser Eindruck durch die vielen kurzen Sätze, die das Tempo erhöhen.'),
-          m('Die vielen kurzen Sätze verstärken das noch.', 'Korrekt, aber ‚das‘ ist unklar (die Großstadt? das Gefühl?), und die Information zum Tempo fehlt.'),
-          f('Das durch die vielen kurzen Sätze noch verstärkt wird.', 'Das ist ein Relativsatz. Er kann nicht allein stehen.'),
+          r('Die vielen kurzen Sätze verstärken diesen Eindruck noch, weil sie das Tempo erhöhen.', 'Gut: ‚Diesen Eindruck‘ greift das Gefühl der Überforderung eindeutig auf. Der Hinweis auf das Tempo bleibt erhalten.'),
+          r('Verstärkt wird dieser Eindruck durch die vielen kurzen Sätze, die das Tempo erhöhen.', 'Gut: ‚Dieser Eindruck‘ steht vorn und knüpft an den Satz davor an. Der kurze Relativsatz steht direkt hinter ‚Sätze‘.'),
+          m('Die vielen kurzen Sätze verstärken das noch.', 'Korrekt, aber ‚das‘ ist unklar (die Großstadt? das Gefühl?), und die Information zum Tempo fehlt. Nenne das Bezugswort, etwa ‚diesen Eindruck‘.'),
+          f('Das durch die vielen kurzen Sätze noch verstärkt wird.', 'Das ist ein Relativsatz. Er kann nicht allein stehen. Mit dem Verb an zweiter Stelle ginge es: ‚Dieser wird … verstärkt.‘'),
         ],
       },
     ],
@@ -114,19 +114,19 @@ const SCHNIPPELN = [
     umfasst: { A3: ['A3b'] },
     umbau: {
       A1: [
-        r('Viele Familien können sie sich kaum noch leisten.'),
+        r('Viele Familien können sie sich kaum noch leisten.', 'Gut: Aus dem Relativsatz wird ein Hauptsatz, ‚sie‘ greift die Mieten auf, und das Verb ‚können‘ steht an zweiter Stelle.'),
         f('Die sich viele Familien kaum noch leisten können.', 'U1'),
         f('Viele Familien sie sich kaum noch leisten können.', 'U2'),
       ],
       A2: [
-        r('Deshalb ziehen immer mehr Menschen ins Umland.'),
+        r('Deshalb ziehen immer mehr Menschen ins Umland.', 'Gut: Aus ‚weshalb‘ wird ‚deshalb‘, und das Verb ‚ziehen‘ rückt nach vorn. Der Umzug bleibt die Folge der hohen Mieten.'),
         f('Weshalb immer mehr Menschen ins Umland ziehen.', 'U1'),
         f('Deshalb immer mehr Menschen ins Umland ziehen.', 'U2'),
-        f('Trotzdem ziehen immer mehr Menschen ins Umland.', '‚Trotzdem‘ drückt einen Gegensatz aus. Der Umzug ist aber die Folge der hohen Mieten, also ‚deshalb‘.'),
+        f('Trotzdem ziehen immer mehr Menschen ins Umland.', '‚Trotzdem‘ drückt einen Gegensatz aus. Der Umzug ist aber die Folge der hohen Mieten, also ‚deshalb‘. Das neue Verknüpfungswort muss dieselbe Beziehung ausdrücken wie ‚weshalb‘.'),
       ],
       A3: [
-        r('Dort ist der Wohnraum zwar günstiger, die Wege zur Arbeit sind aber deutlich länger.'),
-        r('Der Wohnraum ist dort zwar günstiger, aber die Wege zur Arbeit sind deutlich länger.'),
+        r('Dort ist der Wohnraum zwar günstiger, die Wege zur Arbeit sind aber deutlich länger.', 'Gut: Aus ‚wo‘ wird ‚dort‘, und ‚zwar … aber‘ bleibt zusammen.'),
+        r('Der Wohnraum ist dort zwar günstiger, aber die Wege zur Arbeit sind deutlich länger.', 'Gut: ‚Dort‘ ersetzt ‚wo‘, und der Gegensatz mit ‚zwar … aber‘ bleibt erhalten.'),
         f('Wo der Wohnraum zwar günstiger ist, die Wege zur Arbeit aber deutlich länger sind.', 'U1'),
         f('Dort der Wohnraum zwar günstiger ist, die Wege zur Arbeit aber deutlich länger sind.', 'U2'),
       ],
@@ -148,19 +148,19 @@ const SCHNIPPELN = [
     ],
     umbau: {
       A2: [
-        r('Diese machen ihm ständig Vorschriften, …'),
-        m('Sie machen ihm ständig Vorschriften, …', 'Möglich. ‚Diese‘ zeigt aber noch deutlicher, dass die zuletzt genannten Eltern gemeint sind.'),
+        r('Diese machen ihm ständig Vorschriften, …', 'Gut: ‚Diese‘ zeigt eindeutig auf die zuletzt genannten Eltern, und das Verb steht an zweiter Stelle.'),
+        m('Sie machen ihm ständig Vorschriften, …', 'Möglich. ‚Diese‘ zeigt aber noch deutlicher, dass die zuletzt genannten Eltern gemeint sind. ‚Sie‘ könnte sich auch auf den Jungen beziehen, wenn man flüchtig liest.'),
         f('Die machen ihm ständig Vorschriften, …', 'U3'),
         f('Diese ihm ständig Vorschriften machen, …', 'U2'),
       ],
       A3: [
-        r('Dabei ist er bereits sechzehn.'),
+        r('Dabei ist er bereits sechzehn.', 'Gut: ‚Dabei‘ drückt denselben Gegensatz aus wie ‚obwohl‘: Er ist eigentlich alt genug für weniger Vorschriften.'),
         f('Obwohl er bereits sechzehn ist.', 'U1'),
         f('Trotzdem ist er bereits sechzehn.', '‚Trotzdem‘ dreht den Gegensatz um. Er ist nicht ‚trotz der Vorschriften‘ sechzehn. Der Gegensatz liegt darin, dass man einem Sechzehnjährigen eigentlich weniger vorschreibt. Das drückt ‚dabei‘ aus.'),
       ],
       A4: [
-        r('Deshalb zieht er sich immer mehr in seine eigene Welt zurück.'),
-        r('Er zieht sich deshalb immer mehr in seine eigene Welt zurück.'),
+        r('Deshalb zieht er sich immer mehr in seine eigene Welt zurück.', 'Gut: Aus ‚weshalb‘ wird ‚deshalb‘, und der Rückzug bleibt die Folge.'),
+        r('Er zieht sich deshalb immer mehr in seine eigene Welt zurück.', 'Gut: ‚Deshalb‘ kann auch im Mittelfeld stehen, die Folge bleibt klar.'),
         f('Weshalb er sich immer mehr in seine eigene Welt zurückzieht.', 'U1'),
         f('Deshalb er sich immer mehr in seine eigene Welt zurückzieht.', 'U2'),
       ],
@@ -182,13 +182,13 @@ const SCHNIPPELN = [
     ],
     umbau: {
       E: [
-        r('Die Ministerin hat selbst zwei schulpflichtige Kinder.'),
+        r('Die Ministerin hat selbst zwei schulpflichtige Kinder.', 'Gut: Der Einschub ist jetzt ein eigener Satz davor. Im nächsten Satz genügt ‚sie‘.'),
         f('Die hat selbst zwei schulpflichtige Kinder.', 'U3'),
         f('Die Ministerin selbst zwei schulpflichtige Kinder hat.', 'U2'),
       ],
       A2: [
-        r('Elternverbände begrüßten das.'),
-        r('Dieser Plan wurde von Elternverbänden begrüßt.'),
+        r('Elternverbände begrüßten das.', 'Gut: Kurz und aktiv. ‚Das‘ greift die Ankündigung auf.'),
+        r('Dieser Plan wurde von Elternverbänden begrüßt.', 'Gut: ‚Dieser Plan‘ benennt genau, was begrüßt wurde.'),
         f('Was von Elternverbänden begrüßt wurde.', 'U1'),
         f('Das von Elternverbänden begrüßt wurde.', 'Das ist kein Hauptsatz, denn das Verb steht noch hinten (rechte Satzklammer). Richtig wäre ‚Das wurde von Elternverbänden begrüßt.‘ oder kürzer ‚Elternverbände begrüßten das.‘'),
       ],
@@ -211,24 +211,24 @@ const SCHNIPPELN = [
     ],
     umbau: {
       E: [
-        r('In Großbritannien sind Schuluniformen seit Langem üblich.'),
+        r('In Großbritannien sind Schuluniformen seit Langem üblich.', 'Gut: Der Einschub steht jetzt als Hintergrund davor. Im nächsten Satz genügt ‚sie‘.'),
         f('Die in Großbritannien seit Langem üblich sind.', 'U1'),
         f('In Großbritannien Schuluniformen seit Langem üblich sind.', 'U2'),
       ],
       A1: [
-        r('Teure Markenkleidung würde dann nämlich keine Rolle mehr spielen.'),
-        r('Denn teure Markenkleidung würde dann keine Rolle mehr spielen.'),
-        f('Deshalb würde teure Markenkleidung keine Rolle mehr spielen.', '‚Deshalb‘ macht die Markenkleidung zur Folge. Sie ist aber der Grund, also ‚denn‘ oder ‚nämlich‘.'),
+        r('Teure Markenkleidung würde dann nämlich keine Rolle mehr spielen.', 'Gut: ‚Nämlich‘ zeigt, dass der Grund folgt.'),
+        r('Denn teure Markenkleidung würde dann keine Rolle mehr spielen.', 'Gut: ‚Denn‘ leitet den Grund ein, und das Verb bleibt an zweiter Stelle.'),
+        f('Deshalb würde teure Markenkleidung keine Rolle mehr spielen.', '‚Deshalb‘ macht die Markenkleidung zur Folge. Sie ist aber der Grund, also ‚denn‘ oder ‚nämlich‘. Prüfe, ob dein Verknüpfungswort Grund oder Folge ausdrückt.'),
       ],
       A2: [
-        r('Davon würden gerade Kinder aus ärmeren Familien profitieren, …'),
-        r('Das käme gerade Kindern aus ärmeren Familien zugute, …'),
+        r('Davon würden gerade Kinder aus ärmeren Familien profitieren, …', 'Gut: ‚Davon‘ greift den ganzen Gedanken davor auf, und das Verb steht an zweiter Stelle.'),
+        r('Das käme gerade Kindern aus ärmeren Familien zugute, …', 'Gut: Aus ‚was‘ wird ‚das‘, und ‚käme‘ rückt an die zweite Stelle.'),
         f('Was gerade Kindern aus ärmeren Familien zugutekäme, …', 'U1'),
         f('Das gerade Kindern aus ärmeren Familien zugutekäme, …', 'U2'),
       ],
       A3: [
-        r('Diese Kinder werden oft wegen ihrer Kleidung ausgegrenzt.'),
-        f('Sie werden oft wegen ihrer Kleidung ausgegrenzt.', '‚Sie‘ könnte sich auf die Kinder, die Familien oder sogar die Schuluniformen beziehen.'),
+        r('Diese Kinder werden oft wegen ihrer Kleidung ausgegrenzt.', 'Gut: ‚Diese Kinder‘ macht eindeutig, wer gemeint ist.'),
+        f('Sie werden oft wegen ihrer Kleidung ausgegrenzt.', '‚Sie‘ könnte sich auf die Kinder, die Familien oder sogar die Schuluniformen beziehen. Nenne das Nomen, etwa ‚diese Kinder‘.'),
         f('Die oft wegen ihrer Kleidung ausgegrenzt werden.', 'U1'),
       ],
     },
@@ -254,24 +254,24 @@ const SCHNIPPELN = [
     umfasst: { A1: ['A1b'] },
     umbau: {
       A1: [
-        r('Er wirft ihnen vor, die Probleme der ländlichen Regionen zu ignorieren, …'),
+        r('Er wirft ihnen vor, die Probleme der ländlichen Regionen zu ignorieren, …', 'Gut: ‚Ihnen‘ greift die Abgeordneten auf, und das Verb steht an zweiter Stelle.'),
         f('Denen wirft er vor, die Probleme der ländlichen Regionen zu ignorieren, …', 'U3'),
         f('Er ihnen vorwirft, die Probleme der ländlichen Regionen zu ignorieren, …', 'U2'),
       ],
       A2: [
-        r('Dort mussten viele Schulen und Arztpraxen schließen.'),
+        r('Dort mussten viele Schulen und Arztpraxen schließen.', 'Gut: Aus ‚in denen‘ wird ‚dort‘, und das Verb ‚mussten‘ rückt an die zweite Stelle.'),
         f('In denen mussten viele Schulen und Arztpraxen schließen.', 'U3', 'In denen'),
         f('Dort viele Schulen und Arztpraxen schließen mussten.', 'U2'),
       ],
       K2: [
-        r('Außerdem fordert er ein Förderprogramm, …'),
-        r('Er fordert ein Förderprogramm, …'),
-        m('Deshalb fordert er ein Förderprogramm, …', 'Möglich, denn die Forderung kann als Folge der Probleme verstanden werden. ‚Außerdem‘ ist aber neutraler.'),
+        r('Außerdem fordert er ein Förderprogramm, …', 'Gut: ‚Außerdem‘ zeigt, dass eine zweite Forderung folgt, und ‚er‘ gibt dem Satz ein Subjekt.'),
+        r('Er fordert ein Förderprogramm, …', 'Gut: Der Satz hat sein Subjekt ‚er‘ zurück und kann allein stehen.'),
+        m('Deshalb fordert er ein Förderprogramm, …', 'Möglich, denn die Forderung kann als Folge der Probleme verstanden werden. ‚Außerdem‘ ist aber neutraler. Im Ausgangssatz stehen Vorwurf und Forderung nur nebeneinander.'),
         f('Und fordert ein Förderprogramm, …', 'U4'),
       ],
       A3: [
-        r('Das Programm soll vor allem jungen Familien zugutekommen.'),
-        r('Dieses soll vor allem jungen Familien zugutekommen.'),
+        r('Das Programm soll vor allem jungen Familien zugutekommen.', 'Gut: ‚Das Programm‘ nennt eindeutig, worum es geht.'),
+        r('Dieses soll vor allem jungen Familien zugutekommen.', 'Gut: ‚Dieses‘ zeigt auf das zuletzt genannte Förderprogramm.'),
         f('Das vor allem jungen Familien zugutekommen soll.', 'U1'),
       ],
     },
@@ -296,37 +296,37 @@ const SCHNIPPELN = [
     umfasst: { A3: ['A3b'] },
     umbau: {
       E: [
-        r('Nach dem Krieg musste die Großmutter allein drei Kinder großziehen.'),
+        r('Nach dem Krieg musste die Großmutter allein drei Kinder großziehen.', 'Gut: Die Vorgeschichte steht jetzt in zeitlicher Reihenfolge vorn, und das Verb steht an zweiter Stelle.'),
         f('Die musste nach dem Krieg allein drei Kinder großziehen.', 'U3'),
         f('Nach dem Krieg die Großmutter allein drei Kinder großziehen musste.', 'U2'),
       ],
       A1: [
-        r('Diese Zeit lässt sie bis heute nicht los.'),
-        f('Sie lässt sie bis heute nicht los.', 'Zweimal ‚sie‘: Wer lässt wen nicht los? Nenne das Nomen: ‚Diese Zeit lässt sie …‘'),
+        r('Diese Zeit lässt sie bis heute nicht los.', 'Gut: ‚Diese Zeit‘ nennt das Subjekt ausdrücklich, damit ist klar, wer wen nicht loslässt.'),
+        f('Sie lässt sie bis heute nicht los.', 'Zweimal ‚sie‘: Wer lässt wen nicht los? Nenne das Nomen: ‚Diese Zeit lässt sie …‘. Zwei gleiche Pronomen in einem Satz sind fast immer unklar.'),
         f('Die sie bis heute nicht loslässt.', 'U1'),
       ],
       // hängt davon ab, ob vor A1 geschnitten wurde: Dann ist „diese Zeit“ Subjekt des Satzes davor
       A2: {
         wenn: 'A1',
         nein: [
-          r('Dabei bricht sie immer wieder in Tränen aus.'),
+          r('Dabei bricht sie immer wieder in Tränen aus.', 'Gut: Aus ‚wobei‘ wird ‚dabei‘, und ‚sie‘ meint eindeutig die Großmutter.'),
           f('Wobei sie immer wieder in Tränen ausbricht.', 'U1'),
           f('Dabei sie immer wieder in Tränen ausbricht.', 'U2'),
         ],
         ja: [
-          r('Dabei bricht die Großmutter immer wieder in Tränen aus.'),
-          m('Dabei bricht sie immer wieder in Tränen aus.', 'Möglich, aber im Satz davor ist ‚diese Zeit‘ das Subjekt. ‚Sie‘ könnte sich jetzt auf die Zeit beziehen. Klarer ist ‚die Großmutter‘.'),
+          r('Dabei bricht die Großmutter immer wieder in Tränen aus.', 'Gut: Weil im Satz davor ‚diese Zeit‘ das Subjekt ist, nennst du die Großmutter ausdrücklich.'),
+          m('Dabei bricht sie immer wieder in Tränen aus.', 'Möglich, aber im Satz davor ist ‚diese Zeit‘ das Subjekt. ‚Sie‘ könnte sich jetzt auf die Zeit beziehen. Klarer ist ‚die Großmutter‘. Neue Satzgrenzen können ändern, worauf sich ein Pronomen bezieht.'),
           f('Wobei sie immer wieder in Tränen ausbricht.', 'U1'),
         ],
       },
       A3: [
-        r('Deshalb beschließt die Enkelin, die Erinnerungen ihrer Großmutter aufzuschreiben, …'),
-        m('Deshalb beschließt die Enkelin, ihre Erinnerungen aufzuschreiben, …', 'Der Satzbau stimmt, aber ‚ihre‘ könnte die Erinnerungen der Enkelin meinen. Gemeint sind die der Großmutter. Diese Unklarheit steckte schon im Ausgangssatz.'),
+        r('Deshalb beschließt die Enkelin, die Erinnerungen ihrer Großmutter aufzuschreiben, …', 'Gut: ‚Die Erinnerungen ihrer Großmutter‘ räumt die Unklarheit aus dem Ausgangssatz aus.'),
+        m('Deshalb beschließt die Enkelin, ihre Erinnerungen aufzuschreiben, …', 'Der Satzbau stimmt, aber ‚ihre‘ könnte die Erinnerungen der Enkelin meinen. Gemeint sind die der Großmutter. Diese Unklarheit steckte schon im Ausgangssatz. Beim Überarbeiten kannst du sie gleich mit beseitigen.'),
         f('Weshalb die Enkelin beschließt, ihre Erinnerungen aufzuschreiben, …', 'U1'),
         f('Deshalb die Enkelin beschließt, ihre Erinnerungen aufzuschreiben, …', 'U2'),
       ],
       A4: [
-        r('So gehen sie nicht verloren.'),
+        r('So gehen sie nicht verloren.', 'Gut: ‚So‘ greift den Zweck auf, und der Satz kann allein stehen.'),
         f('Damit sie nicht verloren gehen.', 'U1'),
       ],
     },
@@ -347,36 +347,36 @@ const SCHNIPPELN = [
     ],
     umbau: {
       A1: [
-        r('Dabei fühlt es sich selbst fremd und einsam.'),
-        r('Gleichzeitig fühlt es sich selbst fremd und einsam.'),
-        f('Deshalb fühlt es sich selbst fremd und einsam.', '‚Deshalb‘ macht die belebten Straßen zum Grund für die Einsamkeit. Im Ausgangssatz steht aber nur ein Gegensatz (‚während‘). Das drücken ‚dabei‘ oder ‚gleichzeitig‘ aus.'),
+        r('Dabei fühlt es sich selbst fremd und einsam.', 'Gut: ‚Dabei‘ drückt wie ‚während‘ den Gegensatz zwischen belebter Stadt und Einsamkeit aus.'),
+        r('Gleichzeitig fühlt es sich selbst fremd und einsam.', 'Gut: ‚Gleichzeitig‘ bewahrt den Gegensatz und das zeitliche Nebeneinander.'),
+        f('Deshalb fühlt es sich selbst fremd und einsam.', '‚Deshalb‘ macht die belebten Straßen zum Grund für die Einsamkeit. Im Ausgangssatz steht aber nur ein Gegensatz (‚während‘). Das drücken ‚dabei‘ oder ‚gleichzeitig‘ aus. Ein falsches Verknüpfungswort verändert die Aussage über das Gedicht.'),
         f('Während es sich selbst fremd und einsam fühlt.', 'U1'),
       ],
       A2: [
-        r('Dadurch entsteht ein starker Kontrast, …'),
+        r('Dadurch entsteht ein starker Kontrast, …', 'Gut: Aus ‚wodurch‘ wird ‚dadurch‘, und ‚entsteht‘ rückt an die zweite Stelle.'),
         f('Wodurch ein starker Kontrast entsteht, …', 'U1'),
         f('Dadurch ein starker Kontrast entsteht, …', 'U2'),
-        f('Trotzdem entsteht ein starker Kontrast, …', '‚Trotzdem‘ drückt einen Gegensatz aus. Der Kontrast ist aber die Folge der Beschreibung, also ‚dadurch‘.'),
+        f('Trotzdem entsteht ein starker Kontrast, …', '‚Trotzdem‘ drückt einen Gegensatz aus. Der Kontrast ist aber die Folge der Beschreibung, also ‚dadurch‘. ‚Wodurch‘ wird im Hauptsatz zu ‚dadurch‘.'),
       ],
       A3: [
-        r('Dieser wird durch die vielen Bilder von Licht und Lärm noch verstärkt.'),
-        r('Die vielen Bilder von Licht und Lärm verstärken ihn noch.'),
+        r('Dieser wird durch die vielen Bilder von Licht und Lärm noch verstärkt.', 'Gut: ‚Dieser‘ zeigt auf den Kontrast, und das Verb steht an zweiter Stelle.'),
+        r('Die vielen Bilder von Licht und Lärm verstärken ihn noch.', 'Gut: Der Satz ist jetzt aktiv, und ‚ihn‘ greift den Kontrast auf.'),
         f('Der wird durch die vielen Bilder von Licht und Lärm noch verstärkt.', 'U3'),
       ],
       // hängt davon ab, ob vor A2 geschnitten wurde: Dann stand „dadurch“ schon am Anfang des Satzes davor
       A4: {
         wenn: 'A2',
         ja: [
-          r('So spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.'),
-          r('Auf diese Weise spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.'),
-          m('Dadurch spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Korrekt, aber ‚dadurch‘ stand schon am Anfang des vorigen Satzes (Wiederholung). ‚So‘ oder ‚auf diese Weise‘ wirkt abwechslungsreicher.'),
+          r('So spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Gut: ‚So‘ zeigt die Wirkung und vermeidet eine Wiederholung.'),
+          r('Auf diese Weise spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Gut: ‚Auf diese Weise‘ zeigt die Wirkung und ersetzt das ‚sodass‘ aus dem Ausgangssatz.'),
+          m('Dadurch spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Korrekt, aber ‚dadurch‘ stand schon am Anfang des vorigen Satzes (Wiederholung). ‚So‘ oder ‚auf diese Weise‘ wirkt abwechslungsreicher. Zweimal dasselbe Verknüpfungswort hintereinander klingt eintönig.'),
           f('Sodass der Leser die Isolation des lyrischen Ichs besonders deutlich spürt.', 'U1'),
           f('Sodass spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', '‚Sodass‘ leitet nur Nebensätze ein und kann keinen Hauptsatz beginnen. Nimm ‚so‘ oder ‚auf diese Weise‘.'),
         ],
         nein: [
-          r('So spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.'),
-          r('Auf diese Weise spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.'),
-          r('Dadurch spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.'),
+          r('So spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Gut: ‚So‘ zeigt die Wirkung und vermeidet eine Wiederholung.'),
+          r('Auf diese Weise spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Gut: ‚Auf diese Weise‘ zeigt die Wirkung und ersetzt das ‚sodass‘ aus dem Ausgangssatz.'),
+          r('Dadurch spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', 'Gut: ‚Dadurch‘ zeigt die Wirkung. Weil du vor ‚wodurch‘ nicht geschnitten hast, wiederholt es sich nicht.'),
           f('Sodass der Leser die Isolation des lyrischen Ichs besonders deutlich spürt.', 'U1'),
           f('Sodass spürt der Leser die Isolation des lyrischen Ichs besonders deutlich.', '‚Sodass‘ leitet nur Nebensätze ein und kann keinen Hauptsatz beginnen. Nimm ‚so‘ oder ‚auf diese Weise‘.'),
         ],
@@ -405,13 +405,13 @@ const SCHNIPPELN = [
     ],
     umbau: {
       E: [
-        r('Umweltverbände fordern seit Jahren ein Tempolimit auf Autobahnen.'),
+        r('Umweltverbände fordern seit Jahren ein Tempolimit auf Autobahnen.', 'Gut: Der Einschub wird zum Hintergrund davor, aktiv formuliert. Im nächsten Satz genügt ‚es‘.'),
         f('Die von Umweltverbänden seit Jahren gefordert wird.', 'U1'),
         f('Umweltverbände seit Jahren ein Tempolimit auf Autobahnen fordern.', 'U2'),
       ],
       A1: [
-        r('Kritiker bezweifeln das jedoch, …'),
-        r('Das bezweifeln Kritiker jedoch, …'),
+        r('Kritiker bezweifeln das jedoch, …', 'Gut: Aus ‚was‘ wird ‚das‘, und ‚jedoch‘ zeigt den Widerspruch.'),
+        r('Das bezweifeln Kritiker jedoch, …', 'Gut: ‚Das‘ steht vorn und knüpft direkt an den Satz davor an.'),
         f('Was Kritiker jedoch bezweifeln, …', 'U1'),
         f('Kritiker das jedoch bezweifeln, …', 'U2'),
       ],
@@ -419,20 +419,20 @@ const SCHNIPPELN = [
       A2: {
         wenn: 'A1',
         ja: [
-          r('Sie verweisen darauf, …'),
-          r('Diese verweisen darauf, …'),
+          r('Sie verweisen darauf, …', 'Gut: Weil der Satz davor mit den Kritikern endet, ist ‚sie‘ hier eindeutig.'),
+          r('Diese verweisen darauf, …', 'Gut: ‚Diese‘ zeigt auf die zuletzt genannten Kritiker.'),
           f('Die verweisen darauf, …', 'U3'),
           f('Sie darauf verweisen, …', 'U2'),
         ],
         nein: [
-          r('Diese Kritiker verweisen darauf, …'),
-          m('Sie verweisen darauf, …', 'Möglich, aber im Satz davor stehen ‚schwere Unfälle‘ und ‚Kritiker‘. ‚Sie‘ könnte sich grammatisch auf beide beziehen. Nenne die Kritiker ausdrücklich.'),
+          r('Diese Kritiker verweisen darauf, …', 'Gut: Weil im Satz davor auch ‚Unfälle‘ stehen, nennst du die Kritiker ausdrücklich.'),
+          m('Sie verweisen darauf, …', 'Möglich, aber im Satz davor stehen ‚schwere Unfälle‘ und ‚Kritiker‘. ‚Sie‘ könnte sich grammatisch auf beide beziehen. Nenne die Kritiker ausdrücklich. Dann muss der Leser nicht raten.'),
           f('Die verweisen darauf, …', 'U3'),
         ],
       },
       A4: [
-        r('Außerdem wollen die Kritiker die Freiheit der Autofahrer nicht unnötig einschränken.'),
-        m('Außerdem wollen sie die Freiheit der Autofahrer nicht unnötig einschränken.', 'Verständlich, weil Unfälle nichts ‚wollen‘ können. Grammatisch könnte sich ‚sie‘ aber auf ‚die meisten Unfälle‘ im Satz davor beziehen. ‚Die Kritiker‘ ist eindeutig.'),
+        r('Außerdem wollen die Kritiker die Freiheit der Autofahrer nicht unnötig einschränken.', 'Gut: ‚Außerdem‘ zeigt das zweite Argument, und ‚die Kritiker‘ macht das Subjekt eindeutig.'),
+        m('Außerdem wollen sie die Freiheit der Autofahrer nicht unnötig einschränken.', 'Verständlich, weil Unfälle nichts ‚wollen‘ können. Grammatisch könnte sich ‚sie‘ aber auf ‚die meisten Unfälle‘ im Satz davor beziehen. ‚Die Kritiker‘ ist eindeutig. Bei zwei Nomen im Plural ist ‚sie‘ fast immer unklar.'),
         // Im Konzept „U4 (und U1)“. U1 hieße hier „Ein Satz, der mit ‚und‘ beginnt, ist ein Nebensatz“, das stimmt nicht: ‚und‘ verbindet Gleichrangiges.
         // Deshalb U4 und ein Satz dazu, warum das Verb am Ende steht (zweiter Relativsatz)
         { s: 'f', text: 'Und die Freiheit der Autofahrer nicht unnötig einschränken wollen.', u: 'U4', erkl: 'Außerdem verbindet ‚und‘ hier zwei Relativsätze (‚die darauf verweisen …‘ und ‚[die] … einschränken wollen‘). Deshalb steht das Verb auch im zweiten Teil am Ende. So kann der Satz nicht allein stehen.' },

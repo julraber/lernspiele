@@ -129,7 +129,7 @@ input:not(.luecke-feld) { height: 44px; padding: 0 12px; border-radius: 8px; bor
 .bar i { display: block; height: 100%; background: #2b2a26; border-radius: 3px; transition: width 0.4s var(--ease); }
 .stamp { position: absolute; right: 16px; top: 16px; width: 108px; height: 108px; transform: rotate(-14deg); pointer-events: none; opacity: 0.9; }
 /* Auf der Mappe: ganz innen, rechts unten in der Ecke; darf Text und „Öffnen“ etwas überdecken */
-.mappe .stamp { top: auto; right: 12px; bottom: 12px; width: 96px; height: 96px; }
+.mappe .stamp { top: auto; right: 16px; bottom: 40px; width: 96px; height: 96px; }
 
 /* ---------- Bänder unter dem Schreibtisch */
 .band { padding-block: 56px; }
@@ -841,7 +841,7 @@ dialog.vollbild::backdrop { background: var(--desk); }
   /* Die Tür nutzt die ganze Breite und rückt dicht an die letzte Mappe; oben im Bild ist nur Luft */
   .hub-tuer { grid-column: 1; grid-row: auto; --tuer-b: min(400px, 94cqw); margin-top: calc(var(--tuer-b) * -0.1); }
   .hub-tuer .tuer-tipp { bottom: 90%; }
-  .mappe .stamp { right: 8px; bottom: 8px; width: 84px; height: 84px; }
+  .mappe .stamp { right: 12px; bottom: 32px; width: 84px; height: 84px; }
   .tischschild { font-size: 12px; padding: 6px 10px; }
   .tischschild span { display: none; }
   .seite .buehne, .ende .buehne { max-width: 180px; }

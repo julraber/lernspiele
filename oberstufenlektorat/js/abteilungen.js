@@ -21,7 +21,7 @@ export const ABTEILUNGEN = [
     farbe: '#ecd9a4',
     drehung: '-1.2deg',
     text: 'Verben mit der richtigen Präposition, feste Verbindungen und genaue Verben für die Analyse',
-    brief: 'Auf meinem Tisch landen jede Woche Aufsätze, in denen etwas „von etwas geht“ oder jemand „Kritik macht“. Solche Vermischungen fallen jeder Leserin sofort auf. In dieser Abteilung lernst du, welche Wörter fest zusammengehören.',
+    brief: 'Auf meinem Tisch landen jede Woche Aufsätze, in denen eine Geschichte „um eine Familie handelt“ oder eine Autorin „Kritik macht“. Im ersten Fall sind zwei richtige Wendungen vermischt („handelt von“ und „es geht um“), im zweiten fehlt das passende Verb („Kritik üben“). Beides fällt beim Lesen sofort auf. In dieser Abteilung lernst du, welche Wörter fest zusammengehören.',
     lernen: ['Verben mit ihrer festen Präposition', 'Feste Verbindungen statt „machen“ und „tun“', 'Verben, die genau benennen, was ein Stilmittel leistet', 'Sachliches Register im Aufsatz'],
     spiel: 'was-passt',
     aufgaben: WAS_PASST,

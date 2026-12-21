@@ -157,7 +157,7 @@ function ordnen(k) {
     rueckStand = stand;
     if (fertig) {
       const p = punkteFuer(erg.stufe, versuch);
-      const inhalt = erg.stufe === 'richtig' ? '' : `<p>${esc(erg.text)}</p>${erg.stufe === 'fehler' ? '<p class="klein">Die Musterlösung steht jetzt auf dem Blatt.</p>' : ''}`;
+      const inhalt = erg.stufe === 'richtig' ? (a.warum ? `<p>${esc(a.warum)}</p>` : '') : `<p>${esc(erg.text)}</p>${erg.stufe === 'fehler' ? '<p class="klein">Die Musterlösung steht jetzt auf dem Blatt.</p>' : ''}`;
       abschlussZettel(k, { stufe: erg.stufe, punkte: p, inhalt, versuch });
     } else if (erg) {
       zettel(k, { stufe: 'fehler', kopf: 'Noch nicht.', inhalt: `<p>${esc(erg.text)}</p><p class="klein">Du hast noch einen Versuch. Die markierten Bausteine zeigen, wo es hakt.</p>`, stimmung: 'skeptisch' });
@@ -276,7 +276,7 @@ function nachtrag(k) {
     rueckStand = stand;
     if (fertig) {
       const p = punkteFuer(erg.stufe, versuch);
-      let inhalt = erg.stufe === 'richtig' ? '' : `<p>${esc(erg.text)}</p>`;
+      let inhalt = erg.stufe === 'richtig' ? (a.warum ? `<p>${esc(a.warum)}</p>` : '') : `<p>${esc(erg.text)}</p>`;
       if (erg.stufe === 'fehler') inhalt += '<p class="klein">Die Musterlösung steht jetzt auf dem Blatt.</p>';
       if (a.nachher) inhalt += `<p class="nachher">${esc(a.nachher)}</p>`;
       abschlussZettel(k, { stufe: erg.stufe, punkte: p, inhalt, versuch });

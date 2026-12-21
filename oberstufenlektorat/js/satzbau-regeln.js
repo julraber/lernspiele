@@ -21,15 +21,15 @@ const texte = (bl, idx) => idx.map((i) => bl[i].t).join(' ');
 export const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const REGEL_TEXT = {
-  R1: (vf) => `Im Hauptsatz steht das konjugierte Verb ${q(vf)} an zweiter Stelle (linke Satzklammer). Davor steht genau ein Satzglied (Vorfeld).`,
-  R5v: (wort) => `Ein Vergleich mit ‚als‘ oder ‚wie‘ steht direkt hinter dem Wort, mit dem verglichen wird (${q(wort)}), oder ganz am Ende (Nachfeld).`,
-  R2e: (ein) => `${q(ein)} leitet den Nebensatz ein und steht deshalb ganz vorn (linke Satzklammer).`,
-  R2: (ein) => `Nach ${q(ein)} steht das konjugierte Verb am Ende des Satzes (rechte Satzklammer).`,
-  R2w: () => 'Im Gespräch sagt man oft ‚weil der Staat kann …‘. Im geschriebenen Text steht das Verb nach ‚weil‘ am Ende (rechte Satzklammer).',
-  R3: (rk, vf) => `${q(rk)} gehört ans Satzende (rechte Satzklammer). ${q(vf)} (linke Satzklammer) und ${q(rk)} bilden eine Klammer, die anderen Satzglieder stehen dazwischen (Mittelfeld).`,
-  R4: (vi, vf) => `Am Satzende (rechte Satzklammer) steht zuerst ${q(vi)}, dann das konjugierte Verb ${q(vf)}.`,
+  R1: (vf) => `Im Hauptsatz steht das konjugierte Verb ${q(vf)} an zweiter Stelle (linke Satzklammer). Davor steht genau ein Satzglied (Vorfeld). Stehen mehrere Satzglieder vor dem Verb, gehört eines davon ins Mittelfeld.`,
+  R5v: (wort) => `Ein Vergleich mit ‚als‘ oder ‚wie‘ steht direkt hinter dem Wort, mit dem verglichen wird (${q(wort)}), oder ganz am Ende (Nachfeld). Mitten im Satz reißt er die Teile auseinander, die zusammengehören.`,
+  R2e: (ein) => `${q(ein)} leitet den Nebensatz ein und steht deshalb ganz vorn (linke Satzklammer). Nur so erkennt der Leser sofort, dass ein Nebensatz beginnt.`,
+  R2: (ein) => `Nach ${q(ein)} steht das konjugierte Verb am Ende des Satzes (rechte Satzklammer). Das gilt für alle Nebensätze mit Einleitewörtern wie dass, weil, obwohl oder wenn.`,
+  R2w: () => 'Im Gespräch sagt man oft ‚weil der Staat kann …‘. Im geschriebenen Text steht das Verb nach ‚weil‘ am Ende (rechte Satzklammer). In einer Klausur wirkt die Stellung aus dem Gespräch wie ein Grammatikfehler.',
+  R3: (rk, vf) => `${q(rk)} gehört ans Satzende (rechte Satzklammer). ${q(vf)} (linke Satzklammer) und ${q(rk)} bilden eine Klammer, die anderen Satzglieder stehen dazwischen (Mittelfeld). Zieh den zweiten Verbteil nicht nach vorn, so wie man es aus dem Englischen kennt.`,
+  R4: (vi, vf) => `Am Satzende (rechte Satzklammer) steht zuerst ${q(vi)}, dann das konjugierte Verb ${q(vf)}. Im Nebensatz rückt das konjugierte Verb also ganz ans Ende, hinter alle anderen Verbteile.`,
   R5: (nf) => `${q(nf)} steht hinter dem Verb (Nachfeld) und wirkt nachgeschoben. Bau es vor dem Verb ein (Mittelfeld). Ins Nachfeld gehören im Aufsatz nur Vergleiche mit ‚als/wie‘ und Nebensätze.`,
-  R6: () => 'Kurze Pronomen wie ‚ihr‘, ‚ihm‘ oder ‚es‘ stehen möglichst weit vorn im Mittelfeld, direkt nach dem Verb oder dem Subjekt.',
+  R6: () => 'Kurze Pronomen wie ‚ihr‘, ‚ihm‘ oder ‚es‘ stehen möglichst weit vorn im Mittelfeld, direkt nach dem Verb oder dem Subjekt. Wichtige neue Information steht dagegen weiter hinten, wo sie mehr Gewicht hat.',
   R0: () => 'Grammatisch möglich, aber ungewohnt. Vergleiche mit der Musterlösung: Welche klingt flüssiger?',
 };
 
