@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Impressum und Datenschutz · Lernspiele-Bot</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+<script>
+/* =====================================================================
+   HIER AUSFÜLLEN: deine Angaben für Impressum und Datenschutz.
+   Sie erscheinen automatisch an allen nötigen Stellen dieser Seite.
+   Die Anschrift muss eine Adresse sein, unter der man dir Post
+   zustellen kann (kein Postfach).
+   ===================================================================== */
+const ANGABEN = {
+  name: 'Julian Raber',
+  strasse: 'Rabenstieg 10',
+  ort: '99734 Nordhausen',
+  email: 'julian.raber@humgym.ndh-schule.de',
+  stand: 'Dezember 2026',
+};
+</script>
+
+<style>
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --line: rgba(19, 32, 51, 0.1);
+  --text: #132033;
+  --text-2: #4a5568;
+  --muted: #64707f;
+  --ink: #132033;
+  --round: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --sans: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: #2a5bd7; text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid #2a5bd7; outline-offset: 2px; }
+.embedded .bar { display: none; }
+.bar { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); }
+.bar-row { display: flex; align-items: center; gap: 24px; max-width: 760px; height: 48px; margin: 0 auto; padding: 0 24px; font-size: 14px; }
+.bar a { color: var(--text-2); text-decoration: none; font-weight: 500; }
+.bar a:hover { color: var(--text); }
+.bar .home { display: flex; align-items: center; gap: 8px; margin-right: auto; color: var(--text); font: 600 16px/1 var(--round); }
+.mark { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 20px; height: 20px; padding: 3px; border-radius: 5px; background: var(--ink); }
+.mark i { border-radius: 2px; background: #fff; }
+.mark i:nth-child(1) { background: #f2b14c; }
+.mark i:nth-child(4) { background: #5b8cff; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 24px 96px; }
+section { padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 64px; }
+section + section { margin-top: 24px; }
+h1 { margin: 0 0 24px; font: 600 32px/1.15 var(--round); letter-spacing: -0.02em; }
+h2 { margin: 28px 0 8px; font-size: 17px; font-weight: 600; }
+p, ul { margin: 0 0 12px; color: var(--text-2); }
+ul { padding-left: 20px; }
+li + li { margin-top: 4px; }
+address { font-style: normal; color: var(--text); }
+.stand { margin-top: 24px; font-size: 14px; color: var(--muted); }
+mark { padding: 0 4px; border-radius: 4px; background: #fdecc8; color: #7a4b00; }
+@media (max-width: 600px) {
+  .bar-row { gap: 16px; padding: 0 16px; }
+  main { padding: 24px 16px 64px; }
+  section { padding: 24px 20px; }
+  h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <nav class="bar-row" aria-label="Rechtliches">
+    <a class="home" href="./"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lernspiele</a>
+    <a href="#impressum">Impressum</a>
+    <a href="#datenschutz">Datenschutz</a>
+  </nav>
+</header>
+
+<main>
+  <section id="impressum">
+    <h1>Impressum</h1>
+    <h2>Angaben nach § 5 Digitale-Dienste-Gesetz</h2>
+    <address>
+      <span data-feld="name"></span><br>
+      <span data-feld="strasse"></span><br>
+      <span data-feld="ort"></span>
+    </address>
+    <h2>Kontakt</h2>
+    <p>E-Mail: <span data-feld="email"></span></p>
+    <h2>Zu dieser Seite</h2>
+    <p>Lernspiele ist ein privates, nicht kommerzielles Angebot mit Übungen für den Unterricht. Es gibt keine Werbung, keine Anmeldung und keine Kosten.</p>
+    <h2>Musik</h2>
+    <p>Die Hintergrundmusik wurde von Julian Raber mit Suno (suno.com) erstellt.</p>
+  </section>
+
+  <section id="datenschutz">
+    <h1>Datenschutz</h1>
+    <p>Kurz gesagt: Auf dieser Seite musst du dich nicht anmelden und nirgends deinen Namen eingeben. Es gibt keine Cookies, keine Werbung und keine Dienste, die dein Verhalten auswerten. Dein Spielstand bleibt auf deinem Gerät.</p>
+
+    <h2>Verantwortlich</h2>
+    <address>
+      <span data-feld="name"></span>, <span data-feld="strasse"></span>, <span data-feld="ort"></span><br>
+      E-Mail: <span data-feld="email"></span>
+    </address>
+
+    <h2>Hosting bei Cloudflare</h2>
+    <p>Die Seite liegt bei Cloudflare Pages, einem Dienst der Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA. Wenn du die Seite aufrufst, verarbeitet Cloudflare dabei technisch nötige Daten: deine IP-Adresse, Datum und Uhrzeit, die aufgerufene Adresse und Angaben zu Browser und Betriebssystem. Das ist nötig, damit die Seite überhaupt angezeigt werden kann und vor Angriffen geschützt ist.</p>
+    <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse liegt in einer sicheren und zuverlässigen Bereitstellung der Seite. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert, für das ein Angemessenheitsbeschluss der EU-Kommission besteht (Art. 45 DSGVO). Mit Cloudflare besteht ein Vertrag zur Auftragsverarbeitung. Mehr dazu: <a href="https://www.cloudflare.com/de-de/privacypolicy/" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Cloudflare</a>.</p>
+
+    <h2>Anmeldung</h2>
+    <p>Die Lernspiele sind nur mit Anmeldung nutzbar. Die Konten legen Lehrkräfte für ihre Klassen an, eine freie Registrierung gibt es nicht. Wir speichern so wenig wie möglich und keine E-Mail-Adressen.</p>
+    <ul>
+      <li><b>Kinder:</b> ein Spitzname, den die Lehrkraft vergibt (am besten nur der Vorname oder ein Kürzel), die Klasse und eine vierstellige PIN. Die PIN wird nur verschlüsselt gespeichert (als HMAC-Prüfwert), niemand kann sie im Klartext nachlesen.</li>
+      <li><b>Lehrkräfte:</b> ein Benutzername, ein Anzeigename und das Passwort, nur verschlüsselt gespeichert (PBKDF2). Dazu die Klassen, zu denen die Lehrkraft gehört, und der Zeitpunkt der letzten Anmeldung.</li>
+      <li><b>Klassen:</b> der Klassenname, gebunden an den Abiturjahrgang (aus der 6.2 wird so zum 1. August von selbst die 7.2), ein Klassencode für die Login-Karten und welche Spiele die Lehrkräfte freigeschaltet haben.</li>
+      <li><b>Spielstände:</b> für jedes Kind, welche Level und Aufgaben gelöst sind, damit es auf jedem Gerät dort weitermachen kann, wo es aufgehört hat. Beim Meister des 1x1 außerdem die Turmhöhe und eine Tagesstatistik der richtigen und falschen Aufgaben, die die Lehrkräfte der Klasse sehen. Beim Oberstufenlektorat Freitext-Antworten, die das Spiel nicht zuordnen kann, ohne Namen.</li>
+      <li><b>Sicherheit:</b> Anmelde-Sitzungen laufen nach 12 Stunden ab. Fehlversuche bei PIN und Passwort werden gezählt und führen zu einer kurzen Sperre. Zum Schutz vor Missbrauch wird dafür kurzzeitig ein Prüfwert der IP-Adresse gespeichert, nicht die Adresse selbst.</li>
+    </ul>
+    <p>Sehen können die Daten einer Klasse nur die Lehrkräfte, die zu dieser Klasse gehören. Nach dem Abitur wird eine Klasse archiviert und ein Jahr später mit allen Kinderkonten und Spielständen automatisch gelöscht. Lehrkräfte können Kinder, Spielstände und Klassen jederzeit vorher löschen. Gespeichert wird alles in einer Datenbank bei Cloudflare (Cloudflare D1, siehe Hosting).</p>
+    <p>Rechtsgrundlage ist die Erfüllung des Bildungsauftrags der Schule (Art. 6 Abs. 1 lit. e DSGVO in Verbindung mit dem Thüringer Schulgesetz), bei Lehrkräften zusätzlich Art. 6 Abs. 1 lit. b DSGVO für das eigene Konto.</p>
+
+    <h2>Speicherung auf deinem Gerät</h2>
+    <p>Im Speicher deines Browsers (Local Storage) liegen die Anmelde-Sitzung, der zuletzt benutzte Klassencode, eine Kopie deiner Spielstände und ob die Musik an ist und wie laut. Das ist für die Funktion, die du nutzt, unbedingt nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden wird die Sitzung gelöscht. Alles andere kannst du jederzeit löschen, indem du die Websitedaten in deinem Browser löschst. Cookies und Werbe- oder Analysedienste gibt es nicht.</p>
+
+    <h2>Online-Duell zu zweit</h2>
+    <p>Nur wenn du im Schneeroboter-Bonusspiel „Zu zweit übers Internet“ auf Verbinden klickst, werden zwei Geräte über das Internet verbunden. Dafür meldet sich die Seite beim Vermittlungsserver des Open-Source-Projekts PeerJS an (0.peerjs.com). Damit die Geräte ihren Weg zueinander finden, fragen sie außerdem bei zwei Hilfsservern nach ihrer öffentlichen IP-Adresse: bei der Nextcloud GmbH, Stuttgart (stun.nextcloud.com) und der sipgate GmbH, Düsseldorf (stun.sipgate.net). Dabei werden deine IP-Adresse, der eingegebene Spiel-Code und technische Verbindungsdaten übertragen. Danach sind die beiden Geräte direkt verbunden, deshalb sieht auch das Gerät deines Mitspielers deine IP-Adresse. Übertragen werden nur die Spielzüge, keine Namen.</p>
+    <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO, das berechtigte Interesse liegt darin, das gewünschte Spiel zu zweit zu ermöglichen. Die Server können außerhalb der EU stehen, auch in den USA. Wer das nicht möchte, spielt gegen den Computer. Dabei wird keine Verbindung aufgebaut. Bitte nimm als Spiel-Code keinen Namen und keine anderen persönlichen Angaben.</p>
+
+    <h2>Musik und Bilder</h2>
+    <p>Musik, Bilder und Programmteile kommen von dieser Seite selbst, nicht von fremden Servern. Die einzige Ausnahme ist das Online-Duell, siehe oben. Es werden keine Schriften von Google oder anderen Anbietern eingebunden.</p>
+
+    <h2>Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft über deine Daten, auf Berichtigung, Löschung und Einschränkung der Verarbeitung sowie das Recht, der Verarbeitung zu widersprechen (Art. 15 bis 21 DSGVO). Schreib dafür einfach eine E-Mail an die oben genannte Adresse. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Thüringer Landesbeauftragten für den Datenschutz und die Informationsfreiheit (<a href="https://www.tlfdi.de" target="_blank" rel="noopener noreferrer">tlfdi.de</a>).</p>
+
+    <p class="stand">Stand: <span data-feld="stand"></span></p>
+  </section>
+</main>
+
+<script>
+// In der Lernspiele-Übersicht geöffnet: deren Leiste hat schon den Weg zurück
+try { if (window.top !== window.self) document.documentElement.classList.add('embedded'); } catch { document.documentElement.classList.add('embedded'); }
+document.querySelectorAll('[data-feld]').forEach((el) => {
+  const wert = String(ANGABEN[el.dataset.feld] || '');
+  if (/^\[.*\]$/.test(wert) || !wert) {
+    const m = document.createElement('mark');
+    m.textContent = wert || '[fehlt]';
+    el.replaceChildren(m);
+  } else if (el.dataset.feld === 'email') {
+    const a = document.createElement('a');
+    a.href = 'mailto:' + wert;
+    a.textContent = wert;
+    el.replaceChildren(a);
+  } else {
+    el.textContent = wert;
+  }
+});
+</script>
+</body>
+</html>

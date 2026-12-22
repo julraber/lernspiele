@@ -9,7 +9,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
   Strict-Transport-Security: max-age=31536000
 
-# Strenge Regeln nur für die Übersicht, Impressum/Datenschutz, den Schneeroboter, die Wörterwerkstatt, die Pronomen-Detektive, den Satzbahnhof, den Meister des 1x1 und das Oberstufenlektorat.
+# Strenge Regeln für die Übersicht, Impressum/Datenschutz, den Lehrkraft-Bereich, die gemeinsamen Bausteine und alle Spiele.
 # Neue Spiele in anderen Ordnern sind davon nicht betroffen und laufen wie gewohnt.
 /
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
@@ -36,6 +36,13 @@
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 /oberstufenlektorat/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+/lehrkraft/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Robots-Tag: noindex
+
+/gemeinsam/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # Datenbank-Anleitung und Server-Code nicht in Suchmaschinen

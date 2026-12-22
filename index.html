@@ -14,9 +14,9 @@
 
 const SEITE = {
   titel: 'Lernspiele-Bot',
-  willkommen: 'Willkommen',
-  willkommenText: 'Hier kannst du spielerisch lernen: mit Rätseln, Spielen und Übungen für deinen Unterricht.',
+  anmeldenText: 'Gib den Klassencode von deiner Login-Karte ein. Du kannst die Karte auch mit der Kamera scannen.',
   text: 'Spiele und Übungen für den Unterricht von Klasse 5 bis 12. Wähle deine Klasse, dein Fach oder beides, dann siehst du, was zu dir passt.',
+  textKind: 'Diese Spiele hat deine Lehrkraft für deine Klasse freigeschaltet. Du machst immer dort weiter, wo du aufgehört hast.',
 };
 
 /* Hintergrundmusik: die Lieder in den Ordner "musik" legen und hier eintragen.
@@ -141,6 +141,7 @@ const FAECHER = {
 
 /* ===================== Ab hier nichts mehr ändern nötig ===================== */
 </script>
+<link rel="stylesheet" href="gemeinsam/leiste.css">
 <style>
 :root {
   --bg: #f5f6f8;
@@ -152,9 +153,11 @@ const FAECHER = {
   --text-2: #4a5568;
   --muted: #64707f;
   --ink: #132033;
+  --bad: #b42318;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --round: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   --sans: system-ui, -apple-system, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -173,8 +176,10 @@ button { cursor: pointer; }
 .topline { position: sticky; top: 0; z-index: 6; height: 48px; background: var(--card); border-bottom: 1px solid var(--line); }
 .topline-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; font-size: 13px; }
 .legal { display: flex; gap: 20px; }
-.topline a, .legal-link { color: var(--muted); font-weight: 500; text-decoration: none; transition: color 150ms var(--ease); }
+.topline a { color: var(--muted); font-weight: 500; text-decoration: none; transition: color 150ms var(--ease); }
 .topline a:hover { color: var(--text); }
+.topline .ls-btn { height: 32px; }
+.topline .ls-icon { width: 32px; }
 
 /* Kopf */
 .head { display: flex; align-items: center; gap: 48px; padding-bottom: 32px; }
@@ -189,8 +194,9 @@ button { cursor: pointer; }
 .lid.l2 { left: 67.85%; }
 .logo.blink .lid, .logo.wink .lid.l2 { animation: blink 200ms ease-in-out; }
 @keyframes blink { 0% { transform: scaleY(0); } 40%, 60% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
-h1 { margin: 0; }
 .lead { max-width: 40rem; font-size: 18px; line-height: 1.55; color: var(--text-2); }
+.lead-box { display: grid; gap: 16px; justify-items: start; }
+.hello { font: 600 15px/1.3 var(--round); color: var(--muted); }
 
 /* Filter */
 .filters { position: sticky; top: 48px; z-index: 5; padding: 12px 0; background: var(--bg); border-bottom: 1px solid transparent; transition: border-color 150ms var(--ease); }
@@ -264,29 +270,54 @@ h1 { margin: 0; }
 .empty b { display: block; margin-bottom: 4px; color: var(--text); font-size: 17px; font-weight: 600; }
 .empty button { margin-top: 16px; height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font-weight: 500; }
 
-/* Musik */
-.music { display: flex; align-items: center; gap: 8px; width: 200px; height: 32px; padding: 0 12px 0 2px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); flex: none; }
-.music-btn { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-2); transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-.music-btn:hover { background: var(--raised); color: var(--text); }
-.music.off .music-btn { color: var(--muted); }
-.music input[type='range'] { flex: 1; min-width: 0; height: 20px; margin: 0; accent-color: var(--ink); cursor: pointer; }
-.music.off input[type='range'] { opacity: 0.45; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--text); font-weight: 500; text-decoration: none; transition: background-color 150ms var(--ease), transform 100ms var(--ease); }
+.btn:hover { background: var(--raised); }
+.btn:active { transform: scale(0.98); }
 
-/* Willkommensseite */
-.welcome { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: rgba(245, 246, 248, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade 240ms var(--ease); }
-.welcome.leaving { opacity: 0; transition: opacity 220ms var(--ease); }
-.welcome-box { overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(400px, 100%); padding: 40px 32px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 24px 64px rgba(19, 32, 51, 0.14); text-align: center; animation: rise 360ms var(--ease) both; }
-/* Oben am Rahmen: 2px über die Innenkante, der Rest wird vom Fenster abgeschnitten */
-.welcome-box .logo { width: 100%; margin: -42px 0 8px; }
-.welcome-box h2 { font: 600 32px/1.1 var(--round); letter-spacing: -0.02em; }
-.welcome-box p { color: var(--text-2); max-width: 30ch; }
-.welcome-go { width: 100%; height: 52px; margin-top: 12px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 600 18px/1 var(--round); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
-.welcome-go:hover { background: #22324a; }
-.welcome-go:active { transform: scale(0.98); }
-.welcome-note { margin-top: 4px; font-size: 13px; color: var(--muted) !important; }
-.welcome-quiet { padding: 6px 8px; border: 0; background: none; color: var(--muted); font-size: 14px; }
-.welcome-quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* Anmeldung */
+.login { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px 16px 24px; overflow-y: auto; background: var(--bg); animation: fade 240ms var(--ease); }
+.login.leaving { opacity: 0; transition: opacity 220ms var(--ease); }
+.login-box { overflow: hidden; display: flex; flex-direction: column; width: min(420px, 100%); padding: 40px 32px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); box-shadow: 0 24px 64px rgba(19, 32, 51, 0.1); flex: none; }
+/* Der Roboter hängt oben am Rahmen: 2px über die Innenkante, der Rest wird vom Fenster abgeschnitten */
+.login-box > .logo { width: 100%; margin: -42px 0 16px; }
+.login-box h2 { font: 600 28px/1.15 var(--round); letter-spacing: -0.02em; }
+.login-sub { margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.login-text { margin-top: 8px; color: var(--text-2); }
+.login-form { display: grid; gap: 16px; margin-top: 24px; }
+.login-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.login-form small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.feld { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font-size: 16px; transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+.feld:focus { outline: none; border-color: #2a5bd7; box-shadow: 0 0 0 3px rgba(42, 91, 215, 0.16); }
+.feld-code { height: 60px; text-align: center; font: 500 26px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.feld-code::placeholder { color: #b5bcc6; letter-spacing: 0.12em; }
+.go-btn { width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 600 18px/1 var(--round); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.go-btn:hover { background: #22324a; }
+.go-btn:active { transform: scale(0.98); }
+.go-btn:disabled { opacity: 0.6; cursor: default; }
+.fehler { min-height: 20px; margin: -4px 0 0; color: var(--bad); font-size: 14px; }
+.quiet { justify-self: center; align-self: center; padding: 8px; border: 0; background: none; color: var(--muted); font-size: 14px; font-weight: 500; }
+.quiet:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 0 0 12px -8px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; font-weight: 500; }
+.back-link:hover { background: var(--raised); color: var(--text); }
+.login-switch { display: grid; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.login-foot { display: flex; gap: 20px; font-size: 13px; }
+.login-foot a { color: var(--muted); font-weight: 500; text-decoration: none; }
+.login-foot a:hover { color: var(--text); }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 24px; max-height: min(52vh, 440px); overflow-y: auto; padding: 2px; }
+.name-btn { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: 600 16px/1.2 var(--round); overflow-wrap: anywhere; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
+.name-btn:hover { background: var(--raised); border-color: var(--text); }
+.pin-dots { display: flex; justify-content: center; gap: 16px; margin: 24px 0 8px; }
+.pin-dots span { width: 16px; height: 16px; border: 2px solid var(--line-strong); border-radius: 50%; transition: background-color 120ms var(--ease), border-color 120ms var(--ease); }
+.pin-dots span.on { background: var(--ink); border-color: var(--ink); }
+.pin-dots.shake { animation: shake 360ms var(--ease); }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.login .fehler.center { text-align: center; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.pad button { height: 60px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); font: 600 24px/1 var(--round); font-variant-numeric: tabular-nums; transition: background-color 120ms var(--ease), transform 100ms var(--ease); }
+.pad button:hover { background: #e3e6ec; }
+.pad button:active { transform: scale(0.96); }
+.pad .pad-del { display: grid; place-items: center; background: none; border-color: transparent; color: var(--text-2); }
+.note { padding: 12px 14px; border-radius: 10px; background: var(--raised); color: var(--text-2); font-size: 14px; }
 
 /* Spiel in der Seite */
 .player { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
@@ -294,11 +325,16 @@ h1 { margin: 0; }
 .back-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text-2); font-size: 14px; font-weight: 500; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
 .back-btn:hover { background: var(--raised); color: var(--text); }
 .player-title { font: 600 15px/1 var(--round); color: var(--text-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.player .legal-link { margin-left: auto; font-size: 13px; white-space: nowrap; }
-.player .legal-link:hover { color: var(--text); }
 .player iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+/* Impressum und Datenschutz liegen über der Anmeldung, damit man sie auch ohne Konto lesen kann */
+.player.over-login { z-index: 40; }
+
+.toast { position: fixed; left: 50%; top: 64px; z-index: 50; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 500; box-shadow: 0 4px 16px rgba(10, 20, 30, 0.25); animation: rise 240ms var(--ease); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.toast { animation-name: toast-in; }
+@keyframes toast-in { from { opacity: 0; translate: 0 -6px; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 860px) {
   .wrap { padding: 0 16px; }
@@ -312,17 +348,13 @@ h1 { margin: 0; }
   .foot { flex-wrap: wrap; gap: 8px 12px; }
   .scale span { width: 19px; }
   .back-btn span { display: none; }
-  .legal-link span { display: none; }
   .search { margin-left: 0; width: 100%; }
   .search input { width: 100%; }
   .filters { position: static; }
   .group { flex-wrap: wrap; }
-}
-/* Handy und Tablet: Lautstärke regelt man mit den Tasten am Gerät, hier nur an und aus */
-@media (max-width: 860px), (pointer: coarse) {
-  .music, .player .music { width: auto; padding: 0; gap: 0; }
-  .music input[type='range'] { display: none; }
-  .music-btn, .player .music-btn { width: 32px; height: 32px; border-radius: 8px; }
+  .login-box { padding: 36px 20px 20px; }
+  .login-box > .logo { margin-top: -38px; }
+  .legal { gap: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -337,20 +369,20 @@ h1 { margin: 0; }
       <a href="rechtliches.html#impressum" data-seite="impressum">Impressum</a>
       <a href="rechtliches.html#datenschutz" data-seite="datenschutz">Datenschutz</a>
     </nav>
-    <div class="music" id="music" hidden>
-      <button type="button" class="music-btn" id="music-btn"></button>
-      <input type="range" id="music-vol" min="0" max="100" step="1" aria-label="Lautstärke der Musik">
-    </div>
   </div>
 </div>
 <header class="head wrap">
   <h1 id="title"><span class="logo" id="logo"><img src="logo.webp" alt="Lernspiele-Bot" width="2000" height="513"><i class="lid l1"></i><i class="lid l2"></i></span></h1>
-  <p class="lead" id="lead"></p>
+  <div class="lead-box">
+    <p class="hello" id="hello" hidden></p>
+    <p class="lead" id="lead"></p>
+    <button type="button" class="btn" id="zu-klassen" hidden>Meine Klassen und Freischaltungen</button>
+  </div>
 </header>
 
 <div class="filters" id="filters">
   <div class="wrap filter-row">
-    <div class="group" role="group" aria-label="Klasse">
+    <div class="group" role="group" aria-label="Klasse" id="class-group">
       <span class="group-label">Klasse</span>
       <div class="seg" id="classes"></div>
     </div>
@@ -365,26 +397,21 @@ h1 { margin: 0; }
   </div>
 </div>
 
-<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-  <div class="welcome-box">
-    <span class="logo"><img src="logo.webp" alt="" width="2000" height="513"></span>
-    <h2 id="welcome-title"></h2>
-    <p id="welcome-text"></p>
-    <button type="button" class="welcome-go" id="welcome-go">Los geht's</button>
-    <p class="welcome-note" data-music hidden>Mit dem Klick startet die Musik. Ausschalten kannst du sie oben rechts.</p>
-    <button type="button" class="welcome-quiet" id="welcome-quiet" data-music hidden>Ohne Musik starten</button>
-  </div>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+  <div class="login-box" id="login-box"></div>
+  <nav class="login-foot" aria-label="Rechtliches">
+    <a href="rechtliches.html#impressum" data-seite="impressum">Impressum</a>
+    <a href="rechtliches.html#datenschutz" data-seite="datenschutz">Datenschutz</a>
+  </nav>
 </div>
 
 <div class="player" id="player" hidden>
-  <div class="player-bar">
+  <div class="player-bar" id="player-bar" hidden>
     <button type="button" class="back-btn" id="close">
       <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-      <span>Alle Lernspiele</span>
+      <span>Zurück</span>
     </button>
     <span class="player-title" id="player-title"></span>
-    <a class="legal-link" href="rechtliches.html#impressum" data-seite="impressum">Impressum<span> und Datenschutz</span></a>
-    <div class="player-slot" id="music-slot"></div>
   </div>
   <iframe id="frame" title="Spiel" allow="fullscreen; clipboard-write; autoplay"></iframe>
 </div>
@@ -393,8 +420,12 @@ h1 { margin: 0; }
   <div class="meta-row" aria-live="polite"><span id="count"></span></div>
   <div class="grid" id="grid"></div>
 </main>
+<div class="toast" id="toast" role="status" hidden></div>
 
-<script>
+<script type="module">
+import * as S from './gemeinsam/sitzung.js';
+import { einbauen } from './gemeinsam/leiste.js';
+
 const SYMBOLE = {
   roboter: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   rechnen: '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>',
@@ -413,9 +444,12 @@ const SYMBOLE = {
 };
 const icon = (paths, size) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const ARROW = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
+const BACK = '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>';
 const CLOCK = '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>';
+const DEL = '<path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/>';
 const ERSATZ = ['#2a5bd7', '#0f766e', '#c2410c', '#be185d', '#4d7c0f', '#0369a1', '#a16207', '#b42318'];
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const $ = (s, r = document) => r.querySelector(s);
 
 function farbe(fach) {
   if (FAECHER[fach]) return FAECHER[fach];
@@ -424,32 +458,47 @@ function farbe(fach) {
   return ERSATZ[h % ERSATZ.length];
 }
 
-const spiele = SPIELE.filter((s) => s && s.sichtbar !== false).map((s, i) => {
+const ordnerName = (o) => String(o || '').replace(/\/+$/, '').split('/')[0];
+const alleSpiele = SPIELE.filter((s) => s && s.sichtbar !== false).map((s, i) => {
   const k = Array.isArray(s.klassen) ? s.klassen : [s.klassen ?? 5, s.klassen ?? 12];
-  return { ...s, i, von: Number(k[0]) || 5, bis: Number(k[k.length - 1]) || Number(k[0]) || 12, fach: s.fach || 'Sonstiges' };
+  return { ...s, i, von: Number(k[0]) || 5, bis: Number(k[k.length - 1]) || Number(k[0]) || 12, fach: s.fach || 'Sonstiges', name: ordnerName(s.ordner) };
 });
-const faecher = [...new Set(spiele.map((s) => s.fach))];
+const extern = (s) => /^[a-z]+:/i.test(s.ordner || '');
+
+// Kinder sehen nur die freigeschalteten Spiele, Lehrkräfte alle
+function sichtbareSpiele() {
+  const k = S.konto();
+  if (!k) return [];
+  if (k.art === 'lehrkraft') return alleSpiele;
+  const frei = new Set(k.spiele || []);
+  return alleSpiele.filter((s) => extern(s) || frei.has(s.name));
+}
+const darfSpielen = (s) => sichtbareSpiele().includes(s);
 
 // Filter aus der Adresse lesen: ?klasse=6&fach=MBI (so kann man einen fertigen Link weitergeben)
 const params = new URLSearchParams(location.search);
-const state = {
-  klasse: Number(params.get('klasse')) || 0,
-  fach: faecher.includes(params.get('fach')) ? params.get('fach') : '',
-  q: '',
-};
+const state = { klasse: Number(params.get('klasse')) || 0, fach: params.get('fach') || '', q: '' };
 
 document.title = SEITE.titel;
-document.getElementById('lead').textContent = SEITE.text;
 
-const classes = document.getElementById('classes');
+const classes = $('#classes');
+const subjects = $('#subjects');
 classes.innerHTML = ['Alle', 5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<button type="button" data-k="${k === 'Alle' ? 0 : k}">${k}</button>`).join('');
-const subjects = document.getElementById('subjects');
-if (faecher.length < 2) document.getElementById('subject-group').hidden = true;
-subjects.innerHTML = `<button type="button" class="chip fach" data-f="" style="--c:#55657a">Alle</button>` + faecher.map((f) => `<button type="button" class="chip fach" data-f="${esc(f)}" style="--c:${farbe(f)}">${esc(f)}</button>`).join('');
 
-const extern = (s) => /^[a-z]+:/i.test(s.ordner || '');
-function link(s) {
-  return s.ordner || '#';
+function kopf() {
+  const k = S.konto();
+  const lk = k?.art === 'lehrkraft';
+  $('#hello').hidden = !k;
+  $('#hello').textContent = k ? (lk ? `Angemeldet als ${k.anzeigename}` : `Hallo ${k.name} · Klasse ${k.klasse}`) : '';
+  $('#lead').textContent = lk ? SEITE.text : SEITE.textKind;
+  $('#zu-klassen').hidden = !lk;
+  const liste = sichtbareSpiele();
+  const faecher = [...new Set(liste.map((s) => s.fach))];
+  if (state.fach && !faecher.includes(state.fach)) state.fach = '';
+  $('#subject-group').hidden = faecher.length < 2;
+  // Kinder mit wenigen Spielen brauchen keine Filter
+  $('#filters').hidden = !lk && liste.length < 5;
+  subjects.innerHTML = `<button type="button" class="chip fach" data-f="" style="--c:#55657a">Alle</button>` + faecher.map((f) => `<button type="button" class="chip fach" data-f="${esc(f)}" style="--c:${farbe(f)}">${esc(f)}</button>`).join('');
 }
 
 function card(s, n) {
@@ -459,7 +508,7 @@ function card(s, n) {
     ? `<div class="cover"><img src="${esc(s.bild)}" alt="" loading="lazy"></div>`
     : `<div class="cover art"><span class="cover-icon">${icon(SYMBOLE[s.symbol] || SYMBOLE.spiel, 34)}</span></div>`;
   const scale = [5, 6, 7, 8, 9, 10, 11, 12].map((k) => `<span class="${k >= s.von && k <= s.bis ? 'on' : ''}">${k}</span>`).join('');
-  return `<a class="game" href="${esc(link(s))}"${extern(s) ? ' target="_blank" rel="noopener noreferrer"' : ''} style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
+  return `<a class="game" href="${esc(s.ordner || '#')}"${extern(s) ? ' target="_blank" rel="noopener noreferrer"' : ''} style="--c:${c}; animation-delay:${Math.min(n, 5) * 50}ms" data-i="${s.i}">
     ${cover}
     <div class="body">
       <span class="tagline">${esc(s.fach)} · ${range}</span>
@@ -476,8 +525,9 @@ function card(s, n) {
 }
 
 function render() {
+  const alle = sichtbareSpiele();
   const q = state.q.trim().toLowerCase();
-  const list = spiele.filter(
+  const list = alle.filter(
     (s) =>
       (!state.klasse || (state.klasse >= s.von && state.klasse <= s.bis)) &&
       (!state.fach || s.fach === state.fach) &&
@@ -485,17 +535,24 @@ function render() {
   );
   classes.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.k) === state.klasse));
   subjects.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === state.fach));
-  const grid = document.getElementById('grid');
-  grid.innerHTML = list.length
-    ? list.map(card).join('')
-    : `<div class="empty"><b>${spiele.length ? 'Hier passt gerade nichts' : 'Noch keine Spiele eingetragen'}</b>${spiele.length ? 'Probier eine andere Klasse oder ein anderes Fach.' : 'Trag oben in der Datei unter SPIELE dein erstes Spiel ein.'}${spiele.length ? '<br><button type="button" id="reset">Alle Spiele zeigen</button>' : ''}</div>`;
-  document.getElementById('reset')?.addEventListener('click', () => {
+  const kind = S.konto()?.art === 'schueler';
+  const grid = $('#grid');
+  if (!alle.length) {
+    grid.innerHTML = kind
+      ? '<div class="empty"><b>Noch keine Spiele freigeschaltet</b>Deine Lehrkraft schaltet die Spiele für deine Klasse frei. Danach erscheinen sie hier.</div>'
+      : '<div class="empty"><b>Noch keine Spiele eingetragen</b>Trag oben in der Datei unter SPIELE dein erstes Spiel ein.</div>';
+  } else {
+    grid.innerHTML = list.length
+      ? list.map(card).join('')
+      : '<div class="empty"><b>Hier passt gerade nichts</b>Probier eine andere Klasse oder ein anderes Fach.<br><button type="button" id="reset">Alle Spiele zeigen</button></div>';
+  }
+  $('#reset')?.addEventListener('click', () => {
     Object.assign(state, { klasse: 0, fach: '', q: '' });
-    document.getElementById('q').value = '';
+    $('#q').value = '';
     update();
   });
   const n = list.length;
-  document.getElementById('count').innerHTML = `<b>${n}</b> ${n === 1 ? 'Spiel' : 'Spiele'}${state.klasse ? ` für Klasse ${state.klasse}` : ''}${state.fach ? ` in ${esc(state.fach)}` : ''}`;
+  $('#count').innerHTML = `<b>${n}</b> ${n === 1 ? 'Spiel' : 'Spiele'}${state.klasse ? ` für Klasse ${state.klasse}` : ''}${state.fach ? ` in ${esc(state.fach)}` : ''}`;
   checkFolders();
 }
 
@@ -520,7 +577,7 @@ subjects.addEventListener('click', (e) => {
   state.fach = b.dataset.f;
   update();
 });
-document.getElementById('q').addEventListener('input', (e) => {
+$('#q').addEventListener('input', (e) => {
   state.q = e.target.value;
   render();
 });
@@ -530,8 +587,8 @@ const checked = new Map();
 function checkFolders() {
   if (location.protocol === 'file:') return;
   document.querySelectorAll('.game').forEach((a) => {
-    const s = spiele.find((x) => x.i === Number(a.dataset.i));
-    if (!s.ordner || /^[a-z]+:/i.test(s.ordner)) return;
+    const s = alleSpiele.find((x) => x.i === Number(a.dataset.i));
+    if (!s.ordner || extern(s)) return;
     if (!checked.has(s.ordner)) checked.set(s.ordner, fetch(s.ordner, { method: 'HEAD' }).then((r) => r.ok).catch(() => true));
     checked.get(s.ordner).then((ok) => {
       const m = a.querySelector('.missing');
@@ -540,38 +597,85 @@ function checkFolders() {
   });
 }
 
-const filters = document.getElementById('filters');
+const filters = $('#filters');
 new IntersectionObserver(([e]) => filters.classList.toggle('stuck', e.intersectionRatio < 1), { threshold: [1], rootMargin: '-49px 0px 0px 0px' }).observe(filters);
 
-// ---------- Spiele in der Seite öffnen, damit die Musik weiterläuft ----------
-const player = document.getElementById('player');
-const frame = document.getElementById('frame');
-const musicEl = document.getElementById('music');
-const musicHome = document.getElementById('topline-row');
+let toastZeit = 0;
+function toast(text) {
+  const t = $('#toast');
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastZeit);
+  toastZeit = setTimeout(() => (t.hidden = true), 3600);
+}
+
+// ---------- Spiele und Seiten in der Seite öffnen, damit die Musik weiterläuft ----------
+const player = $('#player');
+const frame = $('#frame');
 const SEITEN = { impressum: 'Impressum', datenschutz: 'Datenschutz' };
 let current = null;
 
-function showInPlayer(titel, src, query) {
-  document.getElementById('player-title').textContent = titel;
+function showInPlayer(titel, src, query, mitLeiste) {
+  $('#player-title').textContent = titel;
+  $('#player-bar').hidden = !mitLeiste;
+  player.classList.toggle('over-login', !!current?.seite);
   frame.title = titel;
   frame.src = src;
   player.hidden = false;
   document.body.style.overflow = 'hidden';
-  document.getElementById('music-slot').append(musicEl);
   document.title = `${titel} · ${SEITE.titel}`;
-  // Adresse anpassen, damit man den Link weitergeben kann
-  history.replaceState(null, '', location.pathname + query);
+  // Adresse anpassen, damit ein Neuladen an derselben Stelle weitermacht
+  if (query !== null) history.replaceState(null, '', location.pathname + query);
 }
 
-function openGame(s) {
-  current = s;
-  showInPlayer(s.titel, s.ordner, '?spiel=' + encodeURIComponent(s.ordner));
+// Spielstand der Kinder vom Server holen, bevor das Spiel startet
+async function spielstandHolen(name) {
+  const k = S.konto();
+  if (!k || k.art !== 'schueler') return;
+  try {
+    const r = await S.anfrage(`/spielstand/${encodeURIComponent(name)}`);
+    if (!r.daten) return;
+    const z = S.kontoZeichen(k);
+    for (const [grund, wert] of Object.entries(r.daten)) {
+      const schluessel = `${grund}@${z}`;
+      const lokal = Number(localStorage.getItem(`${schluessel}#zeit`) || 0);
+      if (r.geaendert > lokal && typeof wert === 'string') {
+        localStorage.setItem(schluessel, wert);
+        localStorage.setItem(`${schluessel}#zeit`, String(r.geaendert));
+      }
+    }
+  } catch (err) {
+    if (err.status === 401) abgelaufen();
+  }
 }
 
-// Impressum und Datenschutz ebenfalls in der Seite öffnen, dann läuft die Musik weiter
+// pfad: z. B. „satzbahnhof/“ oder „satzbahnhof/#/m2“ oder „lehrkraft/#/klassen“
+async function oeffnePfad(pfad) {
+  const name = ordnerName(pfad);
+  const k = S.konto();
+  if (!k) return;
+  if (name === 'lehrkraft') {
+    if (k.art !== 'lehrkraft') return;
+    current = { lehrkraft: true, pfad };
+    showInPlayer('Lehrkraft-Bereich', '/' + pfad, '?spiel=' + encodeURIComponent(pfad), false);
+    return;
+  }
+  const s = alleSpiele.find((x) => x.name === name && !extern(x));
+  if (!s) return;
+  if (!darfSpielen(s)) {
+    toast('Dieses Spiel ist für deine Klasse gerade nicht freigeschaltet.');
+    return;
+  }
+  current = { spiel: s, pfad };
+  await spielstandHolen(name);
+  if (current?.pfad !== pfad) return;
+  showInPlayer(s.titel, '/' + pfad, '?spiel=' + encodeURIComponent(pfad), false);
+}
+
 function openSeite(seite) {
-  current = { seite };
-  showInPlayer(SEITEN[seite], 'rechtliches.html#' + seite, '?seite=' + seite);
+  const vorher = current;
+  current = { seite, vorher };
+  showInPlayer(SEITEN[seite], 'rechtliches.html#' + seite, S.konto() ? '?seite=' + seite : null, true);
 }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-seite]');
@@ -584,38 +688,32 @@ frame.addEventListener('load', () => {
 });
 
 function closeGame() {
+  const war = current;
   current = null;
   player.hidden = true;
+  player.classList.remove('over-login');
   frame.removeAttribute('src');
   document.body.style.overflow = '';
-  musicHome.append(musicEl);
   document.title = SEITE.titel;
+  // Vom Impressum aus einem Spiel zurück ins Spiel
+  if (war?.seite && war.vorher && S.konto()) {
+    if (war.vorher.pfad) return oeffnePfad(war.vorher.pfad);
+  }
+  update();
 }
 
-document.getElementById('grid').addEventListener('click', (e) => {
+$('#grid').addEventListener('click', (e) => {
   const a = e.target.closest('.game');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  const s = spiele.find((x) => x.i === Number(a.dataset.i));
+  const s = alleSpiele.find((x) => x.i === Number(a.dataset.i));
   if (!s || !s.ordner || extern(s)) return;
   e.preventDefault();
-  openGame(s);
+  oeffnePfad(s.ordner);
 });
-document.getElementById('close').addEventListener('click', () => {
-  closeGame();
-  update();
-});
-window.addEventListener('popstate', () => {
-  const sp = new URLSearchParams(location.search).get('spiel');
-  const s = sp && spiele.find((x) => x.ordner === sp);
-  const seite = new URLSearchParams(location.search).get('seite');
-  if (s) openGame(s);
-  else if (SEITEN[seite]) openSeite(seite);
-  else if (current) closeGame();
-});
+$('#close').addEventListener('click', closeGame);
+$('#zu-klassen').addEventListener('click', () => oeffnePfad('lehrkraft/#/klassen'));
 
 // ---------- Hintergrundmusik ----------
-const ICON_ON = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>';
-const ICON_OFF = '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>';
 const MKEY = 'lernspiele-musik';
 let musik = { an: true, lautstaerke: Number(MUSIK.lautstaerke) || 0.3 };
 try {
@@ -625,59 +723,462 @@ const audio = new Audio();
 audio.loop = false;
 audio.preload = 'auto';
 audio.volume = Math.min(1, Math.max(0, musik.lautstaerke));
-const btn = document.getElementById('music-btn');
-const vol = document.getElementById('music-vol');
-vol.value = Math.round(audio.volume * 100);
-
-function drawMusic() {
-  const on = musik.an && audio.volume > 0;
-  musicEl.classList.toggle('off', !on);
-  btn.innerHTML = icon(on ? ICON_ON : ICON_OFF, 18);
-  btn.setAttribute('aria-label', on ? 'Musik ausschalten' : 'Musik einschalten');
-  btn.title = on ? 'Musik aus' : 'Musik an';
+const lieder = [].concat(MUSIK.dateien || [], MUSIK.datei || []).filter(Boolean);
+let musikDa = lieder.length > 0;
+const beobachter = new Set();
+function musikMelden() {
+  for (const fn of [...beobachter]) {
+    try {
+      fn();
+    } catch {
+      beobachter.delete(fn); // Seite im Rahmen wurde verlassen
+    }
+  }
 }
 function saveMusic() {
   try {
     localStorage.setItem(MKEY, JSON.stringify(musik));
   } catch {}
 }
+const musikAn = () => musik.an && audio.volume > 0;
 function playIfWanted() {
-  if (musik.an && audio.volume > 0 && audio.paused) audio.play().catch(() => {});
+  if (S.konto() && musikAn() && audio.paused && musikDa) audio.play().catch(() => {});
 }
-btn.addEventListener('click', () => {
-  musik.an = !(musik.an && audio.volume > 0);
-  if (musik.an && audio.volume === 0) {
+function musikSchalten(an) {
+  musik.an = an;
+  if (an && audio.volume === 0) {
     audio.volume = 0.3;
-    vol.value = 30;
     musik.lautstaerke = 0.3;
   }
-  if (musik.an) playIfWanted();
+  if (an) playIfWanted();
   else audio.pause();
   saveMusic();
-  drawMusic();
-});
-vol.addEventListener('input', () => {
-  audio.volume = vol.value / 100;
-  musik.lautstaerke = audio.volume;
-  if (audio.volume > 0 && !musik.an) musik.an = true;
-  if (audio.volume === 0) audio.pause();
-  else playIfWanted();
-  saveMusic();
-  drawMusic();
-});
+  musikMelden();
+}
 // Browser erlauben Ton erst nach dem ersten Klick oder Tastendruck
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => {
-  if (!musicEl.contains(e.target)) playIfWanted();
+  if (!e.target.closest?.('.ls-musik')) playIfWanted();
 }, { capture: true }));
-// Willkommensseite: ihr Klick erlaubt dem Browser auch die Musik
-const welcome = document.getElementById('welcome');
-document.getElementById('welcome-title').textContent = SEITE.willkommen || SEITE.titel;
-document.getElementById('welcome-text').textContent = SEITE.willkommenText || '';
-document.getElementById('welcome-go').focus();
-// Der Roboter im Logo zwinkert ab und zu, sobald es losgeht
-const logo = document.getElementById('logo');
+let lied = 0;
+let kaputt = 0;
+function naechstes() {
+  lied = (lied + 1) % lieder.length;
+  audio.src = lieder[lied];
+  playIfWanted();
+}
+audio.addEventListener('ended', naechstes);
+audio.addEventListener('playing', () => (kaputt = 0));
+audio.addEventListener('error', () => {
+  kaputt++;
+  if (kaputt >= lieder.length) {
+    musikDa = false;
+    musikMelden();
+  } else naechstes();
+});
+audio.addEventListener('canplay', playIfWanted, { once: true });
+if (lieder.length) audio.src = lieder[0];
+
+// ---------- Schnittstelle für die Spiele und den Lehrkraft-Bereich (gleiche Seite, im Rahmen) ----------
+window.Lernspiele = {
+  konto: () => S.konto(),
+  // Für den Lehrkraft-Bereich: alle Spiele zum Freischalten
+  spiele: () => alleSpiele.filter((s) => !extern(s)).map(({ titel, name, fach, von, bis, bild }) => ({ titel, name, fach, von, bis, bild })),
+  musik: {
+    vorhanden: () => musikDa,
+    an: musikAn,
+    umschalten: () => musikSchalten(!musikAn()),
+    lautstaerke: () => audio.volume,
+    setzeLautstaerke(v) {
+      audio.volume = Math.min(1, Math.max(0, v));
+      musik.lautstaerke = audio.volume;
+      musik.an = audio.volume > 0;
+      if (audio.volume === 0) audio.pause();
+      else playIfWanted();
+      saveMusic();
+      musikMelden();
+    },
+    beobachten(fn) {
+      beobachter.add(fn);
+      return () => beobachter.delete(fn);
+    },
+  },
+  geste: playIfWanted,
+  zurUebersicht: closeGame,
+  oeffneSeite: openSeite,
+  oeffneLehrkraft(hash) {
+    if (current?.lehrkraft && frame.contentWindow) {
+      frame.contentWindow.location.hash = hash;
+      return;
+    }
+    oeffnePfad('lehrkraft/' + hash);
+  },
+  allesFrei: () => S.allesFrei(),
+  allesFreiSetzen(an) {
+    S.allesFreiSetzen(an);
+    toast(an ? 'Alle Level und Aufgaben sind offen' : 'Die Spiele zeigen wieder den eigenen Fortschritt');
+    if (current?.spiel) frame.contentWindow?.location.reload();
+  },
+  abmelden: abmeldenJetzt,
+  anmeldungNoetig: () => {
+    if (!S.konto()) zeigeAnmeldung();
+  },
+  // Das Spiel meldet, wo man gerade ist
+  ort(pfad) {
+    if (current && !current.seite && ordnerName(pfad) === ordnerName(current.pfad)) {
+      current.pfad = pfad;
+      history.replaceState(null, '', location.pathname + '?spiel=' + encodeURIComponent(pfad));
+    }
+  },
+  // Der Lehrkraft-Bereich meldet Änderungen am Konto (Anzeigename)
+  kontoGeaendert(k) {
+    S.kontoAktualisieren(k);
+    kopf();
+    leisteNeu();
+  },
+};
+
+// Leiste mit Musik und Konto-Menü
+function leisteNeu() {
+  $('#topline-row .ls-leiste')?.remove();
+  document.querySelectorAll('body > .ls-menue').forEach((m) => m.remove());
+  if (S.konto()) $('#topline-row').append(einbauen(document, window.Lernspiele));
+}
+
+// ---------- Anmeldung ----------
+const login = $('#login');
+const box = $('#login-box');
+const LOGO = '<span class="logo" id="login-logo"><img src="logo.webp" alt="" width="2000" height="513"><i class="lid l1"></i><i class="lid l2"></i></span>';
+const CODE_KEY = 'lernspiele-klassencode';
+const merkCode = (c) => {
+  try {
+    localStorage.setItem(CODE_KEY, c);
+  } catch {}
+};
+const letzterCode = () => {
+  try {
+    return localStorage.getItem(CODE_KEY) || '';
+  } catch {
+    return '';
+  }
+};
+
+function zeigeAnmeldung(ansicht) {
+  if (current && !current.seite) closeGame();
+  login.hidden = false;
+  login.classList.remove('leaving');
+  document.body.style.overflow = 'hidden';
+  if (ansicht) ansicht();
+  else if (location.hash === '#lehrkraft') lehrkraftAnmeldung();
+  else codeAnsicht();
+}
+function anmeldungFertig() {
+  login.classList.add('leaving');
+  setTimeout(() => (login.hidden = true), 220);
+  document.body.style.overflow = '';
+  if (location.hash === '#lehrkraft') history.replaceState(null, '', location.pathname + location.search);
+  musik.an = musik.an !== false;
+  playIfWanted();
+  musikMelden();
+  startBlink();
+  kopf();
+  leisteNeu();
+  render();
+  const ziel = new URLSearchParams(location.search).get('spiel');
+  if (ziel) oeffnePfad(ziel);
+}
+
+function fehlerZeigen(el, err) {
+  el.textContent = err.message;
+}
+
+// Schritt 1: Klassencode
+function codeAnsicht(fehler = '', vorgabe = letzterCode()) {
+  box.innerHTML = `${LOGO}
+    <h2 id="login-title">Anmelden</h2>
+    <p class="login-text">${esc(SEITE.anmeldenText)}</p>
+    <form class="login-form" id="f-code" autocomplete="off">
+      <label>Klassencode
+        <input class="feld feld-code" id="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABC-123" value="${esc(S.codeAnzeige(vorgabe))}" required>
+      </label>
+      <p class="fehler" role="alert">${esc(fehler)}</p>
+      <button type="submit" class="go-btn">Weiter</button>
+    </form>
+    <div class="login-switch"><button type="button" class="quiet" id="zu-lk">Login für Lehrkräfte</button></div>`;
+  const inp = $('#code');
+  inp.addEventListener('input', () => {
+    const roh = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    inp.value = roh.length > 3 ? `${roh.slice(0, 3)}-${roh.slice(3)}` : roh;
+  });
+  setTimeout(() => inp.focus(), 50);
+  $('#zu-lk').addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname + location.search + '#lehrkraft');
+    lehrkraftAnmeldung();
+  });
+  $('#f-code').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = inp.value.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+    if (code.length !== 6) {
+      $('.fehler', box).textContent = 'Der Klassencode hat sechs Zeichen, zum Beispiel ABC-123.';
+      return;
+    }
+    const knopf = e.submitter || $('.go-btn', box);
+    knopf.disabled = true;
+    await klasseLaden(code, (err) => {
+      knopf.disabled = false;
+      $('.fehler', box).textContent = err.status === 404 ? 'Diesen Klassencode gibt es nicht. Prüfe ihn auf deiner Karte.' : err.message;
+    });
+  });
+}
+
+async function klasseLaden(code, beiFehler) {
+  try {
+    const k = await S.anfrage(`/klasse/${encodeURIComponent(code)}`, { token: null });
+    merkCode(code);
+    namenAnsicht(code, k);
+  } catch (err) {
+    beiFehler(err);
+  }
+}
+
+// Schritt 2: Namen wählen
+function namenAnsicht(code, k) {
+  box.innerHTML = `
+    <button type="button" class="back-link" id="zurueck">${icon(BACK, 16)}Anderer Klassencode</button>
+    <h2 id="login-title">Wer bist du?</h2>
+    <p class="login-sub">Klasse ${esc(k.klasse)}</p>
+    <div class="names">
+      ${k.schueler.length ? k.schueler.map((s) => `<button type="button" class="name-btn" data-id="${s.id}">${esc(s.name)}</button>`).join('') : '<p class="note">In dieser Klasse ist noch niemand eingetragen.</p>'}
+    </div>`;
+  $('#zurueck').addEventListener('click', () => codeAnsicht('', code));
+  $('.names', box).addEventListener('click', (e) => {
+    const b = e.target.closest('.name-btn');
+    if (b) pinAnsicht(code, k, { id: Number(b.dataset.id), name: b.textContent });
+  });
+  $('.name-btn', box)?.focus();
+}
+
+// Schritt 3: PIN
+function pinAnsicht(code, k, kind) {
+  let pin = '';
+  let warte = false;
+  box.innerHTML = `
+    <button type="button" class="back-link" id="zurueck">${icon(BACK, 16)}Anderer Name</button>
+    <h2 id="login-title">Hallo ${esc(kind.name)}</h2>
+    <p class="login-text">Tippe deine PIN mit vier Ziffern.</p>
+    <div class="pin-dots" id="dots" role="status" aria-label="PIN, 0 von 4 Ziffern">${'<span></span>'.repeat(4)}</div>
+    <p class="fehler center" role="alert"></p>
+    <div class="pad" id="pad">
+      ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-z="${n}">${n}</button>`).join('')}
+      <span></span><button type="button" data-z="0">0</button>
+      <button type="button" class="pad-del" data-del aria-label="Letzte Ziffer löschen">${icon(DEL, 26)}</button>
+    </div>`;
+  const dots = $('#dots');
+  const punkte = () => {
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i < pin.length));
+    dots.setAttribute('aria-label', `PIN, ${pin.length} von 4 Ziffern`);
+  };
+  const senden = async () => {
+    warte = true;
+    try {
+      const r = await S.anfrage('/schueler/anmelden', { methode: 'POST', daten: { code, schuelerId: kind.id, pin }, token: null });
+      S.anmeldungSpeichern(r);
+      document.removeEventListener('keydown', taste);
+      anmeldungFertig();
+    } catch (err) {
+      warte = false;
+      pin = '';
+      punkte();
+      dots.classList.remove('shake');
+      void dots.offsetWidth;
+      dots.classList.add('shake');
+      $('.fehler', box).textContent = err.message;
+    }
+  };
+  const ziffer = (z) => {
+    if (warte || pin.length >= 4) return;
+    pin += z;
+    punkte();
+    if (pin.length === 4) senden();
+  };
+  const loeschen = () => {
+    if (warte) return;
+    pin = pin.slice(0, -1);
+    punkte();
+  };
+  const taste = (e) => {
+    if (!box.contains(dots)) return document.removeEventListener('keydown', taste);
+    if (/^\d$/.test(e.key)) ziffer(e.key);
+    else if (e.key === 'Backspace') loeschen();
+  };
+  document.addEventListener('keydown', taste);
+  $('#pad').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.del !== undefined) loeschen();
+    else ziffer(b.dataset.z);
+  });
+  $('#zurueck').addEventListener('click', () => {
+    document.removeEventListener('keydown', taste);
+    namenAnsicht(code, k);
+  });
+}
+
+// Lehrkräfte: eigene Anmeldung mit Benutzername und Passwort
+async function lehrkraftAnmeldung(fehler = '') {
+  box.innerHTML = `${LOGO}
+    <h2 id="login-title">Login für Lehrkräfte</h2>
+    <p class="login-text">Den Zugang bekommst du von der Person, die die Seite betreut. Dort gibt es auch ein neues Startpasswort, falls du deines vergessen hast.</p>
+    <form class="login-form" id="f-lk" autocomplete="on">
+      <label>Benutzername<input class="feld" name="benutzername" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Passwort<input class="feld" name="passwort" type="password" autocomplete="current-password" required></label>
+      <p class="fehler" role="alert">${esc(fehler)}</p>
+      <button type="submit" class="go-btn">Anmelden</button>
+    </form>
+    <div class="login-switch"><button type="button" class="quiet" id="zu-kind">Zur Anmeldung für Schülerinnen und Schüler</button></div>`;
+  const f = $('#f-lk');
+  setTimeout(() => f.benutzername.focus(), 50);
+  $('#zu-kind').addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    codeAnsicht();
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const knopf = $('.go-btn', box);
+    knopf.disabled = true;
+    try {
+      const r = await S.anfrage('/lehrkraft/anmelden', { methode: 'POST', daten: { benutzername: f.benutzername.value, passwort: f.passwort.value }, token: null });
+      S.anmeldungSpeichern(r);
+      if (r.konto.passwortNeu) passwortNeuAnsicht(f.passwort.value);
+      else anmeldungFertig();
+    } catch (err) {
+      knopf.disabled = false;
+      fehlerZeigen($('.fehler', box), err);
+    }
+  });
+  // Allererste Einrichtung: Gibt es noch keine Lehrkraft, wird hier das erste Konto angelegt
+  try {
+    const st = await S.anfrage('/status', { token: null });
+    if (!st.eingerichtet && box.contains(f)) einrichtungAnsicht();
+  } catch {
+    /* ohne Server bleibt das Formular stehen */
+  }
+}
+
+function einrichtungAnsicht() {
+  box.innerHTML = `
+    <h2 id="login-title">Erste Einrichtung</h2>
+    <p class="login-text">Hier entsteht das erste Konto. Es darf weitere Lehrkräfte anlegen. Danach ist diese Seite gesperrt.</p>
+    <form class="login-form" id="f-setup" autocomplete="off">
+      <label>Einrichtungscode<input class="feld" name="code" type="password" required><small>So, wie er in Cloudflare unter EINRICHTUNGSCODE steht</small></label>
+      <label>Benutzername<input class="feld" name="benutzername" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Anzeigename<input class="feld" name="anzeigename" placeholder="z. B. Herr Raber"><small>So sehen dich andere Lehrkräfte</small></label>
+      <label>Passwort<input class="feld" name="passwort" type="password" minlength="8" autocomplete="new-password" required><small>Mindestens 8 Zeichen</small></label>
+      <p class="fehler" role="alert"></p>
+      <button type="submit" class="go-btn">Konto anlegen</button>
+    </form>`;
+  const f = $('#f-setup');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const knopf = $('.go-btn', box);
+    knopf.disabled = true;
+    try {
+      await S.anfrage('/einrichtung', { methode: 'POST', daten: { code: f.code.value, benutzername: f.benutzername.value, anzeigename: f.anzeigename.value, passwort: f.passwort.value }, token: null });
+      const r = await S.anfrage('/lehrkraft/anmelden', { methode: 'POST', daten: { benutzername: f.benutzername.value, passwort: f.passwort.value }, token: null });
+      S.anmeldungSpeichern(r);
+      anmeldungFertig();
+    } catch (err) {
+      knopf.disabled = false;
+      fehlerZeigen($('.fehler', box), err);
+    }
+  });
+}
+
+// Nach dem ersten Anmelden mit Startpasswort
+function passwortNeuAnsicht(start = '') {
+  const k = S.konto();
+  box.innerHTML = `
+    <h2 id="login-title">Eigenes Passwort wählen</h2>
+    <p class="login-text">Du hast dich mit einem Startpasswort angemeldet. Wähle jetzt ein Passwort, das nur du kennst.</p>
+    <form class="login-form" id="f-pw">
+      <input type="text" name="benutzername" value="${esc(k?.benutzername || '')}" autocomplete="username" hidden>
+      <label>Startpasswort<input class="feld" name="alt" type="password" autocomplete="current-password" value="${esc(start)}" required></label>
+      <label>Neues Passwort<input class="feld" name="neu" type="password" minlength="8" autocomplete="new-password" required><small>Mindestens 8 Zeichen</small></label>
+      <label>Neues Passwort wiederholen<input class="feld" name="neu2" type="password" minlength="8" autocomplete="new-password" required></label>
+      <p class="fehler" role="alert"></p>
+      <button type="submit" class="go-btn">Passwort speichern</button>
+    </form>
+    <div class="login-switch"><button type="button" class="quiet" id="abbr">Abmelden</button></div>`;
+  const f = $('#f-pw');
+  setTimeout(() => (start ? f.neu : f.alt).focus(), 50);
+  $('#abbr').addEventListener('click', async () => {
+    await S.abmelden();
+    lehrkraftAnmeldung();
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (f.neu.value !== f.neu2.value) {
+      $('.fehler', box).textContent = 'Die beiden neuen Passwörter sind nicht gleich.';
+      return;
+    }
+    const knopf = $('.go-btn', box);
+    knopf.disabled = true;
+    try {
+      const r = await S.anfrage('/lehrkraft/passwort', { methode: 'POST', daten: { alt: f.alt.value, neu: f.neu.value } });
+      S.kontoAktualisieren(r.konto);
+      anmeldungFertig();
+    } catch (err) {
+      knopf.disabled = false;
+      fehlerZeigen($('.fehler', box), err);
+    }
+  });
+}
+
+async function abmeldenJetzt() {
+  // Den Spielstand vorher noch sichern
+  try {
+    frame.contentWindow?.Lernspiele?.jetztSpeichern?.();
+  } catch {}
+  if (current) closeGame();
+  await new Promise((r) => setTimeout(r, 250));
+  await S.abmelden();
+  audio.pause();
+  history.replaceState(null, '', location.pathname);
+  leisteNeu();
+  render();
+  zeigeAnmeldung(location.hash === '#lehrkraft' ? lehrkraftAnmeldung : null);
+  toast('Du bist abgemeldet');
+}
+
+function abgelaufen() {
+  S.sitzungSpeichern(null);
+  if (current && !current.seite) closeGame();
+  leisteNeu();
+  render();
+  zeigeAnmeldung();
+  toast('Die Anmeldung ist abgelaufen. Bitte melde dich neu an.');
+}
+
+// Konto beim Start und beim Zurückkehren auf die Seite auffrischen (neu freigeschaltete Spiele)
+async function kontoPruefen() {
+  if (!S.sitzung()) return;
+  try {
+    const r = await S.anfrage('/konto/ich');
+    S.kontoAktualisieren(r.konto);
+    if (r.konto.passwortNeu) return zeigeAnmeldung(() => passwortNeuAnsicht());
+    kopf();
+    if (!current) render();
+  } catch (err) {
+    if (err.status === 401) abgelaufen();
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') kontoPruefen();
+});
+
+// Der Roboter im Logo zwinkert ab und zu
 let blinking = false;
 function startBlink() {
+  const logo = $('#logo');
   if (blinking || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   blinking = true;
   const once = (cls, then) => {
@@ -694,64 +1195,40 @@ function startBlink() {
   }, 2500 + Math.random() * 4500);
   setTimeout(() => once('wink', next), 600);
 }
-function closeWelcome() {
+
+window.addEventListener('popstate', () => {
+  const p = new URLSearchParams(location.search);
+  if (p.get('spiel') && S.konto()) oeffnePfad(p.get('spiel'));
+  else if (SEITEN[p.get('seite')]) openSeite(p.get('seite'));
+  else if (current) closeGame();
+});
+
+// ---------- Start ----------
+const startCode = (params.get('code') || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+if (startCode) {
+  // QR-Code einer Login-Karte: Klassencode übernehmen, dann den Namen wählen
+  params.delete('code');
+  history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
+}
+if (S.sitzung() && !startCode) {
+  kopf();
+  leisteNeu();
+  render();
   startBlink();
-  welcome.classList.add('leaving');
-  setTimeout(() => (welcome.hidden = true), 220);
-  if (current) frame.focus();
-}
-document.getElementById('welcome-go').addEventListener('click', () => {
-  musik.an = true;
-  if (audio.volume === 0) {
-    audio.volume = 0.3;
-    vol.value = 30;
+  const ziel = params.get('spiel');
+  if (ziel) oeffnePfad(ziel);
+  else if (SEITEN[params.get('seite')]) openSeite(params.get('seite'));
+  kontoPruefen();
+} else {
+  if (startCode && S.sitzung()) {
+    // Ein anderes Kind scannt seine Karte auf diesem Gerät
+    await S.abmelden();
   }
-  playIfWanted();
-  saveMusic();
-  drawMusic();
-  closeWelcome();
-});
-document.getElementById('welcome-quiet').addEventListener('click', () => {
-  musik.an = false;
-  audio.pause();
-  saveMusic();
-  drawMusic();
-  closeWelcome();
-});
-
-audio.addEventListener('canplay', () => {
-  if (welcome.hidden) playIfWanted();
-}, { once: true });
-// Lieder nacheinander abspielen, danach wieder von vorn
-const lieder = [].concat(MUSIK.dateien || [], MUSIK.datei || []).filter(Boolean);
-let lied = 0;
-let kaputt = 0;
-function naechstes() {
-  lied = (lied + 1) % lieder.length;
-  audio.src = lieder[lied];
-  playIfWanted();
+  kopf();
+  render();
+  zeigeAnmeldung(startCode ? () => { codeAnsicht('', startCode); klasseLaden(startCode, (err) => codeAnsicht(err.status === 404 ? 'Diesen Klassencode gibt es nicht.' : err.message, startCode)); } : null);
+  if (SEITEN[params.get('seite')]) openSeite(params.get('seite'));
 }
-audio.addEventListener('ended', naechstes);
-audio.addEventListener('playing', () => (kaputt = 0));
-// Regler und Musik-Hinweise gleich zeigen, nicht erst nach dem Laden:
-// Handys laden Musik erst nach der ersten Berührung, sonst verrutscht die Willkommensseite beim Tippen
-function zeigeMusik(an) {
-  musicEl.hidden = !an;
-  welcome.querySelectorAll('[data-music]').forEach((e) => (e.hidden = !an));
-}
-audio.addEventListener('error', () => {
-  kaputt++;
-  if (kaputt >= lieder.length) zeigeMusik(false);
-  else naechstes();
-});
-zeigeMusik(lieder.length > 0);
-if (lieder.length) audio.src = lieder[0];
-drawMusic();
-
-render();
-const start = spiele.find((x) => x.ordner === params.get('spiel'));
-if (start) openGame(start);
-else if (SEITEN[params.get('seite')]) openSeite(params.get('seite'));
 </script>
 </body>
 </html>
