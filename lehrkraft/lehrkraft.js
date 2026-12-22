@@ -110,6 +110,7 @@ async function route() {
   window.scrollTo(0, 0);
   const [seite, id, teil] = location.hash.replace(/^#\/?/, '').split('/');
   if (seite === 'neu') return neueKlasseSeite();
+  if (seite === 'klasse' && id && teil === 'fortschritt') return fortschrittSeite(Number(id), Number(location.hash.split('/')[4]) || null);
   if (seite === 'klasse' && id) return klassenSeite(Number(id));
   if (seite === 'karten') return kartenSeite();
   if (seite === 'konto') return kontoSeite(id);
@@ -117,7 +118,6 @@ async function route() {
   if (seite === 'rueckmeldungen') return rueckmeldungenSeite();
   if (seite === 'lehrkraefte' && ich.admin) return lehrkraefteSeite();
   if (seite === 'klassen' && id === 'alle') return klassenListe(true);
-  void teil;
   return klassenListe(false);
 }
 window.addEventListener('hashchange', route);
@@ -328,6 +328,14 @@ async function klassenSeite(id) {
         <div class="code-box"><span>Klassencode</span><b>${esc(codeAnzeige(klasse.code))}</b></div>
       </div>
       ${klasse.archiv ? hinweis('Diese Klasse hat ihr Abitur gemacht und ist archiviert. Die Kinder können sich nicht mehr anmelden. Ein Jahr nach dem Abitur wird sie automatisch gelöscht.', 'warn') : ''}
+
+      ${schueler.length ? `<a class="feedback-row fs-link" href="#/klasse/${id}/fortschritt">
+        <div>
+          <b>Fortschritt und Fehler</b>
+          <span class="muted">Wie weit jedes Kind in den Spielen ist, welche Aufgaben schwerfallen und welche Antworten gewählt wurden.</span>
+        </div>
+        ${icon('pfeil')}
+      </a>` : ''}
 
       <section class="card-form" id="spiele">
         <div class="section-head">
@@ -582,6 +590,229 @@ function namensDialog(alt) {
 }
 
 // ----- Fehlerauswertung im 1x1: eine Linie, Fehler je 100 Aufgaben pro Übungstag
+// ----- Fortschritt und Fehler aus allen Spielen (eine Klasse, optional ein Kind)
+const vorTagen = (ms) => {
+  if (!ms) return '–';
+  const tag = (x) => new Date(x).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const t = Math.round((new Date(tag(Date.now())) - new Date(tag(ms))) / 86400000);
+  if (t <= 0) return 'heute';
+  if (t === 1) return 'gestern';
+  if (t < 7) return `vor ${t} Tagen`;
+  return new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: '2-digit' });
+};
+const prozent = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const balken = (anteil, text) => `<span class="meter"><span class="meter-track"><span class="meter-fill" style="width:${Math.max(0, Math.min(100, anteil))}%"></span></span>${text ? `<span class="meter-text">${text}</span>` : ''}</span>`;
+
+async function fortschrittSeite(id, kindId) {
+  laedt('Auswertung wird geladen');
+  let k, d;
+  try {
+    [k, d] = await Promise.all([api(`/lehrkraft/klassen/${id}`), api(`/lehrkraft/klassen/${id}/fortschritt`)]);
+  } catch (err) {
+    return fehlerSeite(err);
+  }
+  const { klasse } = k;
+  const kinder = d.kinder;
+  const kind = kindId ? kinder.find((x) => x.id === kindId) : null;
+  const titelVon = (name) => SPIELE.find((x) => x.name === name)?.titel || name;
+  // Spiele: freigeschaltete und alle, aus denen schon etwas gemeldet wurde, in der Reihenfolge der Startseite
+  const gemeldet = new Set([...d.fortschritt, ...d.aufgaben].map((x) => x.spiel));
+  const reihenfolge = SPIELE.map((x) => x.name);
+  const spiele = [...new Set([...reihenfolge, ...gemeldet])].filter((n) => gemeldet.has(n) || klasse.spiele[n]?.frei);
+  const gemerkt = sessionStorage.getItem('lk-fortschritt-spiel');
+  let spiel = spiele.includes(gemerkt) ? gemerkt : spiele.find((n) => gemeldet.has(n)) || spiele[0] || '';
+  const beginn = d.schuljahrBeginn ? new Date(d.schuljahrBeginn + 3 * 3600 * 1000).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : '1. August';
+  const zurueck = kind ? `#/klasse/${id}/fortschritt` : `#/klasse/${id}`;
+
+  view.innerHTML = `
+    <section>
+      <a class="btn btn-quiet btn-sm back" href="${zurueck}">${icon('zurueck')}${kind ? 'Ganze Klasse' : esc(klasseTitel(klasse))}</a>
+      <div class="page-head">
+        <div>
+          <h1>${kind ? esc(kind.name) : 'Fortschritt und Fehler'}</h1>
+          <p class="lead">${esc(klasseTitel(klasse))} · Fehler seit ${beginn}. Die Kinder sehen diese Seite nicht.</p>
+        </div>
+      </div>
+      ${d.eingerichtet ? '' : hinweis('Die Datenbank ist für diese Auswertung noch nicht vorbereitet. Wie das geht, steht in datenbank/ANLEITUNG.md unter „Auswertung einrichten“.', 'warn')}
+      ${kind ? `<div id="fs-kind-spiele"></div>` : ''}
+      <section class="card-form fs">
+        <div class="stats-head">
+          <div>
+            <h2>${kind ? 'Aufgaben im Detail' : 'Klassenübersicht'}</h2>
+            <p class="muted">${kind ? 'Wo es gehakt hat und was gewählt wurde.' : 'Wie weit jedes Kind ist. Ein Klick auf den Namen zeigt alle Spiele des Kindes.'}</p>
+          </div>
+          <div class="stats-filter">
+            <label><span class="sr">Spiel</span><select id="fs-spiel">${spiele.map((n) => `<option value="${esc(n)}" ${n === spiel ? 'selected' : ''}>${esc(titelVon(n))}</option>`).join('')}</select></label>
+            <label><span class="sr">Wer</span><select id="fs-wer"><option value="">Ganze Klasse</option>${kinder.map((x) => `<option value="${x.id}" ${kind?.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+          </div>
+        </div>
+        <div id="fs-inhalt"></div>
+      </section>
+      <div id="fs-unten"></div>
+    </section>`;
+
+  const fortschrittVon = (kid, sp) => d.fortschritt.find((f) => f.id === kid && f.spiel === sp);
+  const aufgabenVon = (sp, kid) => d.aufgaben.filter((a) => a.spiel === sp && (!kid || a.id === kid));
+  const antwortenVon = (sp, kid) => d.antworten.filter((a) => a.spiel === sp && (!kid || a.id === kid));
+  const zuletztVon = (kid, sp) => Math.max(fortschrittVon(kid, sp)?.geaendert || 0, ...aufgabenVon(sp, kid).map((a) => a.zuletzt));
+  const standZelle = (f) => {
+    if (!f) return '<span class="muted">noch nicht gespielt</span>';
+    if (!f.gesamt) return esc(f.stand || 'gespielt');
+    return `${balken(prozent(f.geloest, f.gesamt), `${zahl(f.geloest)} von ${zahl(f.gesamt)}`)}${f.stand ? `<span class="fs-stand">${esc(f.stand)}</span>` : ''}`;
+  };
+
+  // Aufgaben einer Auswahl zusammenfassen: Fehler, betroffene Kinder, gelöst
+  function aufgabenListe(sp, kid) {
+    const m = new Map();
+    for (const a of aufgabenVon(sp, kid)) {
+      const e = m.get(a.aufgabe) || { aufgabe: a.aufgabe, titel: '', fehler: 0, versuche: 0, kinder: new Set(), geloest: new Set(), antworten: new Map() };
+      e.titel = a.titel || e.titel || a.aufgabe;
+      e.fehler += a.fehler;
+      e.versuche += a.versuche;
+      if (a.fehler) e.kinder.add(a.id);
+      if (a.geloest) e.geloest.add(a.id);
+      m.set(a.aufgabe, e);
+    }
+    // Der Satzbahnhof meldet Fehlerarten (m1-…, m2-…, m3-…) statt Aufgaben; die werden nie „gelöst“
+    for (const e of m.values()) e.loesbar = !(sp === 'satzbahnhof' && /^m\d-/.test(e.aufgabe));
+    for (const w of antwortenVon(sp, kid)) {
+      const e = m.get(w.aufgabe);
+      if (!e) continue;
+      const x = e.antworten.get(w.antwort) || { anzahl: 0, kinder: new Set() };
+      x.anzahl += w.anzahl;
+      x.kinder.add(w.id);
+      e.antworten.set(w.antwort, x);
+    }
+    return [...m.values()].filter((e) => e.fehler > 0).sort((a, b) => b.kinder.size - a.kinder.size || b.fehler - a.fehler);
+  }
+
+  const leer = (text) => `<p class="stats-empty muted">${text}</p>`;
+  const mehrKnopf = (n) => (n > 0 ? `<button type="button" class="btn btn-quiet btn-sm fs-mehr">Alle zeigen <span class="muted">(${zahl(n)} weitere)</span></button>` : '');
+
+  function schwierigeAufgaben(liste, kid) {
+    if (!liste.length) return leer(kid ? 'Bisher keine Fehler in diesem Spiel.' : 'Noch keine Fehler gemeldet.');
+    const max = Math.max(...liste.map((e) => (kid ? e.fehler : e.kinder.size)));
+    const zeile = (e, i) => `
+      <li class="fs-zeile" ${i >= 10 ? 'hidden' : ''}>
+        <div class="fs-titel">
+          <b>${esc(e.titel)}</b>
+          <span class="muted">${kid
+            ? `${zahl(e.fehler)} Fehler${e.loesbar ? ` · ${e.geloest.size ? 'inzwischen gelöst' : 'noch nicht gelöst'}` : ''}`
+            : `${zahl(e.kinder.size)} von ${zahl(kinder.length)} Kindern mit Fehlern · ${zahl(e.fehler)} Fehler${e.loesbar ? ` · von ${zahl(e.geloest.size)} gelöst` : ''}`}</span>
+          ${e.antworten.size ? `<span class="fs-antworten">${[...e.antworten.entries()].sort((a, b) => b[1].anzahl - a[1].anzahl).slice(0, 4).map(([w, x]) => `<span class="fs-antwort">${esc(w)} <span class="muted">${x.anzahl}×</span></span>`).join('')}</span>` : ''}
+        </div>
+        ${balken((kid ? e.fehler : e.kinder.size) / max * 100)}
+      </li>`;
+    return `<ol class="fs-liste">${liste.map(zeile).join('')}</ol>${mehrKnopf(liste.length - 10)}`;
+  }
+
+  function typischeAntworten(sp) {
+    const alle = [];
+    for (const e of aufgabenListe(sp)) for (const [w, x] of e.antworten) alle.push({ w, titel: e.titel, ...x });
+    alle.sort((a, b) => b.kinder.size - a.kinder.size || b.anzahl - a.anzahl);
+    if (!alle.length) return '';
+    return `
+      <section class="card-form fs">
+        <div class="section-head">
+          <h2>Typische falsche Antworten</h2>
+          <p class="muted">Gewählte Antworten aus festen Auswahllisten, häufigste zuerst. Selbst getippte Texte werden nicht gespeichert, nur gezählt.</p>
+        </div>
+        <table class="table fs-tabelle">
+          <thead><tr><th>Gewählt</th><th>Bei der Aufgabe</th><th class="num">Kinder</th><th class="num">Mal</th></tr></thead>
+          <tbody>${alle.map((a, i) => `<tr ${i >= 10 ? 'hidden' : ''}><td><b>${esc(a.w)}</b></td><td class="muted">${esc(a.titel)}</td><td class="num">${zahl(a.kinder.size)}</td><td class="num">${zahl(a.anzahl)}</td></tr>`).join('')}</tbody>
+        </table>
+        ${mehrKnopf(alle.length - 10)}
+      </section>`;
+  }
+
+  function klassenAnsicht(sp) {
+    const mitStand = kinder.filter((x) => fortschrittVon(x.id, sp) || aufgabenVon(sp, x.id).length);
+    const fs = mitStand.map((x) => fortschrittVon(x.id, sp)).filter((f) => f?.gesamt);
+    const schnitt = fs.length ? Math.round(fs.reduce((s, f) => s + prozent(f.geloest, f.gesamt), 0) / fs.length) : null;
+    const fehler = aufgabenVon(sp).reduce((s, a) => s + a.fehler, 0);
+    const liste = aufgabenListe(sp);
+    $('#fs-inhalt').innerHTML = !kinder.length ? leer('Noch keine Kinder in dieser Klasse.') : `
+      <div class="stats-sum">
+        <div><span>Kinder dabei</span><b>${zahl(mitStand.length)}</b><small>von ${zahl(kinder.length)}</small></div>
+        ${schnitt !== null ? `<div><span>Im Schnitt geschafft</span><b>${schnitt} %</b><small>der Aufgaben</small></div>` : ''}
+        <div><span>Fehler</span><b>${zahl(fehler)}</b><small>seit ${beginn}</small></div>
+      </div>
+      <table class="table fs-tabelle">
+        <thead><tr><th>Spitzname</th><th>Stand</th><th class="num">Sterne</th><th class="num">Fehler</th><th class="num">Zuletzt</th></tr></thead>
+        <tbody>${kinder.map((x) => {
+          const f = fortschrittVon(x.id, sp);
+          const fe = aufgabenVon(sp, x.id).reduce((s, a) => s + a.fehler, 0);
+          return `<tr>
+            <td><a class="fs-name" href="#/klasse/${id}/fortschritt/${x.id}">${esc(x.name)}</a></td>
+            <td>${standZelle(f)}</td>
+            <td class="num">${f?.sterneMax ? `${zahl(f.sterne)} <span class="muted">/ ${zahl(f.sterneMax)}</span>` : '<span class="muted">–</span>'}</td>
+            <td class="num">${f || fe ? zahl(fe) : '<span class="muted">–</span>'}</td>
+            <td class="num muted">${vorTagen(zuletztVon(x.id, sp))}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>`;
+    $('#fs-unten').innerHTML = `
+      <section class="card-form fs">
+        <div class="section-head">
+          <h2>Schwierige Aufgaben</h2>
+          <p class="muted">Woran die meisten Kinder gescheitert sind. Darunter die Antworten, die dabei gewählt wurden.</p>
+        </div>
+        ${schwierigeAufgaben(liste)}
+      </section>
+      ${typischeAntworten(sp)}`;
+  }
+
+  function kindAnsicht(sp) {
+    const alle = spiele.filter((n) => fortschrittVon(kind.id, n) || aufgabenVon(n, kind.id).length);
+    $('#fs-kind-spiele').innerHTML = `
+      <section class="card-form fs">
+        <div class="section-head"><h2>Alle Spiele</h2></div>
+        ${alle.length ? `<table class="table fs-tabelle">
+          <thead><tr><th>Spiel</th><th>Stand</th><th class="num">Sterne</th><th class="num">Fehler</th><th class="num">Zuletzt</th></tr></thead>
+          <tbody>${alle.map((n) => {
+            const f = fortschrittVon(kind.id, n);
+            const fe = aufgabenVon(n, kind.id).reduce((s, a) => s + a.fehler, 0);
+            return `<tr ${n === sp ? 'class="fs-aktiv"' : ''}>
+              <td><button type="button" class="link-num fs-spiel-wahl" data-spiel="${esc(n)}">${esc(titelVon(n))}</button></td>
+              <td>${standZelle(f)}</td>
+              <td class="num">${f?.sterneMax ? `${zahl(f.sterne)} <span class="muted">/ ${zahl(f.sterneMax)}</span>` : '<span class="muted">–</span>'}</td>
+              <td class="num">${zahl(fe)}</td>
+              <td class="num muted">${vorTagen(zuletztVon(kind.id, n))}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>` : leer(`${esc(kind.name)} hat noch keines der Spiele gespielt.`)}
+      </section>`;
+    $('#fs-inhalt').innerHTML = schwierigeAufgaben(aufgabenListe(sp, kind.id), kind.id);
+    $('#fs-unten').innerHTML = '';
+    view.querySelectorAll('.fs-spiel-wahl').forEach((b) => b.addEventListener('click', () => {
+      $('#fs-spiel').value = b.dataset.spiel;
+      $('#fs-spiel').dispatchEvent(new Event('change'));
+    }));
+  }
+
+  const zeichnen = () => {
+    if (!spiel) {
+      $('#fs-inhalt').innerHTML = leer('Für diese Klasse ist noch kein Spiel freigeschaltet.');
+      return;
+    }
+    if (kind) kindAnsicht(spiel);
+    else klassenAnsicht(spiel);
+    view.querySelectorAll('.fs-mehr').forEach((b) => b.addEventListener('click', () => {
+      b.previousElementSibling.querySelectorAll('[hidden]').forEach((x) => (x.hidden = false));
+      b.remove();
+    }));
+  };
+  $('#fs-spiel').addEventListener('change', (e) => {
+    spiel = e.target.value;
+    sessionStorage.setItem('lk-fortschritt-spiel', spiel);
+    zeichnen();
+  });
+  $('#fs-wer').addEventListener('change', (e) => {
+    location.hash = e.target.value ? `#/klasse/${id}/fortschritt/${e.target.value}` : `#/klasse/${id}/fortschritt`;
+  });
+  zeichnen();
+}
+
 async function auswertung(id) {
   const ziel = $('#st-inhalt');
   let daten;
@@ -976,7 +1207,6 @@ async function rueckmeldungenSeite() {
   const zahl = (n) => n.toLocaleString('de-DE');
   const summe = antworten.reduce((s2, z) => s2 + z.anzahl, 0);
   const titel = (name) => SPIELE.find((x) => x.name === name)?.titel || name;
-  const ohneMeldung = SPIELE.filter((x) => !['einmaleins', 'oberstufenlektorat'].includes(x.name)).map((x) => x.titel);
 
   view.innerHTML = `
     <section>
@@ -1015,7 +1245,13 @@ async function rueckmeldungenSeite() {
           </table>` : `<p class="muted">${klassen.length ? 'In deinen Klassen wurde in den letzten 14 Tagen nicht am 1x1 geübt.' : 'Du gehörst noch zu keiner Klasse.'}</p>`}
       </section>
 
-      ${ohneMeldung.length ? `<p class="muted small">${esc(ohneMeldung.join(', '))} melden noch nichts. Fehler und Fortschritt aus diesen Spielen erscheinen hier, sobald die geplante Auswertung fertig ist.</p>` : ''}
+      <section class="card-form">
+        <div class="section-head">
+          <h2>Fortschritt und Fehler aus allen Spielen</h2>
+          <p class="muted">Je Klasse: wie weit die Kinder sind, schwierige Aufgaben und typische falsche Antworten.</p>
+        </div>
+        ${klassen.length ? `<div class="fs-klassen">${klassen.map((k) => `<a class="btn" href="#/klasse/${k.id}/fortschritt">${esc(k.art === 'kurs' ? `Kurs ${k.anzeige}` : `Klasse ${k.anzeige}`)}${icon('pfeil')}</a>`).join('')}</div>` : '<p class="muted">Du gehörst noch zu keiner Klasse.</p>'}
+      </section>
     </section>`;
   view.querySelectorAll('[data-auswertung]').forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('lk-zur-auswertung', '1')));
 }

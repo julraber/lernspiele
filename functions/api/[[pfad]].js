@@ -327,6 +327,16 @@ async function aufraeumen(env) {
     env.DB.prepare('DELETE FROM klasse_lehrkraefte WHERE klasse_id IN (SELECT id FROM klassen WHERE abi_jahr < ?)').bind(loeschenVor),
     env.DB.prepare('DELETE FROM klassen WHERE abi_jahr < ?').bind(loeschenVor),
   ]);
+  // Fehlerdaten aus dem letzten Schuljahr und Daten gelöschter Kinder
+  const beginn = schuljahrBeginnMs();
+  for (const t of ['aufgaben_statistik', 'antwort_statistik']) {
+    try {
+      await env.DB.prepare(`DELETE FROM ${t} WHERE zuletzt < ?`).bind(beginn).run();
+    } catch (err) {
+      if (!fehltTabelle(err)) throw err;
+    }
+  }
+  await meldungenLoeschen(env, 'schueler_id NOT IN (SELECT id FROM schueler)');
 }
 
 // ---------- Spiele und ihre Einstellungen
@@ -358,6 +368,23 @@ const turmVon = (k) => ({ klein: k.etagen_klein, gross: k.etagen_gross });
 // Kalendertag in Deutschland, z. B. 2026-12-19
 const heute = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
 const STATISTIK_TAGE = 400; // so lange bleibt die Tagesauswertung gespeichert
+
+// ---------- Fortschritt und Fehler aus den Spielen (Tabellen fortschritt, aufgaben_statistik, antwort_statistik)
+const MELDUNGEN_MAX = 60; // Ereignisse pro Anfrage
+const fehltTabelle = (err) => /no such table/i.test(String(err?.message || err));
+// Fehlerdaten gelten bis zum Ende des Schuljahres: Beginn ist der 1. August (deutsche Zeit, grob 0 Uhr)
+const schuljahrBeginnMs = () => Date.UTC(schuljahrEnde() - 1, 7, 1) - 2 * 3600 * 1000;
+// Löschen in den neuen Tabellen, ohne dass es scheitert, solange sie in der Datenbank noch fehlen
+async function meldungenLoeschen(env, wo, ...werte) {
+  for (const t of ['fortschritt', 'aufgaben_statistik', 'antwort_statistik']) {
+    try {
+      await env.DB.prepare(`DELETE FROM ${t} WHERE ${wo}`).bind(...werte).run();
+    } catch (err) {
+      if (!fehltTabelle(err)) throw err;
+    }
+  }
+}
+const kurztext = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
 // ---------- Kinder
 async function kindLaden(env, id) {
@@ -693,6 +720,54 @@ async function verteilen(request, env, teile) {
     }
   }
 
+  // ----- Fortschritt und Fehler aus einem Spiel (nur Kinder, Lehrkräfte spielen zur Probe)
+  if (a === 'meldungen' && b && m === 'POST') {
+    const spiel = spielName(b);
+    const s = await sitzungLesenBeliebig(request, env);
+    if (s.art !== 'schueler') return json({ ok: true });
+    const { kind } = await kindAusSitzung(request, env);
+    const ip = await adresse(request, env);
+    if (!(await drossel(env, `meld:${ip}:${kind.id}`, 120, 10 * 60 * 1000))) fehler(429, 'Zu viele Meldungen. Gleich geht es weiter.');
+    const jetzt = Date.now();
+    const befehle = [];
+    const f = d.fortschritt;
+    if (f && typeof f === 'object') {
+      const zahl = (v, max) => ganzzahl(v, 0, max) ?? 0;
+      befehle.push(env.DB.prepare(
+        `INSERT INTO fortschritt (schueler_id, spiel, geloest, gesamt, sterne, sterne_max, stand, geaendert) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(schueler_id, spiel) DO UPDATE SET geloest = excluded.geloest, gesamt = excluded.gesamt, sterne = excluded.sterne,
+           sterne_max = excluded.sterne_max, stand = excluded.stand, geaendert = excluded.geaendert`,
+      ).bind(kind.id, spiel, zahl(f.geloest, 10000), zahl(f.gesamt, 10000), zahl(f.sterne, 100000), zahl(f.sterneMax, 100000), kurztext(f.stand, 80), jetzt));
+    }
+    const liste = Array.isArray(d.ereignisse) ? d.ereignisse.slice(0, MELDUNGEN_MAX) : [];
+    for (const e of liste) {
+      const aufgabe = typeof e?.a === 'string' && /^[\w.:-]{1,60}$/.test(e.a) ? e.a : null;
+      if (!aufgabe || (e.art !== 'falsch' && e.art !== 'geloest')) continue;
+      const falsch = e.art === 'falsch' ? 1 : 0;
+      befehle.push(env.DB.prepare(
+        `INSERT INTO aufgaben_statistik (schueler_id, spiel, aufgabe, titel, versuche, fehler, geloest, zuletzt) VALUES (?, ?, ?, ?, 1, ?, ?, ?)
+         ON CONFLICT(schueler_id, spiel, aufgabe) DO UPDATE SET titel = CASE WHEN excluded.titel != '' THEN excluded.titel ELSE titel END,
+           versuche = versuche + 1, fehler = fehler + excluded.fehler, geloest = MAX(geloest, excluded.geloest), zuletzt = excluded.zuletzt`,
+      ).bind(kind.id, spiel, aufgabe, kurztext(e.t, 120), falsch, 1 - falsch, jetzt));
+      // Nur Antworten aus festen Auswahllisten; Freitext wird nur gezählt (die Spiele schicken dann kein w)
+      const antwort = falsch ? kurztext(e.w, 80) : '';
+      if (antwort) {
+        befehle.push(env.DB.prepare(
+          `INSERT INTO antwort_statistik (schueler_id, spiel, aufgabe, antwort, anzahl, zuletzt) VALUES (?, ?, ?, ?, 1, ?)
+           ON CONFLICT(schueler_id, spiel, aufgabe, antwort) DO UPDATE SET anzahl = anzahl + 1, zuletzt = excluded.zuletzt`,
+        ).bind(kind.id, spiel, aufgabe, antwort, jetzt));
+      }
+    }
+    if (!befehle.length) return json({ ok: true });
+    try {
+      await env.DB.batch(befehle);
+    } catch (err) {
+      if (fehltTabelle(err)) return json({ ok: false, eingerichtet: false });
+      throw err;
+    }
+    return json({ ok: true });
+  }
+
   // ----- Lehrkräfte
   if (a === 'lehrkraft') {
     if (b === 'anmelden' && m === 'POST') return lehrkraftAnmelden(env, request, d);
@@ -768,6 +843,7 @@ async function verteilen(request, env, teile) {
         if (m === 'GET') return json(await klasseGanz(env, klasse, ich));
         if (m === 'DELETE') {
           if ((await anzahlLk()) > 1) fehler(400, 'Zu dieser Klasse gehören noch andere Lehrkräfte. Löschen geht erst, wenn du die letzte bist. Du kannst stattdessen austreten.');
+          await meldungenLoeschen(env, 'schueler_id IN (SELECT id FROM schueler WHERE klasse_id = ?)', id);
           await env.DB.batch([
             sitzungenDerKlasseLoeschen(env, id),
             env.DB.prepare('DELETE FROM tagesstatistik WHERE schueler_id IN (SELECT id FROM schueler WHERE klasse_id = ?)').bind(id),
@@ -813,6 +889,25 @@ async function verteilen(request, env, teile) {
         await env.DB.batch(befehle);
         return json({ karten });
       }
+      // Fortschritt und Fehler aller Spiele für die Auswertung
+      if (e === 'fortschritt' && m === 'GET') {
+        const kinder = (await env.DB.prepare('SELECT id, name FROM schueler WHERE klasse_id = ? ORDER BY name COLLATE NOCASE').bind(id).all()).results;
+        const aus = async (sql) => (await env.DB.prepare(sql).bind(id).all()).results;
+        try {
+          const [fortschritt, aufgaben, antworten] = await Promise.all([
+            aus(`SELECT f.schueler_id AS id, f.spiel, f.geloest, f.gesamt, f.sterne, f.sterne_max AS sterneMax, f.stand, f.geaendert
+                 FROM fortschritt f JOIN schueler s ON s.id = f.schueler_id WHERE s.klasse_id = ?`),
+            aus(`SELECT a.schueler_id AS id, a.spiel, a.aufgabe, a.titel, a.versuche, a.fehler, a.geloest, a.zuletzt
+                 FROM aufgaben_statistik a JOIN schueler s ON s.id = a.schueler_id WHERE s.klasse_id = ?`),
+            aus(`SELECT w.schueler_id AS id, w.spiel, w.aufgabe, w.antwort, w.anzahl
+                 FROM antwort_statistik w JOIN schueler s ON s.id = w.schueler_id WHERE s.klasse_id = ?`),
+          ]);
+          return json({ eingerichtet: true, kinder, fortschritt, aufgaben, antworten, schuljahrBeginn: schuljahrBeginnMs() });
+        } catch (err) {
+          if (fehltTabelle(err)) return json({ eingerichtet: false, kinder, fortschritt: [], aufgaben: [], antworten: [] });
+          throw err;
+        }
+      }
       // Meister des 1x1: Tageswerte der letzten 90 Tage
       if (e === 'auswertung' && m === 'GET') {
         const seit = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
@@ -851,6 +946,7 @@ async function verteilen(request, env, teile) {
         return json({ ok: true, name: neu });
       }
       if (!e && m === 'DELETE') {
+        await meldungenLoeschen(env, 'schueler_id = ?', id);
         await env.DB.batch([
           env.DB.prepare("DELETE FROM sitzungen WHERE art = 'schueler' AND konto_id = ?").bind(id),
           env.DB.prepare('DELETE FROM tagesstatistik WHERE schueler_id = ?').bind(id),

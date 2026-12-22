@@ -103,6 +103,45 @@
     if (document.visibilityState === 'hidden') hochladen(true);
   });
 
+  // ---------- Fortschritt und Fehler für die Auswertung der Lehrkräfte (nur bei Kindern)
+  var ereignisse = [];
+  var fortschrittNeu = null;
+  var fortschrittText = '';
+  var meldeZeit = 0;
+  function melden(beimVerlassen) {
+    clearTimeout(meldeZeit);
+    if (!istKind || (!ereignisse.length && !fortschrittNeu)) return;
+    var teil = ereignisse.splice(0, 60);
+    var body = { ereignisse: teil };
+    if (fortschrittNeu) body.fortschritt = fortschrittNeu;
+    fortschrittNeu = null;
+    try {
+      fetch('/api/meldungen/' + encodeURIComponent(spiel), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sitzung.token },
+        body: JSON.stringify(body),
+        keepalive: !!beimVerlassen,
+      }).catch(function () { /* verloren: Fehlerzahlen sind keine Spielstände */ });
+    } catch (e) { /* egal */ }
+    if (ereignisse.length) meldeZeit = setTimeout(melden, 1500);
+  }
+  function vormerkenMeldung() {
+    clearTimeout(meldeZeit);
+    meldeZeit = setTimeout(melden, 4000);
+  }
+  function ereignis(art, aufgabe, titel, antwort) {
+    if (!istKind || !aufgabe) return;
+    var e = { a: String(aufgabe).replace(/[^\w.:-]/g, '-').slice(0, 60), art: art };
+    if (titel) e.t = String(titel).slice(0, 120);
+    if (antwort) e.w = String(antwort).slice(0, 80);
+    ereignisse.push(e);
+    if (ereignisse.length >= 50) melden(); else vormerkenMeldung();
+  }
+  window.addEventListener('pagehide', function () { melden(true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') melden(true);
+  });
+
   var allesFrei = false;
   if (!istKind) {
     try {
@@ -124,6 +163,19 @@
       return k;
     },
     jetztSpeichern: function () { hochladen(false); },
+    // Eine Aufgabe wurde falsch beantwortet. antwort nur bei festen Auswahllisten, nie Freitext.
+    falsch: function (aufgabe, titel, antwort) { ereignis('falsch', aufgabe, titel, antwort); },
+    // Eine Aufgabe ist gelöst
+    geloest: function (aufgabe, titel) { ereignis('geloest', aufgabe, titel); },
+    // Zusammenfassung des Spielstands: { geloest, gesamt, sterne, sterneMax, stand }
+    fortschritt: function (f) {
+      if (!istKind || !f) return;
+      var text = JSON.stringify(f);
+      if (text === fortschrittText) return;
+      fortschrittText = text;
+      fortschrittNeu = f;
+      vormerkenMeldung();
+    },
   };
 
   // ---------- Verbindung zur Übersicht

@@ -8,6 +8,7 @@ Die ganze Seite braucht jetzt eine Anmeldung. Ohne Datenbank kommt niemand mehr 
 functions/api/[[pfad]].js   ← Server-Schnittstelle, alle Adressen unter /api/
 datenbank/schema.sql        ← Tabellen für eine ganz neue Datenbank
 datenbank/neuaufbau.sql     ← Umbau einer Datenbank von vor dem 22.12.2026
+datenbank/erweiterung-auswertung.sql ← drei Tabellen für Fortschritt und Fehler (Dezember 2026)
 datenbank/ANLEITUNG.md      ← diese Anleitung
 gemeinsam/                  ← Anmeldung, Leiste, Menü und QR-Codes für alle Spiele
 lehrkraft/                  ← Lehrkraft-Bereich (Klassen, Freischaltungen, Login-Karten)
@@ -26,6 +27,16 @@ Gilt, wenn der Meister des 1x1 schon mit Anmeldung lief.
 Dabei werden alle Klassen, Kinderkonten, Türme und Anmeldungen gelöscht und in neuer Form angelegt. Die Konten der Lehrkräfte und die gesammelten Antworten aus dem Oberstufenlektorat bleiben erhalten. Alle Lehrkräfte melden sich danach mit ihrem bisherigen Passwort an und legen ihre Klassen neu an.
 
 `GEHEIMNIS` und die Verbindung `DB` bleiben, wie sie sind. Fertig, die Schritte 1 bis 5 unten brauchst du dann nicht.
+
+## Auswertung einrichten (Fortschritt und Fehler)
+
+Gilt für eine Datenbank, die schon läuft. Bei einer ganz neuen Datenbank sind die Tabellen schon in `schema.sql` enthalten.
+
+1. Alle Dateien auf GitHub hochladen und warten, bis Cloudflare fertig veröffentlicht hat.
+2. Im Cloudflare-Dashboard **Storage & Databases → D1 SQL Database** → deine Datenbank → **Console**.
+3. Den Inhalt von `datenbank/erweiterung-auswertung.sql` hineinkopieren und ausführen. Die Konsole hat nur eine Zeile: Kommentare (alles hinter `--`) weglassen und alles in eine Zeile schreiben.
+
+Es wird nichts gelöscht, nur drei Tabellen kommen dazu. Zweimal ausführen schadet nicht. Solange die Tabellen fehlen, laufen die Spiele ganz normal weiter, nur die Auswertung bleibt leer und zeigt einen Hinweis.
 
 ## Neue Datenbank, Schritt für Schritt
 
@@ -91,6 +102,7 @@ Weiteres:
 
 - **Mehrere Lehrkräfte pro Klasse.** Jede Lehrkraft kann jeder Klasse beitreten und wieder austreten. Freischaltungen gelten für alle Lehrkräfte der Klasse. Löschen kann man eine Klasse nur, wenn man die einzige Lehrkraft darin ist.
 - **Schuljahreswechsel.** Klassen sind an den Abiturjahrgang gebunden. Am 1. August wird aus der 6.2 von selbst die 7.2. Nach dem Abitur wird die Klasse archiviert und ein Jahr später automatisch gelöscht.
+- **Fortschritt und Fehler.** In der Klasse oben → **Fortschritt und Fehler**, oder im Menü unter **Rückmeldungen aus den Spielen**. Pro Spiel: die Klassenübersicht (wie weit jedes Kind ist), schwierige Aufgaben, typische falsche Antworten und mit einem Klick auf den Namen die Einzelansicht eines Kindes über alle Spiele. Fehlerzahlen gelten für das laufende Schuljahr und werden am 1. August gelöscht. Selbst getippte Texte werden nie gespeichert, nur gezählt.
 - **In der Klasse:** einem Kind eine neue PIN geben (hebt auch eine Sperre auf), umbenennen, löschen, Kinder nachtragen, alle Karten neu drucken (dafür bekommen alle neue PINs), beim 1x1 Auswahl und Skyline einstellen, Türme auf 0 setzen.
 - **Alles freischalten.** Im Menü schaltet dieser Schalter für Lehrkräfte alle Level und Aufgaben in allen Spielen frei. Er ist zu Beginn an. Spielstände von Lehrkräften werden nicht auf dem Server gespeichert.
 - PINs werden nur verschlüsselt gespeichert. Deshalb kann man eine Karte nicht später noch einmal mit derselben PIN drucken, sondern nur mit einer neuen. Kinder können ihre PIN nicht selbst ändern.
@@ -103,10 +115,11 @@ Weiteres:
 - **Gegen Schummeln beim 1x1**: Der Server nimmt höchstens 30 Etagen auf einmal an und danach höchstens eine Etage pro 1,2 Sekunden.
 - **Anmeldungen** laufen nach 12 Stunden ab. Kinder melden sich am nächsten Tag mit ihrer PIN neu an.
 - **Spielstände** sind pro Spiel höchstens 200 KB groß.
+- **Meldungen für die Auswertung**: höchstens 60 Ereignisse pro Anfrage und 120 Anfragen pro Kind in 10 Minuten. Lehrkräfte melden nichts.
 
 ## Datenschutz
 
-Gespeichert werden: Benutzername und Anzeigename der Lehrkräfte, Klassenname mit Abiturjahrgang, Spitznamen der Kinder, verschlüsselte Passwörter und PINs, die Freischaltungen, die Spielstände jedes Kindes, beim 1x1 Etagen und eine Tagesstatistik, anonyme Antworten aus dem Oberstufenlektorat und für die Sperren ein Prüfwert der IP-Adresse (höchstens 24 Stunden). Keine Nachnamen, E-Mail-Adressen oder Geburtsdaten. Es werden keine Cookies gesetzt. Der Abschnitt „Anmeldung“ in `rechtliches.html` beschreibt das für die Nutzerinnen und Nutzer.
+Gespeichert werden: Benutzername und Anzeigename der Lehrkräfte, Klassenname mit Abiturjahrgang, Spitznamen der Kinder, verschlüsselte Passwörter und PINs, die Freischaltungen, die Spielstände jedes Kindes, beim 1x1 Etagen und eine Tagesstatistik, je Kind und Spiel der Fortschritt sowie Versuche und Fehler je Aufgabe mit den gewählten falschen Antwortmöglichkeiten (kein Freitext, gelöscht am 1. August), anonyme Antworten aus dem Oberstufenlektorat und für die Sperren ein Prüfwert der IP-Adresse (höchstens 24 Stunden). Keine Nachnamen, E-Mail-Adressen oder Geburtsdaten. Es werden keine Cookies gesetzt. Der Abschnitt „Anmeldung“ in `rechtliches.html` beschreibt das für die Nutzerinnen und Nutzer.
 
 Vor dem Einsatz mit Klassen: mit der Schulleitung und dem Datenschutzbeauftragten der Schule sprechen, weil die Daten bei Cloudflare verarbeitet werden. Für Cloudflare gibt es einen Auftragsverarbeitungsvertrag (Data Processing Addendum), der im Dashboard abgeschlossen werden kann.
 
@@ -114,7 +127,7 @@ Vor dem Einsatz mit Klassen: mit der Schulleitung und dem Datenschutzbeauftragte
 
 Im Spiel „Was passt zusammen?“ meldet das Spiel Antworten, die in keiner Liste stehen, anonym an den Server: nur die Aufgabennummer und das eingegebene Wort. Gleiche Antworten werden zusammengezählt.
 
-- Ansehen: Menü oben rechts → **Antworten im Lektorat**.
+- Ansehen: Menü oben rechts → **Rückmeldungen aus den Spielen** → **Unbekannte Antworten**.
 - Einordnen: die Antwort in `oberstufenlektorat/js/aufgaben-was-passt.js` bei `richtig`, `moeglich` (mit Hinweis) oder `fehler` (mit Erklärung) ergänzen und danach auf **Eingeordnet** klicken.
 - Schutz: höchstens 60 Meldungen pro Gerät in 10 Minuten und höchstens 5000 verschiedene Einträge.
 
