@@ -1,0 +1,14 @@
+{
+  "titel": "Meister des 1x1",
+  "beschreibung": "Jede richtige Aufgabe aus dem kleinen oder großen 1x1 baut eine Etage. Der Turm wächst ohne Ende, mit Klassen-Skyline und Login-Karten für die Klasse.",
+  "fach": "Mathe",
+  "klassen": [
+    5,
+    10
+  ],
+  "dauer": "beliebig",
+  "bild": "vorschau.svg",
+  "symbol": "rechnen",
+  "reihenfolge": 50,
+  "sichtbar": true
+}
