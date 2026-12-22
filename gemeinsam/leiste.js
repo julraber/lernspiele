@@ -9,6 +9,8 @@ const PFADE = {
   sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   person: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   runter: '<path d="m6 9 6 6 6-6"/>',
+  links: '<path d="m15 18-6-6 6-6"/>',
+  rechts: '<path d="m9 18 6-6-6-6"/>',
   klassen: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   schloss: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
   stift: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
@@ -62,7 +64,15 @@ export function einbauen(doc, hub = hubFinden()) {
   const box = doc.createElement('div');
   box.className = 'ls-leiste';
   box.innerHTML = `
-    <button type="button" class="ls-btn ls-icon ls-musik" hidden></button>
+    <div class="ls-spieler" hidden>
+      <div class="ls-spieler-feld" role="group" aria-label="Musik">
+        <input type="range" class="ls-spieler-laut" min="0" max="100" step="1" aria-label="Lautstärke der Musik">
+        <button type="button" class="ls-spieler-pfeil" data-schritt="-1" aria-label="Vorheriger Sender">${icon('links')}</button>
+        <span class="ls-spieler-name" aria-live="polite"></span>
+        <button type="button" class="ls-spieler-pfeil" data-schritt="1" aria-label="Nächster Sender">${icon('rechts')}</button>
+      </div>
+      <button type="button" class="ls-btn ls-icon ls-musik"></button>
+    </div>
     <button type="button" class="ls-btn ls-icon ls-thema"></button>
     <button type="button" class="ls-btn ls-konto" aria-haspopup="true" aria-expanded="false"></button>`;
   const musikBtn = box.querySelector('.ls-musik');
@@ -74,10 +84,18 @@ export function einbauen(doc, hub = hubFinden()) {
   menue.setAttribute('role', 'menu');
   doc.body.append(menue);
 
+  const spieler = box.querySelector('.ls-spieler');
+  const spielerLaut = box.querySelector('.ls-spieler-laut');
   const musikZeigen = () => {
     const m = hub.musik;
-    musikBtn.hidden = !m.vorhanden();
+    spieler.hidden = !m.vorhanden();
     const an = m.an();
+    const sender = m.sender?.() || [];
+    spieler.querySelector('.ls-spieler-name').textContent = m.aktuellerSender?.() || 'Musik';
+    spieler.classList.toggle('ls-ein-sender', sender.length < 2);
+    if (doc.activeElement !== spielerLaut) spielerLaut.value = an ? Math.round(m.lautstaerke() * 100) : 0;
+    const name = menue.querySelector('.ls-sender-name');
+    if (name) name.textContent = m.aktuellerSender?.() || '';
     musikBtn.innerHTML = icon(an ? 'musik' : 'musikAus', 18);
     musikBtn.setAttribute('aria-label', an ? 'Musik ausschalten' : 'Musik einschalten');
     musikBtn.title = an ? 'Musik aus' : 'Musik an';
@@ -87,7 +105,49 @@ export function einbauen(doc, hub = hubFinden()) {
     const schalter = menue.querySelector('[data-musik]');
     if (schalter) schalter.checked = an;
   };
-  musikBtn.addEventListener('click', () => hub.musik.umschalten());
+  // Player: Mit der Maus über der Note gleitet er auf, beim Verlassen wieder zu.
+  // Auf Touch-Geräten öffnet der erste Tipp, danach schaltet die Note die Musik.
+  let zuTimer = 0;
+  const spielerAuf = () => {
+    clearTimeout(zuTimer);
+    spieler.classList.add('ls-offen');
+  };
+  const spielerZu = (sofort) => {
+    clearTimeout(zuTimer);
+    if (sofort) spieler.classList.remove('ls-offen');
+    else zuTimer = setTimeout(() => {
+      if (!spieler.contains(doc.activeElement) || doc.activeElement === musikBtn) spieler.classList.remove('ls-offen');
+    }, 220);
+  };
+  spieler.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && spielerAuf());
+  spieler.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    doc.activeElement?.blur?.();
+    spielerZu();
+  });
+  spieler.addEventListener('focusin', (e) => e.target.matches(':focus-visible') && spielerAuf());
+  spieler.addEventListener('focusout', (e) => !spieler.contains(e.relatedTarget) && spielerZu(true));
+  doc.addEventListener('pointerdown', (e) => !spieler.contains(e.target) && spielerZu(true));
+  let tippArt = 'mouse';
+  musikBtn.addEventListener('pointerdown', (e) => (tippArt = e.pointerType));
+  musikBtn.addEventListener('click', () => {
+    if (tippArt !== 'mouse' && !spieler.classList.contains('ls-offen')) {
+      spielerAuf();
+      return;
+    }
+    hub.musik.umschalten();
+  });
+  spielerLaut.addEventListener('input', () => hub.musik.setzeLautstaerke(spielerLaut.value / 100));
+  spieler.addEventListener('click', (e) => {
+    const pfeil = e.target.closest('[data-schritt]');
+    if (pfeil) hub.musik.senderWechseln?.(Number(pfeil.dataset.schritt));
+  });
+  spieler.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      spielerZu(true);
+      musikBtn.focus();
+    }
+  });
   const abmeldenMusik = hub.musik.beobachten(musikZeigen);
   // Spielseite wird verlassen: nicht weiter beobachten
   doc.defaultView.addEventListener('pagehide', () => abmeldenMusik?.());
@@ -158,6 +218,8 @@ export function einbauen(doc, hub = hubFinden()) {
     }
   });
   menue.addEventListener('click', (e) => {
+    const pfeil = e.target.closest('[data-schritt]');
+    if (pfeil) return hub.musik.senderWechseln?.(Number(pfeil.dataset.schritt));
     const b = e.target.closest('[data-geh]');
     if (!b) return;
     const ziel = b.dataset.geh;
@@ -199,7 +261,14 @@ function menueInhalt(hub, imSpiel) {
       <div class="ls-laut">
         <label class="ls-schalter-klein"><span>Musik</span><input type="checkbox" role="switch" data-musik ${hub.musik.an() ? 'checked' : ''}></label>
         <input type="range" min="0" max="100" step="1" aria-label="Lautstärke der Musik">
-      </div>` : ''}
+      </div>
+      ${(hub.musik.sender?.() || []).length > 1 ? `
+      <div class="ls-laut ls-sender">
+        <span>Sender</span>
+        <button type="button" class="ls-spieler-pfeil" data-schritt="-1" aria-label="Vorheriger Sender">${icon('links')}</button>
+        <span class="ls-sender-name">${esc(hub.musik.aktuellerSender())}</span>
+        <button type="button" class="ls-spieler-pfeil" data-schritt="1" aria-label="Nächster Sender">${icon('rechts')}</button>
+      </div>` : ''}` : ''}
     ${hub.thema ? `
       <div class="ls-laut ls-nur-klein">
         <label class="ls-schalter-klein"><span>Dunkles Design</span><input type="checkbox" role="switch" data-thema ${hub.thema.aktuell() === 'dunkel' ? 'checked' : ''}></label>

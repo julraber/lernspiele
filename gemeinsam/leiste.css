@@ -14,6 +14,41 @@
 .ls-btn .ic { display: block; flex: none; }
 .ls-icon { width: 36px; padding: 0; }
 .ls-musik.ls-aus { opacity: 0.6; }
+
+/* Musik-Player: gleitet von der Note aus nach links auf und liegt dabei über der Leiste */
+.ls-spieler { position: relative; display: flex; flex: none; }
+.ls-spieler[hidden] { display: none; }
+.ls-spieler .ls-musik { position: relative; z-index: 2; }
+.ls-spieler-feld {
+  position: absolute; z-index: 1; top: 0; right: 0; display: flex; align-items: center; gap: 4px;
+  height: 36px; padding: 0 40px 0 12px; border: 1px solid rgba(19, 32, 51, 0.12); border-radius: 8px;
+  background: #fff; color: #132033; box-shadow: 0 8px 24px rgba(19, 32, 51, 0.14);
+  font: 500 13px/1 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: 0; white-space: nowrap;
+  opacity: 0; pointer-events: none; clip-path: inset(0 0 0 calc(100% - 36px) round 8px);
+  transition: clip-path 360ms cubic-bezier(0.32, 0.72, 0, 1), opacity 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ls-offen .ls-spieler-feld { opacity: 1; pointer-events: auto; clip-path: inset(0 0 0 0 round 8px); }
+.ls-offen .ls-musik { color: #132033; opacity: 1; background: transparent; border-color: transparent; }
+.ls-spieler-feld > * { transition: opacity 200ms cubic-bezier(0.32, 0.72, 0, 1), transform 360ms cubic-bezier(0.32, 0.72, 0, 1); }
+.ls-spieler:not(.ls-offen) .ls-spieler-feld > * { opacity: 0; transform: translateX(12px); }
+.ls-spieler-laut { width: 88px; margin: 0 8px 0 0; accent-color: #132033; cursor: pointer; }
+.ls-spieler-pfeil {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; margin: 0; padding: 0;
+  border: 0; border-radius: 6px; background: none; color: #64707f; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ls-spieler-pfeil:hover { background: #eef0f4; color: #132033; }
+.ls-spieler-pfeil:active { transform: scale(0.94); }
+.ls-spieler-pfeil:focus-visible, .ls-spieler-laut:focus-visible { outline: 3px solid #2a5bd7; outline-offset: 2px; }
+.ls-spieler-name { width: 88px; overflow: hidden; text-align: center; text-overflow: ellipsis; }
+/* Nur ein Sender: keine Pfeile, der Name steht trotzdem da */
+.ls-ein-sender .ls-spieler-pfeil { display: none; }
+.ls-ein-sender .ls-spieler-name { width: auto; padding: 0 8px; }
+.ls-sender .ls-sender-name { flex: 1; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.ls-sender > span:first-child { font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .ls-spieler-feld, .ls-spieler-feld > * { transition: opacity 120ms linear; }
+  .ls-spieler:not(.ls-offen) .ls-spieler-feld > * { transform: none; }
+}
 .ls-konto { max-width: 320px; }
 .ls-konto .ls-figur { display: none; }
 .ls-vorsatz { opacity: 0.7; font-weight: 400; }
@@ -91,14 +126,14 @@
 }
 /* Handy: nur noch der Konto-Knopf, „Alle Lernspiele“ und Musik stehen im Menü */
 @media (max-width: 560px) {
-  .ls-zurueck, .ls-musik, .ls-thema { display: none !important; }
+  .ls-zurueck, .ls-spieler, .ls-thema { display: none !important; }
   .ls-nur-klein { display: grid; }
   .ls-leiste { margin-left: 2px; }
   .ls-eingebettet .topbar .ls-zurueck ~ .totals,
   .ls-eingebettet .topbar .ls-zurueck ~ .star-total { margin-left: auto; }
 }
 @media print {
-  .ls-leiste, .ls-zurueck, .ls-menue { display: none !important; }
+  .ls-leiste, .ls-zurueck, .ls-menue, .ls-spieler { display: none !important; }
 }
 
 /* Dunkles Design: Menü */
@@ -112,6 +147,11 @@ html.dunkel .ls-laut input[type="range"] { accent-color: #e7e9ec; }
 html.dunkel .ls-gruppe, html.dunkel .ls-laut, html.dunkel .ls-schalter, html.dunkel .ls-kopf { border-color: rgba(232, 236, 241, 0.1); }
 html.dunkel .ls-schalter-klein input, html.dunkel .ls-schalter input { background: #3a4048; }
 html.dunkel .ls-schalter-klein input:checked, html.dunkel .ls-schalter input:checked { background: #e7e9ec; }
+html.dunkel .ls-spieler-feld { border-color: rgba(232, 236, 241, 0.12); background: #1f2328; color: #e7e9ec; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+html.dunkel .ls-offen .ls-musik { color: #e7e9ec; }
+html.dunkel .ls-spieler-laut { accent-color: #e7e9ec; }
+html.dunkel .ls-spieler-pfeil { color: #8a919a; }
+html.dunkel .ls-spieler-pfeil:hover { background: #2a2f35; color: #e7e9ec; }
 html.dunkel .ls-schalter-klein input::after, html.dunkel .ls-schalter input::after { background: #1f2328; }
 
 /* Während des Wechsels zwischen hell und dunkel */
