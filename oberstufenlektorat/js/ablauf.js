@@ -5,7 +5,7 @@
 
 import { esc, punkteText, zahl } from './util.js';
 import { buehne, ZEICHEN, IC } from './grafik.js';
-import { CHEFIN } from './abteilungen.js';
+import { CHEFIN, ABTEILUNGEN } from './abteilungen.js';
 
 export const STUFE_NAME = { richtig: 'richtig', moeglich: 'möglich', fehler: 'falsch', unbekannt: 'zum Vergleichen', bearbeitet: 'bearbeitet' };
 export const STIMMUNG = { richtig: 'zufrieden', moeglich: 'nachdenklich', fehler: 'skeptisch', unbekannt: 'nachdenklich', bearbeitet: 'zufrieden' };
@@ -88,8 +88,21 @@ export function geruest(view, abt, st, teil, idx) {
   };
 }
 
+// Meldung für die Auswertung der Lehrkräfte. Nur zählen: Eingaben sind hier meist Freitext.
+// „unbekannt“ ist kein Fehler und wird nicht gemeldet.
+function melden(a, stufe) {
+  const LS = window.Lernspiele;
+  if (!LS?.falsch || !a?.id) return;
+  const abt = ABTEILUNGEN.find((x) => x.aufgaben.includes(a));
+  const was = (a.titel || a.satz || a.bezug || '').replace(/\s+/g, ' ');
+  const titel = `${abt ? abt.titel : 'Lektorat'}${a.teil ? ` ${a.teil.toUpperCase()}` : ''}: ${was || a.id}`;
+  if (stufe === 'fehler') LS.falsch(a.id, titel);
+  else if (['richtig', 'moeglich', 'bearbeitet', 'wahrscheinlich'].includes(stufe)) LS.geloest(a.id, titel);
+}
+
 // Ergebnis speichern; es zählt das beste
 export function sichern(st, a, erg) {
+  melden(a, erg.stufe);
   const alt = st.ergebnisse[a.id];
   if (!alt || erg.punkte >= alt.punkte) st.ergebnisse[a.id] = { stufe: erg.stufe, punkte: erg.punkte };
 }
