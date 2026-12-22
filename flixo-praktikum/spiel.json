@@ -1,0 +1,14 @@
+{
+  "titel": "Dein Praktikum bei Flixo",
+  "beschreibung": "Ein Praktikum bei einer erfundenen Social-Media-App: den Feed als Algorithmus steuern, Suchttricks erkennen, Profile vergleichen und Werbung prüfen. Einstieg in das Thema Social Media.",
+  "fach": "MBI",
+  "klassen": [
+    7,
+    8
+  ],
+  "dauer": "45 Min",
+  "bild": "vorschau.svg",
+  "symbol": "spiel",
+  "reihenfolge": 60,
+  "sichtbar": true
+}
