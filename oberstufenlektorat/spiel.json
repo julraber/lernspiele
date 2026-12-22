@@ -1,0 +1,14 @@
+{
+  "titel": "Oberstufenlektorat",
+  "beschreibung": "Im Lektorat den eigenen Ausdruck schulen: treffende Wörter, gut gebaute Sätze, Texte aus einem Guss. Die Abteilungen sind frei wählbar, jede abgeschlossene bringt einen Rang höher.",
+  "fach": "Deutsch",
+  "klassen": [
+    11,
+    12
+  ],
+  "dauer": "90 Min",
+  "bild": "vorschau.svg",
+  "symbol": "buch",
+  "reihenfolge": 70,
+  "sichtbar": true
+}
