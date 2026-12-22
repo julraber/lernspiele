@@ -503,3 +503,52 @@ a.extra-card:hover { border-color: var(--line-strong); }
   .gleisplan { padding: 16px; }
   .gp-dot { box-shadow: 0 0 0 1px var(--c); }
 }
+
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #141312;
+  --card: #1d1b19;
+  --raised: #262321;
+  --raised-2: #2e2a27;
+  --line: rgba(240, 232, 222, 0.1);
+  --line-strong: rgba(240, 232, 222, 0.18);
+  --text: #ece7e1;
+  --text-2: #bdb5ab;
+  --muted: #938a80;
+  --ink: #ece7e1;
+  --on-ink: #141312;
+  --ok: #3d9a63;
+  --ok-bg: rgba(61, 154, 99, 0.16);
+  --good: #3d9a63;
+  --good-bg: rgba(61, 154, 99, 0.16);
+  --bad: #d6483d;
+  --bad-bg: rgba(214, 72, 61, 0.16);
+  --gold-bg: rgba(217, 154, 22, 0.16);
+  --info-bg: var(--raised);
+  --mark: rgba(255, 214, 90, 0.32);
+}
+html.dunkel .btn.primary { color: var(--on-ink); }
+html.dunkel .icon-btn[aria-pressed='true'] { color: var(--on-ink); }
+html.dunkel .heft-fab { color: var(--on-ink); }
+html.dunkel .gleis-no { color: var(--on-ink); }
+html.dunkel .sentence .zeichen { background: color-mix(in srgb, #f4ecd8 20%, var(--card)); }
+html.dunkel .kuppel[data-kind='ok'] .bubble { background: color-mix(in srgb, #f3faf5 6%, var(--card)); }
+html.dunkel .kuppel[data-kind='bad'] .bubble { background: color-mix(in srgb, #fdf5f4 6%, var(--card)); }
+html.dunkel .opt[aria-pressed='true'] { color: var(--on-ink); }
+html.dunkel .phases span.now { color: var(--on-ink); }
+html.dunkel .num { color: var(--on-ink); }
+html.dunkel .probe-sent { background: color-mix(in srgb, #fbf6e9 20%, var(--card)); }
+html.dunkel .gp-mode { background: color-mix(in srgb, #f7f3ea 6%, var(--card)); }
+html.dunkel .tk { background: color-mix(in srgb, #fffaf0 6%, var(--card)); border: 1px solid var(--line-strong); }
+html.dunkel .tk.done { background: color-mix(in srgb, #efe6d2 20%, var(--card)); }
+html.dunkel .tk.now { color: var(--on-ink); }
+html.dunkel .dialog.heft { background: color-mix(in srgb, #fbf6e9 20%, var(--card)); }
+html.dunkel .reiter { border-bottom: 2px solid var(--line-strong); }
+html.dunkel .reiter-tab[aria-selected='true'] { background: color-mix(in srgb, #fffdf7 6%, var(--card)); border-color: var(--line-strong); }
+html.dunkel .heft-body .rule { background: color-mix(in srgb, #fffdf7 6%, var(--card)); }
+html.dunkel .spick-table td, html.dunkel .spick-table th { border-bottom: 1px solid var(--line-strong); }
+
+/* Inhalte, die hell bleiben: innen gelten die hellen Farben */
+html.dunkel .urkunde, html.dunkel .ticket, html.dunkel .yard { color-scheme: light; --bg: #f5f3ee; --card: #ffffff; --raised: #efece5; --line: rgba(42, 35, 32, 0.1); --line-strong: rgba(42, 35, 32, 0.2); --text: #2a2320; --text-2: #50463f; --muted: #776c63; --ink: #2a2320; --accent: #8e2a22; --brass: #c9a24a; --ok: #2f7d4f; --ok-bg: #e7f3ec; --bad: #b8322a; --bad-bg: #fbeceb; --mark: #ffe27a; color: var(--text); }
+/* Ende dunkles Design */

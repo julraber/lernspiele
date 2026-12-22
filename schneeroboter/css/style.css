@@ -572,3 +572,38 @@ dialog.result p { margin-top: 8px; color: var(--text-2); }
 /* Datenschutz-Hinweis im Online-Duell */
 .net-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .net-note a { color: inherit; text-underline-offset: 2px; }
+
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #111316;
+  --card: #1a1d21;
+  --raised: #22262b;
+  --raised-2: #2a2f35;
+  --line: rgba(232, 236, 241, 0.1);
+  --line-strong: rgba(232, 236, 241, 0.18);
+  --text: #e7e9ec;
+  --text-2: #b3b9c1;
+  --muted: #8a919a;
+  --ink: #e7e9ec;
+  --on-ink: #111316;
+  --ok: #3d9a63;
+  --ok-bg: rgba(61, 154, 99, 0.16);
+  --good: #3d9a63;
+  --good-bg: rgba(61, 154, 99, 0.16);
+  --bad: #d6483d;
+  --bad-bg: rgba(214, 72, 61, 0.16);
+  --gold-bg: rgba(217, 154, 22, 0.16);
+  --info-bg: var(--raised);
+  --mark: rgba(255, 214, 90, 0.32);
+  --loop-bg: rgba(242, 177, 76, 0.14);
+}
+html.dunkel .chapter-num { color: var(--on-ink); }
+html.dunkel a.tile:hover { background: color-mix(in srgb, #fbfcfe 6%, var(--card)); }
+html.dunkel .stepper { background: rgba(26, 29, 33, 0.55); }
+html.dunkel .stepper button:hover { background: rgba(26, 29, 33, 0.8); }
+html.dunkel .tool[aria-checked='true'] { background: color-mix(in srgb, #f2f6ff 6%, var(--card)); }
+
+/* Inhalte, die hell bleiben: innen gelten die hellen Farben */
+html.dunkel .board-svg { color-scheme: light; --bg: #eef3f8; --card: #ffffff; --raised: #f3f6fa; --line: rgba(19, 32, 51, 0.1); --line-strong: rgba(19, 32, 51, 0.16); --text: #132033; --text-2: #4a5568; --muted: #64707f; --accent: #c9353d; --accent-hover: #b02c34; --cmd: #2a5bd7; --cmd-hover: #2250c4; --loop: #f2b14c; --loop-ink: #4a3208; --loop-bg: #fff7e8; --loop-line: #ecc27a; --gold: #f2b630; --good: #15803d; --good-bg: #e8f6ed; --bad: #b91c1c; --bad-bg: #fdeeee; color: var(--text); }
+/* Ende dunkles Design */
