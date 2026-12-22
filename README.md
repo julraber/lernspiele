@@ -3,14 +3,17 @@
 Startseite für alle Lernspiele. Jedes Spiel liegt in einem eigenen Ordner mit einer eigenen `index.html`. Die Seite braucht eine Anmeldung: Kinder mit Klassencode und PIN, Lehrkräfte mit Benutzername und Passwort. Einrichtung in `datenbank/ANLEITUNG.md`.
 
 ```
-index.html        ← Startseite mit Anmeldung (Spieleliste und Musik stehen oben in dieser Datei)
+index.html        ← Startseite mit Anmeldung (Texte und Musik stehen oben in dieser Datei)
+spiele.js         ← Spieleliste, wird bei jeder Veröffentlichung aus den spiel.json erzeugt
+werkzeuge/        ← spieleliste.mjs, das Skript dafür (Build-Befehl bei Cloudflare)
 gemeinsam/        ← Anmeldung, Leiste mit Menü und Musik, QR-Codes, Anbindung der Spiele (spiel.js)
 lehrkraft/        ← Lehrkraft-Bereich: Klassen, Freischaltungen, Login-Karten, Konto, Lehrkräfte
 404.html          ← Seite für falsche Links
 musik/            ← hier die Musikdatei ablegen
 schneeroboter/    ← erstes Spiel (MBI)
 woerterwerkstatt/ ← Deutsch, Klasse 5
-pronomen-detektive/ ← Deutsch, Klasse 5 und 6
+pronomen-detektive/ ← Deutsch, Klasse 6
+satzbahnhof/       ← Deutsch, Klasse 6
 flixo-praktikum/   ← MBI, Klasse 7 und 8 (Social Media, Bilder siehe flixo-praktikum/BILDER.md)
 einmaleins/        ← Mathe, Meister des 1x1
 oberstufenlektorat/ ← Deutsch, Klasse 11 und 12
@@ -26,23 +29,32 @@ Die Spiele öffnen sich innerhalb der Startseite, deshalb läuft die Musik beim 
 
 Achte bei der Musik auf die Rechte: Für eine öffentliche Seite eignet sich freie Musik, zum Beispiel unter einer Creative-Commons-Lizenz.
 
-## Neues Spiel eintragen
+## Neues Spiel hinzufügen
 
 1. Den Ordner des Spiels hochladen, zum Beispiel `bruchrechnen/` mit einer `index.html` darin. Direkt nach `<meta charset="utf-8">` gehört die Zeile `<script src="/gemeinsam/spiel.js"></script>`. Sie sorgt für Anmeldung, Leiste und dafür, dass Spielstände im Local Storage pro Kind auf dem Server gesichert werden. Den Speicher-Schlüssel im Spiel so bilden: `window.Lernspiele?.schluessel ? window.Lernspiele.schluessel('bruch-v1') : 'bruch-v1'`.
-2. Auf GitHub `index.html` öffnen, auf den Stift klicken und in der Liste `SPIELE` einen Eintrag ergänzen:
+2. In denselben Ordner eine Datei `spiel.json` legen. Daraus entsteht die Karte auf der Startseite:
 
-```js
+```json
 {
-  titel: 'Bruchrechen-Rallye',
-  ordner: 'bruchrechnen/',
-  beschreibung: 'Brüche kürzen, erweitern und vergleichen.',
-  fach: 'Mathe',
-  klassen: [6, 7],
-  dauer: '20 Min',
-  symbol: 'rechnen',
-  sichtbar: true,
-},
+  "titel": "Bruchrechen-Rallye",
+  "beschreibung": "Brüche kürzen, erweitern und vergleichen.",
+  "fach": "Mathe",
+  "klassen": [6, 7],
+  "dauer": "20 Min",
+  "bild": "vorschau.svg",
+  "symbol": "rechnen",
+  "reihenfolge": 80,
+  "sichtbar": true
+}
 ```
+
+Das war alles: Die `index.html` der Startseite bleibt, wie sie ist. Bei jeder Veröffentlichung sucht Cloudflare alle Ordner mit einer `spiel.json` und baut daraus die Datei `spiele.js` (Skript `werkzeuge/spieleliste.mjs`, in Cloudflare als Build-Befehl eingetragen). `spiele.js` nie von Hand bearbeiten, sie wird jedes Mal neu erzeugt.
+
+- `bild` ist der Name des Vorschaubilds im Spielordner. Ohne Bild zeigt die Karte das `symbol`: roboter, rechnen, buch, sprache, globus, karte, labor, atom, code, musik, kunst, geschichte, idee oder spiel.
+- `reihenfolge` legt die Position auf der Startseite fest, kleine Zahlen zuerst. Die vorhandenen Spiele haben 10, 20, … 70.
+- Ausblenden: `"sichtbar": false`.
+- In JSON stehen alle Texte in doppelten Anführungszeichen und nach dem letzten Eintrag kommt kein Komma. Ist die Datei fehlerhaft, fehlt nur dieses eine Spiel, die übrige Seite läuft weiter.
+- Lokal ausprobieren: `node werkzeuge/spieleliste.mjs` erzeugt `spiele.js` auf dem eigenen Rechner.
 
 Für das dunkle Design braucht das Spiel zusätzlich `<script src="/gemeinsam/thema.js"></script>` direkt nach `spiel.js` und am Ende seines Stylesheets einen Block `html.dunkel { … }`, der die Farb-Variablen für dunkle Flächen setzt. Vorlage: das Ende von `satzbahnhof/css/style.css`. Bilder und Spielinhalte bleiben hell.
 
