@@ -220,3 +220,34 @@ button:disabled { cursor: default; opacity: 0.6; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #111316;
+  --card: #1a1d21;
+  --raised: #22262b;
+  --raised-2: #2a2f35;
+  --line: rgba(232, 236, 241, 0.1);
+  --line-strong: rgba(232, 236, 241, 0.18);
+  --text: #e7e9ec;
+  --text-2: #b3b9c1;
+  --muted: #8a919a;
+  --ink: #e7e9ec;
+  --on-ink: #111316;
+  --ok: #3d9a63;
+  --ok-bg: rgba(61, 154, 99, 0.16);
+  --good: #3d9a63;
+  --good-bg: rgba(61, 154, 99, 0.16);
+  --bad: #d6483d;
+  --bad-bg: rgba(214, 72, 61, 0.16);
+  --gold-bg: rgba(217, 154, 22, 0.16);
+  --info-bg: var(--raised);
+  --mark: rgba(255, 214, 90, 0.32);
+  --accent-soft: color-mix(in srgb, #c2410c 20%, #1a1d21);
+}
+html.dunkel .goal { background: rgba(26, 29, 33, 0.92); }
+html.dunkel .toast { color: var(--on-ink); }
+
+html.dunkel .lift { background: #17202c; }
+/* Ende dunkles Design */
