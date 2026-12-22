@@ -19,7 +19,19 @@ export function save() {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
     /* privater Modus: dann eben ohne Speichern */
-  }
+  }  fortschrittMelden();
+}
+
+// Zusammenfassung für die Auswertung der Lehrkräfte (auch gleich beim Öffnen)
+function fortschrittMelden() {
+  const offen = DEPTS.find((d) => !(state.stars[d.id] > 0));
+  window.Lernspiele?.fortschritt?.({
+    geloest: DEPTS.filter((d) => state.stars[d.id] > 0).length,
+    gesamt: DEPTS.length,
+    sterne: Object.values(state.stars).reduce((a, b) => a + b, 0),
+    sterneMax: DEPTS.length * 3,
+    stand: offen ? `Abteilung ${offen.id}: ${offen.title}` : 'Alle Abteilungen geschafft',
+  });
 }
 
 // Lehrkräfte schalten im Konto-Menü alles frei. ?neustart löscht den Fortschritt
@@ -47,3 +59,5 @@ export function finish(id, stars) {
   state.stars[id] = Math.max(starsOf(id), stars);
   save();
 }
+
+fortschrittMelden();

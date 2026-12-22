@@ -185,12 +185,26 @@ function renderDept(d) {
   const dots = document.getElementById('dots');
   let i = -1;
   let errors = 0;
+  // Meldungen für die Auswertung der Lehrkräfte: jede Station ist eine Aufgabe
+  const stationTitel = (s, k) => `Abteilung ${d.id} ${d.title}: ${s.prompt || s.q || s.title || `Station ${k + 1}`}`;
   const drawDots = () => {
     dots.innerHTML = d.steps.map((_, k) => `<span class="dot${k < i ? ' done' : k === i ? ' on' : ''}"></span>`).join('');
   };
   const next = (err = 0) => {
     errors += err;
+    if (i >= 0 && i < d.steps.length) {
+      const id = `d${d.id}-s${i + 1}`;
+      const t = stationTitel(d.steps[i], i);
+      // Was die Station schon mit gewählter Antwort gemeldet hat, nicht doppelt zählen
+      for (let n = Math.min(err, 8) - meldung.gemeldet; n > 0; n--) LS?.falsch?.(id, t);
+      LS?.geloest?.(id, t);
+    }
+    meldung.gemeldet = 0;
     i++;
+    if (i < d.steps.length) {
+      meldung.id = `d${d.id}-s${i + 1}`;
+      meldung.titel = stationTitel(d.steps[i], i);
+    }
     drawDots();
     toTop();
     if (i >= d.steps.length) return result(d, stage, errors);
@@ -243,6 +257,15 @@ function result(d, stage, errors) {
 
 // ---------------------------------------------------------------- Schritt-Arten
 
+// Falsch gewählte Antwort der laufenden Station melden (nur feste Auswahl)
+const LS = window.Lernspiele;
+const meldung = { id: '', titel: '', gemeldet: 0 };
+function falschGewaehlt(antwort) {
+  if (!meldung.id || meldung.gemeldet >= 8) return;
+  meldung.gemeldet++;
+  LS?.falsch?.(meldung.id, meldung.titel, antwort);
+}
+
 // Eine Karte nach der anderen einer Kategorie zuordnen
 function stepSort(el, s, done) {
   const items = shuffle(s.items);
@@ -264,7 +287,10 @@ function stepSort(el, s, done) {
     el.querySelectorAll('.choice').forEach((b) =>
       b.addEventListener('click', () => {
         const ok = b.dataset.c === it.a;
-        if (!ok) err++;
+        if (!ok) {
+          err++;
+          falschGewaehlt(`${it.text || 'Karte'}: ${s.cats.find((c) => c.id === b.dataset.c)?.label || b.dataset.c}`);
+        }
         el.querySelectorAll('.choice').forEach((x) => {
           x.disabled = true;
           if (x.dataset.c === it.a) x.classList.add('right');
@@ -295,6 +321,7 @@ function stepQuiz(el, s, done) {
       const o = opts[Number(b.dataset.k)];
       if (!o.ok) {
         err++;
+        falschGewaehlt(o.t);
         b.classList.add('wrong');
         b.disabled = true;
         el.querySelector('#fb').innerHTML = `<div class="fb bad"><b>Noch nicht.</b> ${esc(o.why || 'Versuch es noch einmal.')}</div>`;
