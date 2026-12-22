@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <script src="/gemeinsam/spiel.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lehrkraft-Bereich · Lernspiele-Bot</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lehrkraft.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/klassen" aria-label="Lehrkraft-Bereich, Meine Klassen">
+      <img class="brand-mark" src="/favicon.svg" width="28" height="28" alt="">
+      <span>Lehrkraft-Bereich</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Bereiche"></nav>
+    <a class="hub-link" href="/">Alle Lernspiele</a>
+  </header>
+  <main class="main" id="view"></main>
+  <dialog id="dialog" class="dialog"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="main">Für den Lehrkraft-Bereich muss JavaScript eingeschaltet sein.</p></noscript>
+  <script type="module" src="lehrkraft.js"></script>
+</body>
+</html>
