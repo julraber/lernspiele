@@ -433,3 +433,46 @@ mark.hl { padding: 0 0.18em; margin: 0 -0.05em; border-radius: 0.25em 0.45em 0.3
   .id-form, .trophy-section, .book-head .btn, .book-head .row { display: none; }
   .idcard { box-shadow: none; }
 }
+
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #141312;
+  --card: #1d1b19;
+  --raised: #262321;
+  --raised-2: #2e2a27;
+  --line: rgba(240, 232, 222, 0.1);
+  --line-strong: rgba(240, 232, 222, 0.18);
+  --text: #ece7e1;
+  --text-2: #bdb5ab;
+  --muted: #938a80;
+  --ink: #ece7e1;
+  --on-ink: #141312;
+  --ok: #3d9a63;
+  --ok-bg: rgba(61, 154, 99, 0.16);
+  --good: #3d9a63;
+  --good-bg: rgba(61, 154, 99, 0.16);
+  --bad: #d6483d;
+  --bad-bg: rgba(214, 72, 61, 0.16);
+  --gold-bg: rgba(217, 154, 22, 0.16);
+  --info-bg: var(--raised);
+  --mark: rgba(255, 214, 90, 0.32);
+}
+html.dunkel .btn.primary { color: var(--on-ink); }
+html.dunkel .stage { background: color-mix(in srgb, #dcefee 20%, var(--card)); }
+html.dunkel .time-tag { background: rgba(26, 29, 33, 0.92); }
+html.dunkel .chapter-no { color: var(--on-ink); }
+html.dunkel .num { color: var(--on-ink); }
+html.dunkel .opt[aria-pressed='true'] { color: var(--on-ink); }
+html.dunkel .gap { background: color-mix(in srgb, #fbf8ef 6%, var(--card)); }
+html.dunkel .gap:focus { background: color-mix(in srgb, #fff6d6 20%, var(--card)); }
+html.dunkel .slot { background: color-mix(in srgb, #fbf8ef 6%, var(--card)); }
+html.dunkel .probe { background: color-mix(in srgb, #fffaf0 6%, var(--card)); border: 1px solid var(--line-strong); }
+html.dunkel .file-card.feature { border-color: var(--line-strong); }
+html.dunkel .feature-list li.known { border: 1px solid var(--line-strong); }
+html.dunkel .page.feature { border-color: var(--line-strong); }
+html.dunkel .trophy-section.won { border: 1px solid var(--line-strong); }
+
+/* Inhalte, die hell bleiben: innen gelten die hellen Farben */
+html.dunkel .idcard { color-scheme: light; --bg: #f6f5f2; --card: #ffffff; --raised: #efeee9; --line: rgba(31, 36, 48, 0.1); --line-strong: rgba(31, 36, 48, 0.18); --text: #1f2430; --text-2: #4a5060; --muted: #6a7080; --ink: #1f2430; --accent: #a1401b; --gold: #d99a16; --gold-bg: #fdf3dc; --mark: #ffe27a; --ok: #2f7d4f; --ok-bg: #e7f3ec; --bad: #b8322a; --bad-bg: #fbeceb; color: var(--text); }
+/* Ende dunkles Design */

@@ -5,6 +5,8 @@ const PFADE = {
   zurueck: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   musik: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   musikAus: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m2 2 20 20"/>',
+  mond: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   person: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   runter: '<path d="m6 9 6 6 6-6"/>',
   klassen: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -55,9 +57,11 @@ export function einbauen(doc, hub = hubFinden()) {
   box.className = 'ls-leiste';
   box.innerHTML = `
     <button type="button" class="ls-btn ls-icon ls-musik" hidden></button>
+    <button type="button" class="ls-btn ls-icon ls-thema"></button>
     <button type="button" class="ls-btn ls-konto" aria-haspopup="true" aria-expanded="false"></button>`;
   const musikBtn = box.querySelector('.ls-musik');
   const kontoBtn = box.querySelector('.ls-konto');
+  const themaBtn = box.querySelector('.ls-thema');
   const menue = doc.createElement('div');
   menue.className = 'ls-menue';
   menue.hidden = true;
@@ -72,7 +76,7 @@ export function einbauen(doc, hub = hubFinden()) {
     musikBtn.setAttribute('aria-label', an ? 'Musik ausschalten' : 'Musik einschalten');
     musikBtn.title = an ? 'Musik aus' : 'Musik an';
     musikBtn.classList.toggle('ls-aus', !an);
-    const regler = menue.querySelector('.ls-laut input');
+    const regler = menue.querySelector('.ls-laut input[type="range"]');
     if (regler && doc.activeElement !== regler) regler.value = Math.round(m.lautstaerke() * 100);
     const schalter = menue.querySelector('[data-musik]');
     if (schalter) schalter.checked = an;
@@ -81,6 +85,21 @@ export function einbauen(doc, hub = hubFinden()) {
   const abmeldenMusik = hub.musik.beobachten(musikZeigen);
   // Spielseite wird verlassen: nicht weiter beobachten
   doc.defaultView.addEventListener('pagehide', () => abmeldenMusik?.());
+
+  // Helles oder dunkles Design
+  const themaZeigen = () => {
+    const dunkel = hub.thema?.aktuell() === 'dunkel';
+    themaBtn.hidden = !hub.thema;
+    themaBtn.innerHTML = icon(dunkel ? 'sonne' : 'mond', 18);
+    themaBtn.setAttribute('aria-label', dunkel ? 'Helles Design einschalten' : 'Dunkles Design einschalten');
+    themaBtn.title = dunkel ? 'Helles Design' : 'Dunkles Design';
+    const schalter = menue.querySelector('[data-thema]');
+    if (schalter) schalter.checked = dunkel;
+  };
+  themaBtn.addEventListener('click', () => hub.thema.umschalten());
+  const abmeldenThema = hub.thema?.beobachten(themaZeigen);
+  doc.defaultView.addEventListener('pagehide', () => abmeldenThema?.());
+  themaZeigen();
 
   const kontoZeigen = () => {
     const k = hub.konto();
@@ -121,10 +140,11 @@ export function einbauen(doc, hub = hubFinden()) {
   doc.defaultView.addEventListener('resize', zu);
 
   menue.addEventListener('input', (e) => {
-    if (e.target.matches('.ls-laut input')) hub.musik.setzeLautstaerke(e.target.value / 100);
+    if (e.target.matches('.ls-laut input[type="range"]')) hub.musik.setzeLautstaerke(e.target.value / 100);
   });
   menue.addEventListener('change', (e) => {
     if (e.target.matches('[data-musik]')) hub.musik.umschalten();
+    if (e.target.matches('[data-thema]')) hub.thema.umschalten();
     if (e.target.matches('[data-frei]')) {
       hub.allesFreiSetzen(e.target.checked);
       zu();
@@ -157,7 +177,7 @@ function menueInhalt(hub, imSpiel) {
     ${lk ? `
       <div class="ls-gruppe">
         ${eintrag('#/klassen', 'klassen', 'Meine Klassen')}
-        ${eintrag('#/lektorat', 'notiz', 'Antworten im Lektorat')}
+        ${eintrag('#/rueckmeldungen', 'notiz', 'Rückmeldungen aus den Spielen')}
         ${k.admin ? eintrag('#/lehrkraefte', 'verwaltung', 'Lehrkräfte verwalten') : ''}
       </div>
       <label class="ls-schalter">
@@ -172,6 +192,10 @@ function menueInhalt(hub, imSpiel) {
       <div class="ls-laut">
         <label class="ls-schalter-klein"><span>Musik</span><input type="checkbox" role="switch" data-musik ${hub.musik.an() ? 'checked' : ''}></label>
         <input type="range" min="0" max="100" step="1" aria-label="Lautstärke der Musik">
+      </div>` : ''}
+    ${hub.thema ? `
+      <div class="ls-laut ls-nur-klein">
+        <label class="ls-schalter-klein"><span>Dunkles Design</span><input type="checkbox" role="switch" data-thema ${hub.thema.aktuell() === 'dunkel' ? 'checked' : ''}></label>
       </div>` : ''}
     <div class="ls-gruppe">
       ${eintrag('abmelden', 'abmelden', 'Abmelden')}

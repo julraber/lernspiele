@@ -90,10 +90,11 @@ const namenLehrkraefte = (k) => k.lehrkraefte.map((l) => (l.ich ? 'du' : l.anzei
 
 function navigation() {
   const seite = location.hash.split('/')[1] || 'klassen';
-  const link = (ziel, text) => `<a href="#/${ziel}" ${seite === ziel || (ziel === 'klassen' && ['klasse', 'neu', 'karten'].includes(seite)) ? 'aria-current="page"' : ''}>${text}</a>`;
+  const aktiv = (ziel) => seite === ziel || (ziel === 'klassen' && ['klasse', 'neu', 'karten'].includes(seite)) || (ziel === 'rueckmeldungen' && seite === 'lektorat');
+  const link = (ziel, text) => `<a href="#/${ziel}" ${aktiv(ziel) ? 'aria-current="page"' : ''}>${text}</a>`;
   $('#nav').innerHTML = `
     ${link('klassen', 'Meine Klassen')}
-    ${link('lektorat', 'Lektorat')}
+    ${link('rueckmeldungen', 'Rückmeldungen')}
     ${ich?.admin ? link('lehrkraefte', 'Lehrkräfte') : ''}
     ${link('konto', 'Mein Konto')}`;
 }
@@ -112,7 +113,8 @@ async function route() {
   if (seite === 'klasse' && id) return klassenSeite(Number(id));
   if (seite === 'karten') return kartenSeite();
   if (seite === 'konto') return kontoSeite(id);
-  if (seite === 'lektorat') return lektoratSeite();
+  if (seite === 'lektorat' || (seite === 'rueckmeldungen' && id === 'lektorat')) return lektoratSeite();
+  if (seite === 'rueckmeldungen') return rueckmeldungenSeite();
   if (seite === 'lehrkraefte' && ich.admin) return lehrkraefteSeite();
   if (seite === 'klassen' && id === 'alle') return klassenListe(true);
   void teil;
@@ -463,7 +465,13 @@ async function klassenSeite(id) {
       toast(err.message);
     }
   });
-  if ($('#auswertung')) auswertung(id);
+  if ($('#auswertung')) {
+    auswertung(id);
+    if (sessionStorage.getItem('lk-zur-auswertung')) {
+      sessionStorage.removeItem('lk-zur-auswertung');
+      requestAnimationFrame(() => $('#auswertung').scrollIntoView({ block: 'start' }));
+    }
+  }
 
   $('#alle-karten')?.addEventListener('click', async () => {
     if (!(await frage('Alle Karten neu drucken?', 'Dafür bekommen alle Kinder dieser Klasse eine <b>neue PIN</b>, denn PINs werden nur verschlüsselt gespeichert. Die alten Karten gelten danach nicht mehr. Spielstände bleiben erhalten.', 'Neue PINs erzeugen', false))) return;
@@ -938,6 +946,80 @@ async function lehrkraefteSeite() {
   });
 }
 
+// ----- Rückmeldungen aus den Spielen: alles an einer Stelle, was Spiele an die Lehrkräfte melden
+async function rueckmeldungenSeite() {
+  laedt();
+  let antworten, klassen;
+  try {
+    [antworten, klassen] = await Promise.all([
+      api('/lektorat/antworten').then((r) => r.antworten || []),
+      api('/lehrkraft/klassen').then((r) => (r.meine || []).filter((k) => !k.archiv)),
+    ]);
+  } catch (err) {
+    return fehlerSeite(err, false);
+  }
+  // 1x1: Fehler der letzten 14 Tage je Klasse
+  const TAGE = 14;
+  const einmaleins = await Promise.all(klassen.map(async (k) => {
+    try {
+      const d = await api(`/lehrkraft/klassen/${k.id}/auswertung`);
+      const von = new Date(new Date(`${d.heute}T12:00:00Z`).getTime() - (TAGE - 1) * 86400000).toISOString().slice(0, 10);
+      let aufgaben = 0, fehler = 0;
+      const kinder = new Set();
+      for (const t of d.tage) if (t.tag >= von) { aufgaben += t.aufgaben; fehler += t.fehler; if (t.aufgaben) kinder.add(t.id); }
+      return { k, aufgaben, fehler, kinder: kinder.size };
+    } catch {
+      return { k, aufgaben: 0, fehler: 0, kinder: 0 };
+    }
+  }));
+  const mitDaten = einmaleins.filter((e) => e.aufgaben > 0);
+  const zahl = (n) => n.toLocaleString('de-DE');
+  const summe = antworten.reduce((s2, z) => s2 + z.anzahl, 0);
+  const titel = (name) => SPIELE.find((x) => x.name === name)?.titel || name;
+  const ohneMeldung = SPIELE.filter((x) => !['einmaleins', 'oberstufenlektorat'].includes(x.name)).map((x) => x.titel);
+
+  view.innerHTML = `
+    <section>
+      <div class="page-head">
+        <div>
+          <h1>Rückmeldungen aus den Spielen</h1>
+          <p class="lead">Was die Spiele über Fehler und unbekannte Antworten melden, gesammelt an einer Stelle.</p>
+        </div>
+      </div>
+
+      <a class="feedback-row" href="#/rueckmeldungen/lektorat">
+        <div>
+          <span class="feedback-game">${esc(titel('oberstufenlektorat'))}</span>
+          <b>Unbekannte Antworten</b>
+          <span class="muted">Wörter aus „Was passt zusammen?“, die in keiner Liste stehen. Ohne Namen.</span>
+        </div>
+        <span class="feedback-zahl">${antworten.length ? `${zahl(antworten.length)} <small>${antworten.length === 1 ? 'Antwort' : 'Antworten'} · ${zahl(summe)}-mal</small>` : '<small>keine offen</small>'}</span>
+        ${icon('pfeil')}
+      </a>
+
+      <section class="card-form">
+        <div class="section-head">
+          <h2>${esc(titel('einmaleins'))}: Fehler je Klasse</h2>
+          <p class="muted">Letzte ${TAGE} Tage, nur deine Klassen. Die Auswertung je Kind steht in der Klasse.</p>
+        </div>
+        ${mitDaten.length ? `
+          <table class="table">
+            <thead><tr><th>Klasse</th><th class="num">Kinder aktiv</th><th class="num">Aufgaben</th><th class="num">Fehler je 100</th><th><span class="sr">Öffnen</span></th></tr></thead>
+            <tbody>${mitDaten.map((e) => `<tr>
+              <td><b>${esc(e.k.anzeige)}</b></td>
+              <td class="num">${e.kinder}</td>
+              <td class="num">${zahl(e.aufgaben)}</td>
+              <td class="num">${(e.fehler / e.aufgaben * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })}</td>
+              <td class="row-actions"><a class="btn btn-sm" href="#/klasse/${e.k.id}" data-auswertung>Auswertung</a></td>
+            </tr>`).join('')}</tbody>
+          </table>` : `<p class="muted">${klassen.length ? 'In deinen Klassen wurde in den letzten 14 Tagen nicht am 1x1 geübt.' : 'Du gehörst noch zu keiner Klasse.'}</p>`}
+      </section>
+
+      ${ohneMeldung.length ? `<p class="muted small">${esc(ohneMeldung.join(', '))} melden noch nichts. Fehler und Fortschritt aus diesen Spielen erscheinen hier, sobald die geplante Auswertung fertig ist.</p>` : ''}
+    </section>`;
+  view.querySelectorAll('[data-auswertung]').forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('lk-zur-auswertung', '1')));
+}
+
 // ----- Oberstufenlektorat: unbekannte Antworten aus „Was passt zusammen?“
 async function lektoratSeite() {
   laedt();
@@ -972,6 +1054,7 @@ async function lektoratSeite() {
     const summe = antworten.reduce((s, z) => s + z.anzahl, 0);
     view.innerHTML = `
       <section>
+        <a class="btn btn-quiet btn-sm back" href="#/rueckmeldungen">${icon('zurueck')}Rückmeldungen</a>
         <div class="page-head">
           <div>
             <h1>Unbekannte Antworten</h1>

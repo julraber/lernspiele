@@ -44,6 +44,8 @@ Achte bei der Musik auf die Rechte: Für eine öffentliche Seite eignet sich fre
 },
 ```
 
+Für das dunkle Design braucht das Spiel zusätzlich `<script src="/gemeinsam/thema.js"></script>` direkt nach `spiel.js` und am Ende seines Stylesheets einen Block `html.dunkel { … }`, der die Farb-Variablen für dunkle Flächen setzt. Vorlage: das Ende von `satzbahnhof/css/style.css`. Bilder und Spielinhalte bleiben hell.
+
 3. Unten auf „Commit changes“ klicken. Nach etwa einer Minute ist das Spiel auf der Seite. Lehrkräfte sehen es sofort, Kinder erst, wenn es für ihre Klasse freigeschaltet ist.
 
 Mögliche Symbole: `roboter`, `rechnen`, `buch`, `sprache`, `globus`, `karte`, `labor`, `atom`, `code`, `musik`, `kunst`, `geschichte`, `idee`, `spiel`. Statt eines Symbols geht auch ein Bild: `bild: 'bruchrechnen/vorschau.png'` (Seitenverhältnis 2 : 1).

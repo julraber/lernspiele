@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Impressum und Datenschutz · Lernspiele-Bot</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script src="/gemeinsam/thema.js"></script>
 
 <script>
 /* =====================================================================
@@ -67,6 +68,27 @@ mark { padding: 0 4px; border-radius: 4px; background: #fdecc8; color: #7a4b00; 
   section { padding: 24px 20px; }
   h1 { font-size: 26px; }
 }
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #111316;
+  --card: #1a1d21;
+  --raised: #22262b;
+  --raised-2: #2a2f35;
+  --line: rgba(232, 236, 241, 0.1);
+  --line-strong: rgba(232, 236, 241, 0.18);
+  --text: #e7e9ec;
+  --text-2: #b3b9c1;
+  --muted: #8a919a;
+  --ink: #e7e9ec;
+  --on-ink: #111316;
+}
+html.dunkel .mark i { background: var(--card); }
+html.dunkel mark { background: color-mix(in srgb, #fdecc8 20%, var(--card)); }
+
+html.dunkel a { color: #8fb0ff; }
+html.dunkel .bar a { color: var(--text-2); }
+/* Ende dunkles Design */
 </style>
 </head>
 <body>
@@ -97,7 +119,7 @@ mark { padding: 0 4px; border-radius: 4px; background: #fdecc8; color: #7a4b00; 
 
   <section id="datenschutz">
     <h1>Datenschutz</h1>
-    <p>Kurz gesagt: Auf dieser Seite musst du dich nicht anmelden und nirgends deinen Namen eingeben. Es gibt keine Cookies, keine Werbung und keine Dienste, die dein Verhalten auswerten. Dein Spielstand bleibt auf deinem Gerät.</p>
+    <p>Kurz gesagt: Kinder melden sich mit Klassencode, Spitzname und PIN an, die ihre Lehrkraft vergibt. Gespeichert werden nur diese Angaben und der Spielstand, damit man auf jedem Gerät weiterspielen kann. E-Mail-Adressen, Cookies, Werbung und Dienste, die dein Verhalten auswerten, gibt es nicht. Die Einzelheiten stehen unten unter „Anmeldung“.</p>
 
     <h2>Verantwortlich</h2>
     <address>

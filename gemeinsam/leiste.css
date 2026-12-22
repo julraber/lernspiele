@@ -66,7 +66,7 @@
 .ls-schalter-klein input:checked::after { transform: translateX(16px); }
 .ls-schalter-klein input:focus-visible { outline: 3px solid #2a5bd7; outline-offset: 2px; }
 .ls-nur-klein { display: none; }
-.ls-laut input { flex: 1; min-width: 0; margin: 0; accent-color: #132033; cursor: pointer; }
+.ls-laut input[type="range"] { flex: 1; min-width: 0; margin: 0; accent-color: #132033; cursor: pointer; }
 .ls-fuss { display: flex; gap: 16px; padding: 10px 12px 4px; }
 .ls-fuss button { margin: 0; padding: 0; border: 0; background: none; color: #64707f; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.4; cursor: pointer; }
 .ls-fuss button:hover { color: #132033; text-decoration: underline; text-underline-offset: 3px; }
@@ -84,7 +84,7 @@
 }
 /* Handy: nur noch der Konto-Knopf, „Alle Lernspiele“ und Musik stehen im Menü */
 @media (max-width: 560px) {
-  .ls-zurueck, .ls-musik { display: none !important; }
+  .ls-zurueck, .ls-musik, .ls-thema { display: none !important; }
   .ls-nur-klein { display: grid; }
   .ls-leiste { margin-left: 2px; }
   .ls-eingebettet .topbar .ls-zurueck ~ .totals,
@@ -93,3 +93,19 @@
 @media print {
   .ls-leiste, .ls-zurueck, .ls-menue { display: none !important; }
 }
+
+/* Dunkles Design: Menü */
+html.dunkel .ls-menue { border-color: rgba(232, 236, 241, 0.12); background: #1f2328; color: #e7e9ec; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }
+html.dunkel .ls-menue .ls-kopf span, html.dunkel .ls-menue small, html.dunkel .ls-fuss button { color: #8a919a; }
+html.dunkel .ls-menue .ls-eintrag .ic { color: #8a919a; }
+html.dunkel .ls-eintrag { color: #e7e9ec; }
+html.dunkel .ls-eintrag:hover, html.dunkel .ls-eintrag:focus-visible { background: #2a2f35; }
+html.dunkel .ls-fuss button:hover { color: #e7e9ec; }
+html.dunkel .ls-laut input[type="range"] { accent-color: #e7e9ec; }
+html.dunkel .ls-gruppe, html.dunkel .ls-laut, html.dunkel .ls-schalter, html.dunkel .ls-kopf { border-color: rgba(232, 236, 241, 0.1); }
+html.dunkel .ls-schalter-klein input, html.dunkel .ls-schalter input { background: #3a4048; }
+html.dunkel .ls-schalter-klein input:checked, html.dunkel .ls-schalter input:checked { background: #e7e9ec; }
+html.dunkel .ls-schalter-klein input::after, html.dunkel .ls-schalter input::after { background: #1f2328; }
+
+/* Während des Wechsels zwischen hell und dunkel */
+.ls-ohne-uebergang, .ls-ohne-uebergang *, .ls-ohne-uebergang *::before, .ls-ohne-uebergang *::after { transition: none !important; }
