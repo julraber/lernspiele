@@ -1,0 +1,183 @@
+// Gemeinsame Bedienelemente der oberen Leiste: zurück zur Übersicht, Musik und Konto-Menü.
+// Auf der Übersicht direkt eingebaut, in den Spielen über /gemeinsam/spiel.js.
+
+const PFADE = {
+  zurueck: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  musik: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  musikAus: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="m2 2 20 20"/>',
+  person: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  runter: '<path d="m6 9 6 6 6-6"/>',
+  klassen: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  schloss: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  stift: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  schluessel: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+  verwaltung: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+  notiz: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/>',
+  abmelden: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+};
+export const icon = (name, g = 16) => `<svg class="ic" width="${g}" height="${g}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PFADE[name] || ''}</svg>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function hubFinden() {
+  try {
+    return window.top.Lernspiele || null;
+  } catch {
+    return null;
+  }
+}
+
+// In einem Spiel: „Alle Lernspiele“ ersetzt den alten Link, Musik und Konto kommen ans Ende der Leiste
+export function inSpiel(doc = document) {
+  const hub = hubFinden();
+  if (!hub || doc.querySelector('.ls-leiste')) return;
+  const kopf = doc.querySelector('header.topbar');
+  if (!kopf) return;
+  const alt = kopf.querySelector('.hub-link');
+  const ort = alt?.parentElement || kopf.querySelector('.wrap') || kopf;
+  kopf.querySelectorAll('.legal-link').forEach((a) => (a.hidden = true));
+  if (alt) alt.hidden = true;
+
+  const zurueck = doc.createElement('button');
+  zurueck.type = 'button';
+  zurueck.className = 'ls-btn ls-zurueck';
+  zurueck.title = 'Zur Übersicht aller Lernspiele';
+  zurueck.innerHTML = `${icon('zurueck')}<span>Alle Lernspiele</span>`;
+  zurueck.addEventListener('click', () => hub.zurUebersicht());
+  if (alt) alt.after(zurueck);
+  else ort.prepend(zurueck);
+
+  ort.append(einbauen(doc, hub));
+}
+
+// Musik-Knopf und Konto-Menü bauen
+export function einbauen(doc, hub = hubFinden()) {
+  const box = doc.createElement('div');
+  box.className = 'ls-leiste';
+  box.innerHTML = `
+    <button type="button" class="ls-btn ls-icon ls-musik" hidden></button>
+    <button type="button" class="ls-btn ls-konto" aria-haspopup="true" aria-expanded="false"></button>`;
+  const musikBtn = box.querySelector('.ls-musik');
+  const kontoBtn = box.querySelector('.ls-konto');
+  const menue = doc.createElement('div');
+  menue.className = 'ls-menue';
+  menue.hidden = true;
+  menue.setAttribute('role', 'menu');
+  doc.body.append(menue);
+
+  const musikZeigen = () => {
+    const m = hub.musik;
+    musikBtn.hidden = !m.vorhanden();
+    const an = m.an();
+    musikBtn.innerHTML = icon(an ? 'musik' : 'musikAus', 18);
+    musikBtn.setAttribute('aria-label', an ? 'Musik ausschalten' : 'Musik einschalten');
+    musikBtn.title = an ? 'Musik aus' : 'Musik an';
+    musikBtn.classList.toggle('ls-aus', !an);
+    const regler = menue.querySelector('.ls-laut input');
+    if (regler && doc.activeElement !== regler) regler.value = Math.round(m.lautstaerke() * 100);
+    const schalter = menue.querySelector('[data-musik]');
+    if (schalter) schalter.checked = an;
+  };
+  musikBtn.addEventListener('click', () => hub.musik.umschalten());
+  const abmeldenMusik = hub.musik.beobachten(musikZeigen);
+  // Spielseite wird verlassen: nicht weiter beobachten
+  doc.defaultView.addEventListener('pagehide', () => abmeldenMusik?.());
+
+  const kontoZeigen = () => {
+    const k = hub.konto();
+    kontoBtn.hidden = !k;
+    if (!k) return;
+    const name = k.art === 'lehrkraft' ? k.anzeigename : k.name;
+    kontoBtn.innerHTML = `${icon('person')}<span class="ls-name">${esc(name)}</span>${icon('runter', 14)}`;
+    kontoBtn.setAttribute('aria-label', `Konto von ${name}, Menü öffnen`);
+  };
+  kontoZeigen();
+  musikZeigen();
+
+  const zu = () => {
+    menue.hidden = true;
+    kontoBtn.setAttribute('aria-expanded', 'false');
+  };
+  const auf = () => {
+    menue.innerHTML = menueInhalt(hub, !!doc.querySelector('.ls-zurueck'));
+    menue.hidden = false;
+    kontoBtn.setAttribute('aria-expanded', 'true');
+    const r = kontoBtn.getBoundingClientRect();
+    const breite = menue.offsetWidth;
+    menue.style.top = `${Math.round(r.bottom + 8)}px`;
+    menue.style.left = `${Math.round(Math.max(8, Math.min(r.right - breite, doc.documentElement.clientWidth - breite - 8)))}px`;
+    musikZeigen();
+    menue.querySelector('button, input')?.focus({ preventScroll: true });
+  };
+  kontoBtn.addEventListener('click', () => (menue.hidden ? auf() : zu()));
+  doc.addEventListener('pointerdown', (e) => {
+    if (!menue.hidden && !menue.contains(e.target) && !kontoBtn.contains(e.target)) zu();
+  });
+  doc.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menue.hidden) {
+      zu();
+      kontoBtn.focus();
+    }
+  });
+  doc.defaultView.addEventListener('resize', zu);
+
+  menue.addEventListener('input', (e) => {
+    if (e.target.matches('.ls-laut input')) hub.musik.setzeLautstaerke(e.target.value / 100);
+  });
+  menue.addEventListener('change', (e) => {
+    if (e.target.matches('[data-musik]')) hub.musik.umschalten();
+    if (e.target.matches('[data-frei]')) {
+      hub.allesFreiSetzen(e.target.checked);
+      zu();
+    }
+  });
+  menue.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-geh]');
+    if (!b) return;
+    const ziel = b.dataset.geh;
+    zu();
+    if (ziel === 'abmelden') hub.abmelden();
+    else if (ziel === 'uebersicht') hub.zurUebersicht();
+    else if (ziel === 'impressum' || ziel === 'datenschutz') hub.oeffneSeite(ziel);
+    else hub.oeffneLehrkraft(ziel);
+  });
+  return box;
+}
+
+function menueInhalt(hub, imSpiel) {
+  const k = hub.konto();
+  if (!k) return '';
+  const lk = k.art === 'lehrkraft';
+  const eintrag = (ziel, sym, text) => `<button type="button" class="ls-eintrag" role="menuitem" data-geh="${ziel}">${icon(sym)}<span>${text}</span></button>`;
+  return `
+    <div class="ls-kopf">
+      <b>${esc(lk ? k.anzeigename : k.name)}</b>
+      <span>${lk ? `Lehrkraft · ${esc(k.benutzername)}` : `Klasse ${esc(k.klasse)}`}</span>
+    </div>
+    ${imSpiel ? `<div class="ls-gruppe ls-nur-klein">${eintrag('uebersicht', 'zurueck', 'Alle Lernspiele')}</div>` : ''}
+    ${lk ? `
+      <div class="ls-gruppe">
+        ${eintrag('#/klassen', 'klassen', 'Meine Klassen')}
+        ${eintrag('#/lektorat', 'notiz', 'Antworten im Lektorat')}
+        ${k.admin ? eintrag('#/lehrkraefte', 'verwaltung', 'Lehrkräfte verwalten') : ''}
+      </div>
+      <label class="ls-schalter">
+        <span><b>Alles freischalten</b><small>Alle Level und Aufgaben in den Spielen offen</small></span>
+        <input type="checkbox" role="switch" data-frei ${hub.allesFrei() ? 'checked' : ''}>
+      </label>
+      <div class="ls-gruppe">
+        ${eintrag('#/konto/name', 'stift', 'Anzeigename ändern')}
+        ${eintrag('#/konto/passwort', 'schluessel', 'Passwort ändern')}
+      </div>` : ''}
+    ${hub.musik.vorhanden() ? `
+      <div class="ls-laut">
+        <label class="ls-schalter-klein"><span>Musik</span><input type="checkbox" role="switch" data-musik ${hub.musik.an() ? 'checked' : ''}></label>
+        <input type="range" min="0" max="100" step="1" aria-label="Lautstärke der Musik">
+      </div>` : ''}
+    <div class="ls-gruppe">
+      ${eintrag('abmelden', 'abmelden', 'Abmelden')}
+    </div>
+    <div class="ls-fuss">
+      <button type="button" data-geh="impressum">Impressum</button>
+      <button type="button" data-geh="datenschutz">Datenschutz</button>
+    </div>`;
+}
