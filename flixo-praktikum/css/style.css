@@ -456,3 +456,37 @@ a.dept-row:hover { border-color: var(--line-strong); background: #fcfdfe; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #111316;
+  --card: #1a1d21;
+  --raised: #22262b;
+  --raised-2: #2a2f35;
+  --line: rgba(232, 236, 241, 0.1);
+  --line-strong: rgba(232, 236, 241, 0.18);
+  --text: #e7e9ec;
+  --text-2: #b3b9c1;
+  --muted: #8a919a;
+  --ink: #e7e9ec;
+  --on-ink: #111316;
+  --ok: #3d9a63;
+  --ok-bg: rgba(61, 154, 99, 0.16);
+  --good: #3d9a63;
+  --good-bg: rgba(61, 154, 99, 0.16);
+  --bad: #d6483d;
+  --bad-bg: rgba(214, 72, 61, 0.16);
+  --gold-bg: rgba(217, 154, 22, 0.16);
+  --info-bg: var(--raised);
+  --mark: rgba(255, 214, 90, 0.32);
+  --accent-soft: color-mix(in srgb, #0f7c80 22%, #1a1d21);
+  --accent-ink: #5fb8bb;
+}
+html.dunkel .teacher .pic.missing::after { background: rgba(26, 29, 33, 0.9); }
+html.dunkel a.dept-row:hover { background: color-mix(in srgb, #fcfdfe 6%, var(--card)); }
+html.dunkel .fpost:hover:not(:disabled), html.dunkel .mom:hover:not(:disabled) { background: color-mix(in srgb, #fafbfc 6%, var(--card)); }
+
+/* Inhalte, die hell bleiben: innen gelten die hellen Farben */
+html.dunkel .phone-screen { color-scheme: light; --bg: #f5f7fa; --card: #ffffff; --raised: #eceff4; --line: rgba(17, 24, 39, 0.08); --line-strong: rgba(17, 24, 39, 0.16); --text: #111827; --text-2: #4b5565; --muted: #6b7487; --accent: #0f7c80; --accent-hover: #0c6a6e; --accent-soft: #e4f1f1; --accent-ink: #0b5f62; --gold: #d99a16; --ok: #15803d; --ok-bg: #e8f5ec; --bad: #b42318; --bad-bg: #fcecea; --info-bg: #eef2f7; color: var(--text); }
+/* Ende dunkles Design */
