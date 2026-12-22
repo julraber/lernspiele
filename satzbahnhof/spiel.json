@@ -1,0 +1,14 @@
+{
+  "titel": "Der Satzbahnhof",
+  "beschreibung": "Im Güterbahnhof Satzweiler ist jeder Satz ein Zug: Die Lok ist das Prädikat, die Waggons sind die Satzglieder. Umstellen, selbst beladen und die Fracht bestimmen.",
+  "fach": "Deutsch",
+  "klassen": [
+    6,
+    6
+  ],
+  "dauer": "45 Min",
+  "bild": "vorschau.webp",
+  "symbol": "buch",
+  "reihenfolge": 40,
+  "sichtbar": true
+}
