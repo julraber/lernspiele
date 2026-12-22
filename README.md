@@ -46,6 +46,14 @@ Achte bei der Musik auf die Rechte: Für eine öffentliche Seite eignet sich fre
 
 Für das dunkle Design braucht das Spiel zusätzlich `<script src="/gemeinsam/thema.js"></script>` direkt nach `spiel.js` und am Ende seines Stylesheets einen Block `html.dunkel { … }`, der die Farb-Variablen für dunkle Flächen setzt. Vorlage: das Ende von `satzbahnhof/css/style.css`. Bilder und Spielinhalte bleiben hell.
 
+Damit Lehrkräfte Fortschritt und Fehler sehen, meldet das Spiel drei Dinge über `window.Lernspiele` (bei Lehrkräften passiert dabei nichts):
+
+- `Lernspiele.falsch(aufgabe, titel, antwort)` bei jeder falschen Antwort. `aufgabe` ist eine feste Kennung wie `level-3`, `titel` ein lesbarer Name. `antwort` nur bei festen Antwortmöglichkeiten (zum Beispiel „Dativobjekt“), nie bei selbst getipptem Text.
+- `Lernspiele.geloest(aufgabe, titel)`, wenn die Aufgabe gelöst ist.
+- `Lernspiele.fortschritt({ geloest, gesamt, sterne, sterneMax, stand })` beim Öffnen und nach jedem Speichern, zum Beispiel `{ geloest: 4, gesamt: 22, stand: 'Level 5: Slalom' }`.
+
+Beispiele: `schneeroboter/js/app.js` und `schneeroboter/js/store.js`.
+
 3. Unten auf „Commit changes“ klicken. Nach etwa einer Minute ist das Spiel auf der Seite. Lehrkräfte sehen es sofort, Kinder erst, wenn es für ihre Klasse freigeschaltet ist.
 
 Mögliche Symbole: `roboter`, `rechnen`, `buch`, `sprache`, `globus`, `karte`, `labor`, `atom`, `code`, `musik`, `kunst`, `geschichte`, `idee`, `spiel`. Statt eines Symbols geht auch ein Bild: `bild: 'bruchrechnen/vorschau.png'` (Seitenverhältnis 2 : 1).

@@ -278,11 +278,21 @@ function zeigeEingabe() {
   el.classList.toggle('empty', !eingabe);
 }
 
+// Meldungen für die Auswertung der Lehrkräfte: jede Malaufgabe einzeln, falsche Ergebnisse als Zahl
+const LS = window.Lernspiele;
+const aufgabeId = (auf) => `${auf.a}x${auf.b}`;
+const aufgabeTitel = (auf) => `${auf.a} · ${auf.b}`;
+function fortschrittMelden() {
+  LS?.fortschritt?.({ stand: `Turm mit ${zahl(hoehe())} Etagen` });
+}
+
 function pruefen() {
   if (sperre || !eingabe) return;
   sperre = true;
   const ok = Number(eingabe) === aufgabe.ergebnis;
   const box = $('#aufgabe');
+  if (ok) LS?.geloest?.(aufgabeId(aufgabe), aufgabeTitel(aufgabe));
+  else LS?.falsch?.(aufgabeId(aufgabe), aufgabeTitel(aufgabe), /^\d{1,5}$/.test(eingabe) ? eingabe : '');
   if (ok) {
     trainer.richtig(aufgabe);
     serie++;
@@ -322,6 +332,7 @@ function etageBauen() {
   if (konto) konto.offen[modus]++;
   else st.lokal[modus]++;
   letzteEtage = Date.now();
+  fortschrittMelden();
   if (konto) api.sitzungSpeichern(konto);
   speichern();
   anzeige(true);

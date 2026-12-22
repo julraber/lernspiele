@@ -119,7 +119,7 @@ html.dunkel .bar a { color: var(--text-2); }
 
   <section id="datenschutz">
     <h1>Datenschutz</h1>
-    <p>Kurz gesagt: Kinder melden sich mit Klassencode, Spitzname und PIN an, die ihre Lehrkraft vergibt. Gespeichert werden nur diese Angaben und der Spielstand, damit man auf jedem Gerät weiterspielen kann. E-Mail-Adressen, Cookies, Werbung und Dienste, die dein Verhalten auswerten, gibt es nicht. Die Einzelheiten stehen unten unter „Anmeldung“.</p>
+    <p>Kurz gesagt: Kinder melden sich mit Klassencode, Spitzname und PIN an, die ihre Lehrkraft vergibt. Gespeichert werden nur diese Angaben und der Spielstand, damit man auf jedem Gerät weiterspielen kann. Damit die Lehrkraft sieht, wo es hakt, zählen die Spiele außerdem Fehler je Aufgabe. Diese Fehlerzahlen werden zum Ende jedes Schuljahres gelöscht. E-Mail-Adressen, Cookies, Werbung und fremde Dienste, die dein Verhalten auswerten, gibt es nicht. Die Einzelheiten stehen unten unter „Anmeldung“.</p>
 
     <h2>Verantwortlich</h2>
     <address>
@@ -138,6 +138,7 @@ html.dunkel .bar a { color: var(--text-2); }
       <li><b>Lehrkräfte:</b> ein Benutzername, ein Anzeigename und das Passwort, nur verschlüsselt gespeichert (PBKDF2). Dazu die Klassen, zu denen die Lehrkraft gehört, und der Zeitpunkt der letzten Anmeldung.</li>
       <li><b>Klassen:</b> der Klassenname, gebunden an den Abiturjahrgang (aus der 6.2 wird so zum 1. August von selbst die 7.2), ein Klassencode für die Login-Karten und welche Spiele die Lehrkräfte freigeschaltet haben.</li>
       <li><b>Spielstände:</b> für jedes Kind, welche Level und Aufgaben gelöst sind, damit es auf jedem Gerät dort weitermachen kann, wo es aufgehört hat. Beim Meister des 1x1 außerdem die Turmhöhe und eine Tagesstatistik der richtigen und falschen Aufgaben, die die Lehrkräfte der Klasse sehen. Beim Oberstufenlektorat Freitext-Antworten, die das Spiel nicht zuordnen kann, ohne Namen.</li>
+      <li><b>Fortschritt und Fehler:</b> für jedes Kind und Spiel eine kurze Zusammenfassung (zum Beispiel „9 von 20 Aufgaben gelöst, 7 Sterne“) und je Aufgabe, wie oft sie versucht, falsch beantwortet und gelöst wurde. Bei Aufgaben mit festen Antwortmöglichkeiten wird auch gezählt, welche falsche Möglichkeit gewählt wurde, im 1x1 das falsche Ergebnis. Selbst getippte Texte werden dabei nie gespeichert, nur gezählt. So sehen die Lehrkräfte der Klasse, welche Aufgaben schwerfallen. Die Fehlerzahlen werden jedes Jahr am 1. August automatisch gelöscht, die Zusammenfassung des Fortschritts bleibt wie der Spielstand. Für Lehrkräfte, die selbst spielen, wird nichts gespeichert.</li>
       <li><b>Sicherheit:</b> Anmelde-Sitzungen laufen nach 12 Stunden ab. Fehlversuche bei PIN und Passwort werden gezählt und führen zu einer kurzen Sperre. Zum Schutz vor Missbrauch wird dafür kurzzeitig ein Prüfwert der IP-Adresse gespeichert, nicht die Adresse selbst.</li>
     </ul>
     <p>Sehen können die Daten einer Klasse nur die Lehrkräfte, die zu dieser Klasse gehören. Nach dem Abitur wird eine Klasse archiviert und ein Jahr später mit allen Kinderkonten und Spielständen automatisch gelöscht. Lehrkräfte können Kinder, Spielstände und Klassen jederzeit vorher löschen. Gespeichert wird alles in einer Datenbank bei Cloudflare (Cloudflare D1, siehe Hosting).</p>

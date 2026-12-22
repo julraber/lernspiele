@@ -551,4 +551,5 @@ html.dunkel .spick-table td, html.dunkel .spick-table th { border-bottom: 1px so
 
 /* Inhalte, die hell bleiben: innen gelten die hellen Farben */
 html.dunkel .urkunde, html.dunkel .ticket, html.dunkel .yard { color-scheme: light; --bg: #f5f3ee; --card: #ffffff; --raised: #efece5; --line: rgba(42, 35, 32, 0.1); --line-strong: rgba(42, 35, 32, 0.2); --text: #2a2320; --text-2: #50463f; --muted: #776c63; --ink: #2a2320; --accent: #8e2a22; --brass: #c9a24a; --ok: #2f7d4f; --ok-bg: #e7f3ec; --bad: #b8322a; --bad-bg: #fbeceb; --mark: #ffe27a; color: var(--text); }
+html.dunkel .question.bad { color: #f0b4ae; }
 /* Ende dunkles Design */

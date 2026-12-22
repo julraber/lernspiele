@@ -1,5 +1,5 @@
 // Fortschritt im Browser speichern (localStorage). Bei Kindern sichert /gemeinsam/spiel.js ihn zusätzlich auf dem Server.
-import { TASKS, ALL_TASKS } from './saetze.js';
+import { TASKS, ALL_TASKS, GLIEDER, KELLEN, UMSTELL, DREH, HALLE, KONTROLLE } from './saetze.js';
 
 // Jedes Konto hat seinen eigenen Spielstand (siehe /gemeinsam/spiel.js)
 const KEY = window.Lernspiele?.schluessel ? window.Lernspiele.schluessel('satzbahnhof-v1') : 'satzbahnhof-v1';
@@ -21,6 +21,37 @@ export function save() {
   } catch {
     /* privater Modus: dann eben ohne Speichern */
   }
+  fortschrittMelden();
+}
+
+// ---------- Meldungen für die Auswertung der Lehrkräfte (siehe /gemeinsam/spiel.js)
+const LS = window.Lernspiele;
+const GLEIS = Object.fromEntries(KELLEN.map((k) => [k.id, k.name]));
+const SATZ = {};
+for (const [liste, wo] of [[UMSTELL, 'Rangierschule'], [DREH, 'Rangierschule'], [HALLE, 'Kuppelhalle'], [KONTROLLE, 'Frachtkontrolle']]) {
+  for (const z of liste) {
+    const text = z.teile.map((t) => t.text).join(' ');
+    SATZ[z.id] = `${wo}: ${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+  }
+}
+// In der Rangierschule heißen die Aufgaben b1 … (Sätze u1 …), dazu die Sortieraufgabe
+const titelVon = (id) => SATZ[id] || SATZ['u' + id.slice(1)] || (id === 'sort' ? 'Rangierschule: Züge nach Satzart sortieren' : id);
+const FEHLERART = {
+  umstellprobe: 'Umstellprobe', zaehlen: 'Satzglieder zählen', praedikat: 'Prädikat finden', sonst: 'Satzglied zusammenpacken',
+  aussage: 'Lok im Aussagesatz', 'ja-nein': 'Lok in der Ja/Nein-Frage', nebensatz: 'Lok im Nebensatz', 'w-frage': 'Lok in der W-Frage', aufforderung: 'Lok in der Aufforderung', ausruf: 'Lok im Ausrufesatz',
+};
+const fehlerTitel = (mode, key) => `${GLEIS[mode] || mode}: ${GLIEDER[key]?.name || FEHLERART[key] || key}`;
+let letzteVerwechslung = null;
+function fortschrittMelden() {
+  if (!LS?.fortschritt) return;
+  const offen = ALL_TASKS.find((id) => !state.done[id]);
+  LS.fortschritt({
+    geloest: ALL_TASKS.filter((id) => state.done[id]).length,
+    gesamt: ALL_TASKS.length,
+    sterne: ALL_TASKS.filter((id) => state.stamps[id]).length,
+    sterneMax: ALL_TASKS.length,
+    stand: offen ? titelVon(offen).split(':')[0] : 'Alle Aufgaben gelöst',
+  });
 }
 
 // Lehrkräfte schalten im Konto-Menü alles frei. ?neustart löscht den Fortschritt
@@ -50,6 +81,7 @@ export function isOpen(m, id) {
 }
 
 export function finish(id, stamp) {
+  LS?.geloest?.(id, titelVon(id));
   state.done[id] = true;
   if (stamp) state.stamps[id] = true;
   save();
@@ -58,9 +90,14 @@ export function finish(id, stamp) {
 // Fehler für die Lehrkraft-Übersicht zählen
 export function fehler(mode, key, n = 1) {
   state.err[mode][key] = (state.err[mode][key] || 0) + n;
+  // Die Fehlerart ist die Aufgabe; eine gerade gewählte falsche Plakette ist die Antwort
+  const antwort = letzteVerwechslung && letzteVerwechslung.richtig === key ? letzteVerwechslung.text : '';
+  letzteVerwechslung = null;
+  for (let i = 0; i < n; i++) LS?.falsch?.(`${mode}-${key}`, fehlerTitel(mode, key), antwort);
   save();
 }
 export function verwechslung(richtig, gewaehlt) {
+  letzteVerwechslung = { richtig, text: gewaehlt === 'adv' ? 'Adverbiale Bestimmung' : GLIEDER[gewaehlt]?.name || gewaehlt };
   const k = `${richtig}>${gewaehlt}`;
   state.err.mix[k] = (state.err.mix[k] || 0) + 1;
   save();
@@ -70,3 +107,5 @@ export function addPainted(list) {
   for (const p of list) if (!state.painted.some((q) => q.k === p.k)) state.painted.push(p);
   save();
 }
+
+fortschrittMelden();
