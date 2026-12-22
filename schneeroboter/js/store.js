@@ -19,7 +19,21 @@ export function save() {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
     /* privater Modus: dann eben ohne Speichern */
-  }
+  }  fortschrittMelden();
+}
+
+// Zusammenfassung für die Auswertung der Lehrkräfte (auch gleich beim Öffnen)
+function fortschrittMelden() {
+  const fertig = (i) => (state.stars[i] || 0) > 0 || !!state.skipped[i];
+  const offen = LEVELS.findIndex((_, i) => !fertig(i));
+  const ueber = LEVELS.filter((_, i) => state.skipped[i] && !state.stars[i]).length;
+  window.Lernspiele?.fortschritt?.({
+    geloest: LEVELS.filter((_, i) => (state.stars[i] || 0) > 0).length,
+    gesamt: LEVELS.length,
+    sterne: Object.values(state.stars).reduce((a, b) => a + b, 0),
+    sterneMax: LEVELS.length * 3,
+    stand: (offen < 0 ? 'Alle Level geschafft' : `Level ${LEVELS[offen].number}: ${LEVELS[offen].title}`) + (ueber ? `, ${ueber} übersprungen` : ''),
+  });
 }
 
 // Lehrkräfte schalten im Konto-Menü alles frei. ?neustart löscht den Fortschritt
@@ -44,3 +58,5 @@ export const nextLevel = () => {
   const i = LEVELS.findIndex((_, i) => !isDone(i));
   return i < 0 ? LEVELS.length - 1 : i;
 };
+
+fortschrittMelden();

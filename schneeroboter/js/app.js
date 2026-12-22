@@ -282,15 +282,24 @@ function renderPlay(level) {
       const nx = ev.from.x + dx;
       const ny = ev.from.y + dy;
       const edge = nx < 0 || ny < 0 || nx >= map.w || ny >= map.h;
+      art = edge ? 'Vom Spielfeld gefahren' : 'Gegen eine Tanne gefahren';
       fail(`Autsch. Bei Schritt ${ev.step} ${edge ? 'wollte der Roboter vom Spielfeld fahren' : 'ist der Roboter gegen eine Tanne gefahren'}. Der rot markierte Block ist schuld. Die Spur zeigt, wo er vorher war.`);
     } else if (ev.type === 'win') win();
     else if (ev.type === 'end') {
+      art = ev.left > 0 ? 'Pakete vergessen' : 'Nicht an der Winterstation angekommen';
       if (ev.left > 0) fail(`Das Programm ist zu Ende, aber ${ev.left === 1 ? 'ein Paket fehlt' : ev.left + ' Pakete fehlen'} noch.`);
       else fail('Alle Pakete sind eingesammelt, aber der Roboter steht noch nicht an der Winterstation.');
     }
   }
 
+  // Meldungen für die Auswertung der Lehrkräfte (nur die festen Level, keine eigenen Karten)
+  const LS = window.Lernspiele;
+  const aufgabe = `level-${level.number}`;
+  const aufgabeTitel = `Level ${level.number}: ${level.title}`;
+  let art = '';
   function fail(text) {
+    if (!custom) LS?.falsch?.(aufgabe, aufgabeTitel, art);
+    art = '';
     say(text, 'error');
     stepBtn.disabled = true;
     failures[idx] = (failures[idx] || 0) + 1;
@@ -350,6 +359,7 @@ function renderPlay(level) {
       return;
     }
     const s = starsFor(blocks, level.par);
+    LS?.geloest?.(aufgabe, aufgabeTitel);
     const before = state.stars[idx] || 0;
     const wasEditor = editorUnlocked();
     const wasBonus = bonusUnlocked();
@@ -410,6 +420,7 @@ function renderPlay(level) {
     editor.onChange();
   });
   document.getElementById('skip').addEventListener('click', () => {
+    LS?.falsch?.(aufgabe, aufgabeTitel, 'Übersprungen');
     state.skipped[idx] = true;
     save();
     location.hash = idx < LEVELS.length - 1 ? `#/level/${level.number + 1}` : '#/';

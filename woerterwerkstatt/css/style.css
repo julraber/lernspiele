@@ -326,4 +326,5 @@ html.dunkel .opt[aria-pressed='true'] { color: var(--on-ink); }
 html.dunkel .gap { background: color-mix(in srgb, #fbf8ef 6%, var(--card)); }
 html.dunkel .gap:focus { background: color-mix(in srgb, #fff6d6 20%, var(--card)); }
 
+html.dunkel .group-hint { color: #f0b4ae; }
 /* Ende dunkles Design */

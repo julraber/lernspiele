@@ -200,6 +200,10 @@ function renderClue(h) {
   const word = markedWord(h.text);
   let m1 = 0;
   let m2 = 0;
+  // Meldungen für die Auswertung der Lehrkräfte; die Bonusfrage (Fall) ist eine eigene Aufgabe
+  const LS = window.Lernspiele;
+  const titel = `Hinweis ${n + 1}: ${h.text.replace(/[[\]]/g, '')}`;
+  const falsch = (antwort) => LS?.falsch?.(h.id, titel, antwort);
   let shown = false;
   let picked = null;
   let phase = 1;
@@ -325,6 +329,7 @@ function renderClue(h) {
         hint.hidden = ok;
         if (!ok) {
           wrong++;
+          falsch(`Pronomenart: ${art}`);
           hint.textContent = HINT_ART[art];
         }
       }
@@ -340,6 +345,7 @@ function renderClue(h) {
         stage.mark(picked, ok ? 'ok' : 'bad');
         if (!ok) {
           wrong++;
+          falsch(`Bezug: ${REF_NAMES[picked] || picked}`);
           hint.textContent = h.refHint || HINT_REF[h.art];
         }
       }
@@ -376,6 +382,7 @@ function renderClue(h) {
     if (!chosen2) return msg('#msg2', 'info', 'Wähle ein Wort für die Lücke.');
     if (chosen2 !== h.answer) {
       m2++;
+      falsch(`Lücke: ${chosen2}`);
       $('#slot').className = 'slot filled bad';
       $('#choices').classList.add('bad');
       if (m2 >= 2) $('#reveal').hidden = false;
@@ -399,6 +406,7 @@ function renderClue(h) {
   function solved2() {
     phase = 3;
     earned = 1 + (m1 ? 0 : 1) + (m2 || shown ? 0 : 1);
+    LS?.geloest?.(h.id, titel);
     finish(h.id, earned);
     renderNav('clue');
     $('#check2').hidden = true;
@@ -436,12 +444,14 @@ function renderClue(h) {
     if (!v) return msg('#msg3', 'info', 'Wähle einen Fall.');
     if (v !== h.fall) {
       bonusWrong = true;
+      LS?.falsch?.(`${h.id}-fall`, `${titel} (Fall)`, `Fall: ${v}`);
       gFall.classList.add('bad');
       toggleProbe(true);
       return msg('#msg3', 'bad', 'Noch nicht. Mach die Maskulinprobe: Welcher Artikel steht dort?');
     }
     gFall.classList.remove('bad');
     gFall.classList.add('ok');
+    LS?.geloest?.(`${h.id}-fall`, `${titel} (Fall)`);
     let text;
     if (!bonusWrong) {
       const had = hasLupe(h.id);

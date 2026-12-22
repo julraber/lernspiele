@@ -19,7 +19,19 @@ export function save() {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
     /* privater Modus: dann eben ohne Speichern */
-  }
+  }  fortschrittMelden();
+}
+
+// Zusammenfassung für die Auswertung der Lehrkräfte (auch gleich beim Öffnen)
+function fortschrittMelden() {
+  const offen = CLUES.findIndex((h) => !state.done[h.id]);
+  window.Lernspiele?.fortschritt?.({
+    geloest: CLUES.filter((h) => state.done[h.id]).length,
+    gesamt: CLUES.length,
+    sterne: Object.values(state.done).reduce((a, b) => a + b, 0),
+    sterneMax: CLUES.length * 3,
+    stand: offen < 0 ? 'Alle Hinweise gelöst' : `Hinweis ${offen + 1}`,
+  });
 }
 
 // Lehrkräfte schalten im Konto-Menü alles frei. ?neustart löscht den Fortschritt
@@ -88,3 +100,5 @@ export function rank() {
     world: false,
   };
 }
+
+fortschrittMelden();

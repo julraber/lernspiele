@@ -123,6 +123,10 @@ function renderScene(s) {
   let mistakes2 = 0;
   let shown = false;
   let picked = null;
+  // Meldungen für die Auswertung der Lehrkräfte
+  const LS = window.Lernspiele;
+  const titel = `${s.chapter.title} ${s.si + 1}: ${s.sentence.replace(/[[\]]/g, '')}`;
+  const falsch = (antwort) => LS?.falsch?.(s.id, titel, antwort);
   let floors = s.build ? s.build.min : 0;
   let phase = 1;
 
@@ -218,6 +222,7 @@ function renderScene(s) {
       h.hidden = right;
       if (!right) {
         wrong++;
+        falsch(`${a.label}: ${chosen}`);
         h.textContent = HINTS[a.label] || '';
         if (a.type === 'ref') stage.mark(picked, 'bad');
       } else if (a.type === 'ref') stage.mark(picked, 'ok');
@@ -323,6 +328,7 @@ function renderScene(s) {
     if (kind === 'gap' || kind === 'build') {
       if (kind === 'build' && floors < s.build.need) {
         mistakes2++;
+        falsch();
         return msg('#msg2', 'bad', 'Der rote Turm ist noch nicht höher als der grüne. Bau weiter.');
       }
       const inputs = [...w.querySelectorAll('.gap')];
@@ -339,8 +345,10 @@ function renderScene(s) {
         inp.classList.toggle('bad', !ok);
         inp.classList.toggle('ok', ok);
       });
+      // Freitext in den Lücken: nur zählen, nicht den Text melden
       if (wrong) {
         mistakes2++;
+        falsch();
         if (mistakes2 >= 2) view.querySelector('#reveal').hidden = false;
         return msg('#msg2', 'bad', caseOnly ? 'Fast. Achte auf die Groß- und Kleinschreibung.' : `Noch nicht ganz. ${s.hint}`);
       }
@@ -350,10 +358,14 @@ function renderScene(s) {
       if (groups.some((g) => !g.querySelector('[aria-pressed="true"]'))) return msg('#msg2', 'info', kind === 'towers' ? 'Wähle für jeden Turm eine Form.' : 'Sortiere jedes Wort ein.');
       let wrong = 0;
       groups.forEach((g) => {
-        const ok = g.querySelector('[aria-pressed="true"]').dataset.v === want(g);
+        const gewaehlt = g.querySelector('[aria-pressed="true"]').dataset.v;
+        const ok = gewaehlt === want(g);
         g.classList.toggle('bad', !ok);
         g.classList.toggle('ok', ok);
-        if (!ok) wrong++;
+        if (!ok) {
+          wrong++;
+          falsch(`${kind === 'towers' ? g.dataset.t : g.dataset.w}: ${gewaehlt}`);
+        }
       });
       if (wrong) {
         mistakes2++;
@@ -391,6 +403,7 @@ function renderScene(s) {
   function success() {
     phase = 3;
     const earned = 1 + (mistakes1 ? 0 : 1) + (mistakes2 || shown ? 0 : 1);
+    LS?.geloest?.(s.id, titel);
     finish(s.id, earned);
     renderNav('scene');
     view.querySelector('#check2').hidden = true;

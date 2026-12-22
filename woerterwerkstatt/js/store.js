@@ -20,6 +20,19 @@ export function save() {
   } catch {
     /* privater Modus: dann eben ohne Speichern */
   }
+  fortschrittMelden();
+}
+
+// Zusammenfassung für die Auswertung der Lehrkräfte (auch gleich beim Öffnen)
+function fortschrittMelden() {
+  const offen = SCENES.find((x) => !state.done[x.id]);
+  window.Lernspiele?.fortschritt?.({
+    geloest: SCENES.filter((x) => state.done[x.id]).length,
+    gesamt: SCENES.length,
+    sterne: Object.values(state.done).reduce((a, b) => a + b, 0),
+    sterneMax: SCENES.length * 3,
+    stand: offen ? `${offen.chapter.title}, Szene ${offen.si + 1}` : 'Alle Szenen gelöst',
+  });
 }
 
 // Lehrkräfte schalten im Konto-Menü alles frei. ?neustart löscht den Fortschritt
@@ -52,3 +65,5 @@ export function isUnlocked(scene) {
 export const nextScene = () => SCENES.find((s) => !isDone(s.id)) || null;
 export const chapterDone = (ci) => CHAPTERS[ci].scenes.every((s) => isDone(s.id));
 export const baukastenOpen = () => state.teacher || chapterDone(1);
+
+fortschrittMelden();
