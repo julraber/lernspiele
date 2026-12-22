@@ -106,7 +106,8 @@ export function einbauen(doc, hub = hubFinden()) {
     kontoBtn.hidden = !k;
     if (!k) return;
     const name = k.art === 'lehrkraft' ? k.anzeigename : k.name;
-    kontoBtn.innerHTML = `${icon('person')}<span class="ls-name">${esc(name)}</span>${icon('runter', 14)}`;
+    // Die Figur erscheint nur, wenn auf schmalen Bildschirmen der Name wegfällt
+    kontoBtn.innerHTML = `<span class="ls-figur">${icon('person')}</span><span class="ls-name"><span class="ls-vorsatz">Angemeldet als </span>${esc(name)}</span>${icon('runter', 14)}`;
     kontoBtn.setAttribute('aria-label', `Konto von ${name}, Menü öffnen`);
   };
   kontoZeigen();

@@ -14,7 +14,11 @@
 .ls-btn .ic { display: block; flex: none; }
 .ls-icon { width: 36px; padding: 0; }
 .ls-musik.ls-aus { opacity: 0.6; }
-.ls-konto { max-width: 220px; }
+.ls-konto { max-width: 320px; }
+.ls-konto .ls-figur { display: none; }
+.ls-vorsatz { opacity: 0.7; font-weight: 400; }
+/* In den Spielen ist die Leiste voll: dort nur der Name */
+.ls-eingebettet .ls-vorsatz { display: none; }
 .ls-konto .ls-name { overflow: hidden; text-overflow: ellipsis; }
 .ls-konto[aria-expanded='true'] { background: color-mix(in srgb, currentColor 10%, transparent); opacity: 1; }
 .ls-zurueck { margin-left: auto; }
@@ -78,7 +82,8 @@
   .ls-eingebettet .topbar .ls-zurueck span { display: none; }
 }
 @media (max-width: 860px) {
-  .ls-zurueck span, .ls-konto .ls-name, .ls-konto .ic:last-child { display: none; }
+  .ls-zurueck span, .ls-konto .ls-name, .ls-konto > .ic:last-child { display: none; }
+  .ls-konto .ls-figur { display: block; }
   .ls-zurueck, .ls-konto { width: 36px; padding: 0; }
   .ls-leiste { margin-left: 4px; gap: 2px; }
 }

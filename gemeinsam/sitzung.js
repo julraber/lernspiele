@@ -41,8 +41,8 @@ export function kontoAktualisieren(k) {
 // Spielstände liegen pro Konto getrennt: satzbahnhof-v1@s12 (Kind 12) oder @l3 (Lehrkraft 3)
 export const kontoZeichen = (k = konto()) => (k ? `${k.art === 'lehrkraft' ? 'l' : 's'}${k.id}` : 'gast');
 
-export async function anfrage(pfad, { methode = 'GET', daten, token, keepalive = false } = {}) {
-  const kopf = { Accept: 'application/json' };
+export async function anfrage(pfad, { methode = 'GET', daten, token, keepalive = false, zusatz = {} } = {}) {
+  const kopf = { Accept: 'application/json', ...zusatz };
   if (daten !== undefined) kopf['Content-Type'] = 'application/json';
   const t = token === undefined ? sitzung()?.token : token;
   if (t) kopf.Authorization = `Bearer ${t}`;

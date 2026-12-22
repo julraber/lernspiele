@@ -530,7 +530,13 @@ async function lehrkraftAnmelden(env, request, d) {
 }
 
 // Klasse, zu der die Lehrkraft gehört
-async function meineKlasse(env, ich, id) {
+// Im Admin-Modus (Kopfzeile X-Admin-Modus) dürfen Admins jede Klasse öffnen, ohne ihr beizutreten
+async function meineKlasse(env, ich, id, adminModus = false) {
+  if (adminModus && ich.ist_admin && id) {
+    const k = await env.DB.prepare('SELECT * FROM klassen WHERE id = ?').bind(id).first();
+    if (!k) fehler(404, 'Diese Klasse gibt es nicht.');
+    return k;
+  }
   const k = id ? await env.DB.prepare(
     'SELECT k.* FROM klassen k JOIN klasse_lehrkraefte kl ON kl.klasse_id = k.id WHERE k.id = ? AND kl.lehrkraft_id = ?',
   ).bind(id, ich.id).first() : null;
@@ -605,6 +611,8 @@ async function klassenUebersicht(env, ich) {
   return {
     schuljahr: `${schuljahrEnde() - 1}/${String(schuljahrEnde()).slice(2)}`,
     meine: alle.filter((k) => k.ichDabei),
+    // für den Admin-Modus: wirklich alle Klassen, auch archivierte
+    ...(ich.ist_admin ? { verwaltung: alle } : {}),
     // zum Beitreten: alle laufenden Klassen, auch ohne Lehrkraft
     alle: alle.filter((k) => !k.archiv),
   };
@@ -831,7 +839,9 @@ async function verteilen(request, env, teile) {
         return json(await klasseGanz(env, k, ich));
       }
 
-      const klasse = await meineKlasse(env, ich, id);
+      const adminModus = !!ich.ist_admin && request.headers.get('X-Admin-Modus') === '1';
+      const klasse = await meineKlasse(env, ich, id, adminModus);
+      const dabei = !!(await env.DB.prepare('SELECT 1 FROM klasse_lehrkraefte WHERE klasse_id = ? AND lehrkraft_id = ?').bind(id, ich.id).first());
       const anzahlLk = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM klasse_lehrkraefte WHERE klasse_id = ?').bind(id).first()).n;
 
       if (e === 'austreten' && m === 'POST') {
@@ -842,6 +852,7 @@ async function verteilen(request, env, teile) {
       if (!e) {
         if (m === 'GET') return json(await klasseGanz(env, klasse, ich));
         if (m === 'DELETE') {
+          if (!dabei) fehler(403, 'Löschen kann nur eine Lehrkraft, die zur Klasse gehört. Tritt ihr dafür zuerst bei.');
           if ((await anzahlLk()) > 1) fehler(400, 'Zu dieser Klasse gehören noch andere Lehrkräfte. Löschen geht erst, wenn du die letzte bist. Du kannst stattdessen austreten.');
           await meldungenLoeschen(env, 'schueler_id IN (SELECT id FROM schueler WHERE klasse_id = ?)', id);
           await env.DB.batch([

@@ -31,9 +31,30 @@ let ich = konto();
 // Zuletzt erzeugte Karten mit PINs. Sie bleiben nur, bis die Seite verlassen wird.
 let karten = null;
 
+// Admin-Modus: Admins sehen alle Klassen und können sie öffnen, ohne beizutreten
+const ADMIN_SCHLUESSEL = 'lk-admin-modus';
+const adminModus = () => {
+  try {
+    return !!ich?.admin && localStorage.getItem(ADMIN_SCHLUESSEL) === '1';
+  } catch {
+    return false;
+  }
+};
+const adminSchalter = () => (ich?.admin ? `
+  <label class="switch admin-schalter"><input type="checkbox" role="switch" id="admin-modus" ${adminModus() ? 'checked' : ''}><span>Admin-Modus</span></label>` : '');
+function adminSchalterAnbinden() {
+  $('#admin-modus')?.addEventListener('change', (e) => {
+    try {
+      localStorage.setItem(ADMIN_SCHLUESSEL, e.target.checked ? '1' : '0');
+    } catch { /* privater Modus */ }
+    toast(e.target.checked ? 'Admin-Modus an: du siehst alle Klassen' : 'Admin-Modus aus');
+    route();
+  });
+}
+
 async function api(pfad, methode = 'GET', daten) {
   try {
-    return await anfrage(pfad, { methode, daten });
+    return await anfrage(pfad, { methode, daten, zusatz: adminModus() ? { 'X-Admin-Modus': '1' } : {} });
   } catch (err) {
     if (err.status === 401) hub?.abmelden();
     throw err;
@@ -69,7 +90,7 @@ function frage(titel, text, knopf = 'Ja', gefaehrlich = true) {
 const hinweis = (text, art = 'info') => (text ? `<p class="note note-${art}">${text}</p>` : '');
 const laedt = (text = 'Wird geladen') => (view.innerHTML = `<p class="muted center">${text}</p>`);
 const fehlerSeite = (err, zurueck = true) => {
-  view.innerHTML = `${zurueck ? `<a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck')}Meine Klassen</a>` : ''}${hinweis(esc(err.message), 'warn')}`;
+  view.innerHTML = `${zurueck ? `<a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck')}${adminModus() ? 'Alle Klassen' : 'Meine Klassen'}</a>` : ''}${hinweis(esc(err.message), 'warn')}`;
 };
 
 function formFehler(form, err) {
@@ -132,6 +153,8 @@ async function klassenListe(zuAllen) {
     return fehlerSeite(err, false);
   }
   const andere = d.alle.filter((k) => !k.ichDabei);
+  const admin = adminModus() && d.verwaltung;
+  const liste = admin ? d.verwaltung : d.meine;
   const zeile = (k) => `
     <a class="class-row" href="#/klasse/${k.id}">
       <span class="class-name">${esc(k.anzeige)}${k.archiv ? ' <span class="tag">Archiv</span>' : ''}</span>
@@ -151,12 +174,15 @@ async function klassenListe(zuAllen) {
     <section>
       <div class="page-head">
         <div>
-          <h1>Meine Klassen</h1>
-          <p class="lead">Schuljahr ${esc(d.schuljahr)}. Am 1. August zählen die Klassen von selbst eine Stufe weiter.</p>
+          <h1>${admin ? 'Alle Klassen' : 'Meine Klassen'}</h1>
+          <p class="lead">${admin ? 'Admin-Modus: alle Klassen der Schule, auch archivierte. Du kannst jede öffnen, ohne beizutreten.' : `Schuljahr ${esc(d.schuljahr)}. Am 1. August zählen die Klassen von selbst eine Stufe weiter.`}</p>
         </div>
-        <a class="btn btn-primary btn-lg" href="#/neu">${icon('plus', 18)}Klasse oder Kurs anlegen</a>
+        <div class="head-actions">
+          ${adminSchalter()}
+          <a class="btn btn-primary btn-lg" href="#/neu">${icon('plus', 18)}Klasse oder Kurs anlegen</a>
+        </div>
       </div>
-      ${d.meine.length ? `<div class="class-list">${d.meine.map(zeile).join('')}</div>` : `
+      ${liste.length ? `<div class="class-list">${liste.map(zeile).join('')}</div>` : admin ? '<p class="muted">Es gibt noch keine Klassen.</p>' : `
         <ol class="steps">
           <li><b>Klasse anlegen oder beitreten</b><span>Gibt es die Klasse schon, trittst du ihr bei. Sonst legst du sie mit den Spitznamen der Kinder an.</span></li>
           <li><b>Spiele freischalten</b><span>Die Kinder sehen nur die Spiele, die für ihre Klasse freigeschaltet sind.</span></li>
@@ -182,6 +208,7 @@ async function klassenListe(zuAllen) {
             </div>`).join('')}
         </div>`).join('') : '<p class="muted">Gerade gibt es keine weiteren Klassen.</p>'}
     </section>`;
+  adminSchalterAnbinden();
   if (zuAllen) $('#beitreten').scrollIntoView({ block: 'start' });
   view.querySelectorAll('[data-beitreten]').forEach((b) => b.addEventListener('click', () => beitreten(Number(b.dataset.beitreten), b.dataset.name)));
 }
@@ -201,7 +228,7 @@ async function beitreten(id, name) {
 function neueKlasseSeite() {
   view.innerHTML = `
     <section class="narrow wide">
-      <a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck')}Meine Klassen</a>
+      <a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck')}${adminModus() ? 'Alle Klassen' : 'Meine Klassen'}</a>
       <h1>Klasse oder Kurs anlegen</h1>
       <form id="neu" class="form" autocomplete="off">
         <label>Name<input name="name" maxlength="30" placeholder="z. B. 6.2, 6b oder De eA 1" required>
@@ -318,7 +345,7 @@ async function klassenSeite(id) {
 
   view.innerHTML = `
     <section>
-      <a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck')}Meine Klassen</a>
+      <a class="btn btn-quiet btn-sm back" href="#/klassen">${icon('zurueck')}${adminModus() ? 'Alle Klassen' : 'Meine Klassen'}</a>
       <div class="page-head">
         <div>
           <h1>${esc(klasseTitel(klasse))}</h1>
@@ -327,6 +354,7 @@ async function klassenSeite(id) {
         </div>
         <div class="code-box"><span>Klassencode</span><b>${esc(codeAnzeige(klasse.code))}</b></div>
       </div>
+      ${!klasse.ichDabei ? hinweis('Admin-Modus: Du gehörst nicht zu dieser Klasse und siehst sie nur als Admin. Löschen kann sie nur eine Lehrkraft der Klasse.', 'info') : ''}
       ${klasse.archiv ? hinweis('Diese Klasse hat ihr Abitur gemacht und ist archiviert. Die Kinder können sich nicht mehr anmelden. Ein Jahr nach dem Abitur wird sie automatisch gelöscht.', 'warn') : ''}
 
       ${schueler.length ? `<a class="feedback-row fs-link" href="#/klasse/${id}/fortschritt">
@@ -642,7 +670,7 @@ async function fortschrittSeite(id, kindId) {
             <p class="muted">${kind ? 'Wo es gehakt hat und was gewählt wurde.' : 'Wie weit jedes Kind ist. Ein Klick auf den Namen zeigt alle Spiele des Kindes.'}</p>
           </div>
           <div class="stats-filter">
-            <label><span class="sr">Spiel</span><select id="fs-spiel">${spiele.map((n) => `<option value="${esc(n)}" ${n === spiel ? 'selected' : ''}>${esc(titelVon(n))}</option>`).join('')}</select></label>
+            <label ${spiele.length ? '' : 'hidden'}><span class="sr">Spiel</span><select id="fs-spiel">${spiele.map((n) => `<option value="${esc(n)}" ${n === spiel ? 'selected' : ''}>${esc(titelVon(n))}</option>`).join('')}</select></label>
             <label><span class="sr">Wer</span><select id="fs-wer"><option value="">Ganze Klasse</option>${kinder.map((x) => `<option value="${x.id}" ${kind?.id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
           </div>
         </div>
@@ -1184,7 +1212,7 @@ async function rueckmeldungenSeite() {
   try {
     [antworten, klassen] = await Promise.all([
       api('/lektorat/antworten').then((r) => r.antworten || []),
-      api('/lehrkraft/klassen').then((r) => (r.meine || []).filter((k) => !k.archiv)),
+      api('/lehrkraft/klassen').then((r) => (adminModus() && r.verwaltung ? r.verwaltung : (r.meine || []).filter((k) => !k.archiv))),
     ]);
   } catch (err) {
     return fehlerSeite(err, false);
@@ -1213,8 +1241,9 @@ async function rueckmeldungenSeite() {
       <div class="page-head">
         <div>
           <h1>Rückmeldungen aus den Spielen</h1>
-          <p class="lead">Was die Spiele über Fehler und unbekannte Antworten melden, gesammelt an einer Stelle.</p>
+          <p class="lead">Was die Spiele über Fehler und unbekannte Antworten melden, gesammelt an einer Stelle.${adminModus() ? ' Admin-Modus: alle Klassen der Schule.' : ''}</p>
         </div>
+        ${adminSchalter()}
       </div>
 
       <a class="feedback-row" href="#/rueckmeldungen/lektorat">
@@ -1230,7 +1259,7 @@ async function rueckmeldungenSeite() {
       <section class="card-form">
         <div class="section-head">
           <h2>${esc(titel('einmaleins'))}: Fehler je Klasse</h2>
-          <p class="muted">Letzte ${TAGE} Tage, nur deine Klassen. Die Auswertung je Kind steht in der Klasse.</p>
+          <p class="muted">Letzte ${TAGE} Tage, ${adminModus() ? 'alle Klassen' : 'nur deine Klassen'}. Die Auswertung je Kind steht in der Klasse.</p>
         </div>
         ${mitDaten.length ? `
           <table class="table">
@@ -1242,7 +1271,7 @@ async function rueckmeldungenSeite() {
               <td class="num">${(e.fehler / e.aufgaben * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })}</td>
               <td class="row-actions"><a class="btn btn-sm" href="#/klasse/${e.k.id}" data-auswertung>Auswertung</a></td>
             </tr>`).join('')}</tbody>
-          </table>` : `<p class="muted">${klassen.length ? 'In deinen Klassen wurde in den letzten 14 Tagen nicht am 1x1 geübt.' : 'Du gehörst noch zu keiner Klasse.'}</p>`}
+          </table>` : `<p class="muted">${klassen.length ? (adminModus() ? 'In keiner Klasse wurde in den letzten 14 Tagen am 1x1 geübt.' : 'In deinen Klassen wurde in den letzten 14 Tagen nicht am 1x1 geübt.') : 'Du gehörst noch zu keiner Klasse.'}</p>`}
       </section>
 
       <section class="card-form">
@@ -1254,6 +1283,7 @@ async function rueckmeldungenSeite() {
       </section>
     </section>`;
   view.querySelectorAll('[data-auswertung]').forEach((a) => a.addEventListener('click', () => sessionStorage.setItem('lk-zur-auswertung', '1')));
+  adminSchalterAnbinden();
 }
 
 // ----- Oberstufenlektorat: unbekannte Antworten aus „Was passt zusammen?“
