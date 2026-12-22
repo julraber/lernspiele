@@ -22,6 +22,8 @@
 .ls-konto .ls-name { overflow: hidden; text-overflow: ellipsis; }
 .ls-konto[aria-expanded='true'] { background: color-mix(in srgb, currentColor 10%, transparent); opacity: 1; }
 .ls-zurueck { margin-left: auto; }
+.ls-leiste.ls-mit-zurueck { margin-left: auto; }
+.ls-mit-zurueck .ls-zurueck { margin: 0 4px 0 0; }
 /* Die Spiele schieben ihre Zähler mit margin-left: auto nach rechts. Steht „Alle Lernspiele“ davor, darf es nicht auch noch schieben. */
 .ls-eingebettet .topbar .ls-zurueck ~ .totals,
 .ls-eingebettet .topbar .ls-zurueck ~ .star-total { margin-left: 0; }

@@ -48,7 +48,13 @@ export function inSpiel(doc = document) {
   if (alt) alt.after(zurueck);
   else ort.prepend(zurueck);
 
-  ort.append(einbauen(doc, hub));
+  const box = einbauen(doc, hub);
+  ort.append(box);
+  // Steht nichts dazwischen, rückt „Alle Lernspiele“ direkt an den Musik-Knopf statt mit dem großen Abstand der Leiste
+  if (zurueck.nextElementSibling === box) {
+    box.prepend(zurueck);
+    box.classList.add('ls-mit-zurueck');
+  }
 }
 
 // Musik-Knopf und Konto-Menü bauen

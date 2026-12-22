@@ -280,7 +280,8 @@ a.class-row:hover { background: var(--raised); }
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
 
-.head-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Eigene Zeile unter der Überschrift: Knopf links, Admin-Schalter rechts bündig mit der Liste */
+.head-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; flex: 1 0 100%; }
 .admin-schalter { flex: none; color: var(--text-2); font-size: 14px; font-weight: 500; }
 
 /* ---------- Fortschritt und Fehler */

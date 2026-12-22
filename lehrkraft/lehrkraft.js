@@ -178,8 +178,8 @@ async function klassenListe(zuAllen) {
           <p class="lead">${admin ? 'Admin-Modus: alle Klassen der Schule, auch archivierte. Du kannst jede öffnen, ohne beizutreten.' : `Schuljahr ${esc(d.schuljahr)}. Am 1. August zählen die Klassen von selbst eine Stufe weiter.`}</p>
         </div>
         <div class="head-actions">
-          ${adminSchalter()}
           <a class="btn btn-primary btn-lg" href="#/neu">${icon('plus', 18)}Klasse oder Kurs anlegen</a>
+          ${adminSchalter()}
         </div>
       </div>
       ${liste.length ? `<div class="class-list">${liste.map(zeile).join('')}</div>` : admin ? '<p class="muted">Es gibt noch keine Klassen.</p>' : `

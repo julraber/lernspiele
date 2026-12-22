@@ -673,8 +673,9 @@ $('#close').addEventListener('click', closeGame);
 $('#zu-klassen').addEventListener('click', () => oeffnePfad('lehrkraft/#/klassen'));
 
 // ---------- Hintergrundmusik ----------
-const MKEY = 'lernspiele-musik';
-let musik = { an: true, lautstaerke: Number(MUSIK.lautstaerke) || 0.3 };
+// Neuer Schlüssel: Die Musik startet bei allen einmal ausgeschaltet, danach merkt sich der Browser die Wahl
+const MKEY = 'lernspiele-musik-2';
+let musik = { an: false, lautstaerke: Number(MUSIK.lautstaerke) || 0.3 };
 try {
   musik = { ...musik, ...JSON.parse(localStorage.getItem(MKEY)) };
 } catch {}
@@ -872,7 +873,6 @@ function anmeldungFertig() {
   setTimeout(() => (login.hidden = true), 220);
   document.body.style.overflow = '';
   if (location.hash === '#lehrkraft') history.replaceState(null, '', location.pathname + location.search);
-  musik.an = musik.an !== false;
   playIfWanted();
   musikMelden();
   startBlink();
