@@ -7,6 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script src="/gemeinsam/thema.js"></script>
 <script src="/spiele.js"></script>
+<script src="/musik.js"></script>
 <script>
 /* ==========================================================================
    HIER BEARBEITEN: Texte der Startseite und Musik.
@@ -22,13 +23,11 @@ const SEITE = {
   textKind: 'Diese Spiele hat deine Lehrkraft für deine Klasse freigeschaltet. Du machst immer dort weiter, wo du aufgehört hast.',
 };
 
-/* Hintergrundmusik: die Lieder in den Ordner "musik" legen und hier eintragen.
-   Sie laufen nacheinander und danach wieder von vorn. Fehlt eine Datei, wird sie übersprungen. */
+/* Hintergrundmusik: Jeder Unterordner von "musik" ist ein Sender im Player oben in der Leiste,
+   der Ordnername ist der angezeigte Name (zum Beispiel musik/Klassik/). Die Lieder darin laufen nacheinander
+   und danach wieder von vorn. Die Liste baut Cloudflare bei jeder Veröffentlichung (musik.js), hier ist nichts einzutragen. */
 const MUSIK = {
-  dateien: [
-    'musik/cozy-learning-groove-1.mp3',
-    'musik/cozy-learning-groove-2.mp3',
-  ],
+  sender: Array.isArray(window.LERNSPIELE_MUSIK) ? window.LERNSPIELE_MUSIK : [],
   lautstaerke: 0.3,                    // Startlautstärke: 0 = aus, 1 = volle Lautstärke
 };
 
@@ -683,8 +682,13 @@ const audio = new Audio();
 audio.loop = false;
 audio.preload = 'auto';
 audio.volume = Math.min(1, Math.max(0, musik.lautstaerke));
-const lieder = [].concat(MUSIK.dateien || [], MUSIK.datei || []).filter(Boolean);
-let musikDa = lieder.length > 0;
+// Sender aus MUSIK; ältere Einträge mit nur "dateien" werden ein Sender namens "Musik"
+const alleSender = (Array.isArray(MUSIK.sender) ? MUSIK.sender : [{ name: 'Musik', dateien: [].concat(MUSIK.dateien || [], MUSIK.datei || []) }])
+  .map((x) => ({ name: String(x.name || 'Musik'), dateien: [].concat(x.dateien || []).filter(Boolean) }))
+  .filter((x) => x.dateien.length);
+const kaputteDateien = new Set();
+const senderListe = () => alleSender.filter((x) => x.dateien.some((d) => !kaputteDateien.has(d)));
+let musikDa = senderListe().length > 0;
 const beobachter = new Set();
 function musikMelden() {
   for (const fn of [...beobachter]) {
@@ -719,24 +723,59 @@ function musikSchalten(an) {
 ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => {
   if (!e.target.closest?.('.ls-musik')) playIfWanted();
 }, { capture: true }));
+let sender = Math.max(0, senderListe().findIndex((x) => x.name === musik.sender));
 let lied = 0;
-let kaputt = 0;
-function naechstes() {
-  lied = (lied + 1) % lieder.length;
-  audio.src = lieder[lied];
+const aktSender = () => senderListe()[sender] || senderListe()[0];
+function liedLaden() {
+  const x = aktSender();
+  if (!x) return;
+  const offen = x.dateien.filter((d) => !kaputteDateien.has(d));
+  audio.src = offen[lied % offen.length];
   playIfWanted();
 }
+function naechstes() {
+  lied++;
+  liedLaden();
+}
+function senderWechseln(schritt) {
+  const liste = senderListe();
+  if (!liste.length) return;
+  sender = (sender + schritt + liste.length) % liste.length;
+  lied = 0;
+  musik.sender = liste[sender].name;
+  // Wer einen Sender wählt, will ihn hören
+  musik.an = true;
+  if (audio.volume === 0) audio.volume = musik.lautstaerke = 0.3;
+  saveMusic();
+  liedLaden();
+  musikMelden();
+}
 audio.addEventListener('ended', naechstes);
-audio.addEventListener('playing', () => (kaputt = 0));
 audio.addEventListener('error', () => {
-  kaputt++;
-  if (kaputt >= lieder.length) {
+  const datei = (aktSender()?.dateien || []).find((d) => new URL(d, location.href).href === audio.src);
+  if (!datei) return;
+  const vorher = aktSender()?.name;
+  kaputteDateien.add(datei);
+  const liste = senderListe();
+  if (!liste.length) {
     musikDa = false;
     musikMelden();
-  } else naechstes();
+    return;
+  }
+  // Ist der ganze Sender ausgefallen, weiter zum nächsten
+  const neu = liste.findIndex((x) => x.name === vorher);
+  if (neu < 0) {
+    sender = sender % liste.length;
+    lied = 0;
+    musikMelden();
+  } else sender = neu;
+  liedLaden();
 });
 audio.addEventListener('canplay', playIfWanted, { once: true });
-if (lieder.length) audio.src = lieder[0];
+if (musikDa) {
+  const x = aktSender();
+  audio.src = x.dateien[0];
+}
 
 // ---------- Helles und dunkles Design: Wechsel als schräger Wisch von oben rechts ----------
 const T = window.LernspieleThema;
@@ -783,6 +822,9 @@ window.Lernspiele = {
   musik: {
     vorhanden: () => musikDa,
     an: musikAn,
+    sender: () => senderListe().map((x) => x.name),
+    aktuellerSender: () => aktSender()?.name || '',
+    senderWechseln,
     umschalten: () => musikSchalten(!musikAn()),
     lautstaerke: () => audio.volume,
     setzeLautstaerke(v) {

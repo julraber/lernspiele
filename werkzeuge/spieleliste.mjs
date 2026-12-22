@@ -1,4 +1,5 @@
-// Baut aus den spiel.json-Dateien aller Spielordner die Datei spiele.js für die Startseite.
+// Baut aus den spiel.json-Dateien aller Spielordner die Datei spiele.js für die Startseite
+// und aus den Unterordnern von musik/ die Datei musik.js (jeder Ordner ist ein Sender im Musik-Player).
 // Läuft bei jeder Veröffentlichung automatisch bei Cloudflare (Build-Befehl: node werkzeuge/spieleliste.mjs).
 // Ein neues Spiel braucht also nur seinen Ordner mit index.html und spiel.json, die Startseite bleibt unverändert.
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -48,5 +49,27 @@ const inhalt = `// Automatisch erzeugt von werkzeuge/spieleliste.mjs aus den spi
 window.LERNSPIELE_SPIELE = ${JSON.stringify(spiele, null, 2)};
 `;
 writeFileSync(join(wurzel, 'spiele.js'), inhalt);
-for (const w of warnungen) console.warn(`Achtung: ${w}`);
 console.log(`spiele.js geschrieben: ${spiele.length} Spiele (${spiele.map((s) => s.ordner).join(', ')})`);
+
+// ---------- Musik: jeder Unterordner von musik/ ist ein Sender, sein Name steht im Player ----------
+const MUSIK_ORDNER = join(wurzel, 'musik');
+const ENDUNGEN = /\.(mp3|m4a|aac|ogg|oga|opus|wav)$/i;
+const sender = [];
+if (existsSync(MUSIK_ORDNER)) {
+  for (const name of readdirSync(MUSIK_ORDNER).sort((a, b) => a.localeCompare(b, 'de'))) {
+    if (name.startsWith('.') || name.startsWith('_')) continue;
+    const pfad = join(MUSIK_ORDNER, name);
+    if (!statSync(pfad).isDirectory()) continue;
+    const dateien = readdirSync(pfad)
+      .filter((d) => !d.startsWith('.') && ENDUNGEN.test(d))
+      .sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))
+      .map((d) => `musik/${encodeURIComponent(name)}/${encodeURIComponent(d)}`);
+    if (dateien.length) sender.push({ name: name.normalize('NFC'), dateien });
+    else warnungen.push(`musik/${name}/ enthält keine Musikdateien und wird übersprungen`);
+  }
+}
+writeFileSync(join(wurzel, 'musik.js'), `// Automatisch erzeugt von werkzeuge/spieleliste.mjs aus den Unterordnern von musik/. Nicht von Hand bearbeiten.
+window.LERNSPIELE_MUSIK = ${JSON.stringify(sender, null, 2)};
+`);
+console.log(`musik.js geschrieben: ${sender.length} Sender (${sender.map((x) => `${x.name}: ${x.dateien.length}`).join(', ')})`);
+for (const w of warnungen) console.warn(`Achtung: ${w}`);
