@@ -1,0 +1,14 @@
+{
+  "titel": "Schneeroboter",
+  "beschreibung": "Programmiere einen Roboter, der Pakete durch Schnee und Glatteis zur Winterstation bringt. Mit Wiederholungen, Fehlersuche und eigenem Kartenbauer.",
+  "fach": "MBI",
+  "klassen": [
+    5,
+    6
+  ],
+  "dauer": "45 Min",
+  "bild": "vorschau.svg",
+  "symbol": "roboter",
+  "reihenfolge": 10,
+  "sichtbar": true
+}
