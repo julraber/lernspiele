@@ -900,3 +900,60 @@ dialog.vollbild::backdrop { background: var(--desk); }
 .lk-tabelle .zahl { font-variant-numeric: tabular-nums; }
 .lk-status { margin-top: 16px; }
 code { font-size: 0.92em; background: var(--bg2); padding: 1px 5px; border-radius: 4px; }
+
+/* Dunkles Design: nur Flächen und Schrift, Bilder und Spielinhalte bleiben wie sie sind */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #15181b;
+  --bg2: #22262b;
+  --card: #1a1d21;
+  --ink: #e7e9ec;
+  --ink2: #b3b9c1;
+  --muted: #8a919a;
+  --line: rgba(232, 236, 241, 0.1);
+  --line2: rgba(232, 236, 241, 0.2);
+  --line-strong: rgba(232, 236, 241, 0.2);
+  --on-ink: #111316;
+  --paper: #1d2024;
+  --red: #d0463e;
+  --red-hell: rgba(208, 70, 62, 0.18);
+  --ok: #3a9a85;
+  --ok-hell: rgba(58, 154, 133, 0.18);
+  --ocker: #c79a3a;
+  --ocker-hell: rgba(199, 154, 58, 0.18);
+  --orange: #d97a3f;
+  --orange-hell: rgba(217, 122, 63, 0.18);
+}
+html.dunkel input:not(.luecke-feld) { background: var(--card); }
+html.dunkel .leiter li.erreicht { background: color-mix(in srgb, #e8eeed 6%, var(--card)); }
+html.dunkel .opt { background: var(--card); }
+html.dunkel .opt:hover:not(:disabled) { background: color-mix(in srgb, #f6f9f8 6%, var(--card)); }
+html.dunkel .tipp { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+html.dunkel .bs { background: var(--card); }
+html.dunkel .bs.gewaehlt { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+html.dunkel .ablage.ziel-aktiv { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+html.dunkel .fassung-feld { background: var(--card); }
+html.dunkel .mark.m-bearbeitet { background: color-mix(in srgb, #e3ecea 6%, var(--card)); }
+html.dunkel .btn.sec { background: var(--card); }
+html.dunkel .rs-text .im-hinweis { background: color-mix(in srgb, #f3e6bd 20%, var(--card)); }
+html.dunkel .typ { background: var(--card); }
+html.dunkel .typ:hover:not(:disabled) { background: color-mix(in srgb, #f6f9f8 6%, var(--card)); }
+html.dunkel .typ.gewaehlt { background: color-mix(in srgb, #f6f9f8 6%, var(--card)); }
+html.dunkel .umschalter { background: var(--card); }
+html.dunkel .mk-ok.gewaehlt { background: color-mix(in srgb, #cfe5df 20%, var(--card)); }
+html.dunkel .ew-hinweis { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+html.dunkel .ew-stueck { background: var(--card); }
+html.dunkel .ew-muster { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+html.dunkel .sw-quelle { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+html.dunkel .tf-werkzeug { background: var(--card); }
+html.dunkel .tf-werkzeug:hover { background: color-mix(in srgb, #f6f9f8 6%, var(--card)); }
+html.dunkel .tf-nr { color: var(--on-ink); }
+html.dunkel .tf-umschalter { background: var(--card); }
+html.dunkel .tf-karte { background: var(--card); }
+html.dunkel .tf-schieben button { background: var(--card); }
+html.dunkel .pt-eingabe textarea { background: var(--card); }
+html.dunkel .sc-anzeige { background: color-mix(in srgb, #f8e7c8 20%, var(--card)); }
+html.dunkel .pt-m.f-offen { background: color-mix(in srgb, #f3e6bd 20%, var(--card)); }
+html.dunkel .pt-auf { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
+
+/* Ende dunkles Design */
