@@ -1,0 +1,14 @@
+{
+  "titel": "Die Wörterwerkstatt",
+  "beschreibung": "Verben, Substantive, Adjektive und Pronomen bestimmen und verändern. Das Bild zur Geschichte zeigt sofort, was die Änderung im Satz bewirkt.",
+  "fach": "Deutsch",
+  "klassen": [
+    5,
+    5
+  ],
+  "dauer": "45 Min",
+  "bild": "vorschau.svg",
+  "symbol": "buch",
+  "reihenfolge": 20,
+  "sichtbar": true
+}
