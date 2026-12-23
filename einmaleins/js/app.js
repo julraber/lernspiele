@@ -71,7 +71,6 @@ function anzeige(animiert = false) {
 // ---------- Ton
 let audio = null;
 function ton(frequenzen, dauer = 0.09, art = 'sine') {
-  if (!st.ton) return;
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)();
     let t = audio.currentTime;
@@ -92,18 +91,6 @@ function ton(frequenzen, dauer = 0.09, art = 'sine') {
     /* ohne Ton */
   }
 }
-function tonKnopf() {
-  const b = $('#ton');
-  b.innerHTML = icon(st.ton ? 'ton' : 'stumm');
-  b.setAttribute('aria-pressed', String(st.ton));
-  b.setAttribute('aria-label', st.ton ? 'Ton ausschalten' : 'Ton einschalten');
-}
-$('#ton').addEventListener('click', () => {
-  st.ton = !st.ton;
-  speichern();
-  tonKnopf();
-});
-
 // ---------- Meldungen
 let toastZeit = 0;
 function toast(text) {
@@ -631,7 +618,6 @@ $('#dialog').addEventListener('click', (e) => {
 
 // ---------- Los
 async function los() {
-  tonKnopf();
   anzeige();
   turm.start();
   start();
