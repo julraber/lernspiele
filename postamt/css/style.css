@@ -1,0 +1,594 @@
+/* Das Pinguin-Postamt
+   Ruhige Oberfläche in kühlem Grau, eine Akzentfarbe (Polarblau).
+   Kräftige Farbe nur im Spielinhalt: Packpapier, roter Poststempel, Bilder, Dorf. */
+
+:root {
+  color-scheme: light;
+  --bg: #f3f5f7;
+  --card: #ffffff;
+  --raised: #eaeef2;
+  --line: rgba(22, 32, 43, 0.1);
+  --line-strong: rgba(22, 32, 43, 0.2);
+  --text: #16202b;
+  --text-2: #445261;
+  --muted: #5f6b79;
+  --ink: #16202b;
+  --on-ink: #ffffff;
+
+  --accent: #24577f;
+  --accent-text: #1f4e73;
+  --on-accent: #ffffff;
+  --accent-bg: rgba(36, 87, 127, 0.09);
+  --accent-line: rgba(36, 87, 127, 0.45);
+
+  --ok: #1f7a4a;
+  --ok-bg: rgba(31, 122, 74, 0.1);
+  --ok-text: #17633b;
+  --ok-fill: #1f7a4a;
+  --bad: #c23a30;
+  --bad-bg: rgba(194, 58, 48, 0.09);
+  --bad-text: #a3271e;
+  --bad-fill: #b8352b;
+
+  /* Spielwelt: Packpapier und Poststempel bleiben in beiden Designs hell */
+  --papier: #ead6b0;
+  --papier-2: #e1c99c;
+  --papier-text: #2b2117;
+  --papier-muted: #5c4a35;
+  --schnur: #8f6f43;
+  --stempel: #a3221a;
+  --band: #4a525b;
+  --band-2: #3a4148;
+  --zeit: #e9b949;
+
+  --schatten: 0 1px 2px rgba(16, 24, 32, 0.06);
+  --schatten-hoch: 0 8px 24px rgba(16, 24, 32, 0.12);
+
+  --r-klein: 6px;
+  --r: 10px;
+  --r-karte: 14px;
+  --kurve: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Nur eigene Bereiche, damit das Konto-Menü der Plattform unberührt bleibt */
+.app, .app *, .app *::before, .app *::after, .topbar .brand, .topbar .nav-link, .zieh-bild { box-sizing: border-box; }
+button, input { font: inherit; color: inherit; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--schrift);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.nur-vorlesen {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.ic { flex: none; }
+
+.app :focus-visible, .brand:focus-visible, .nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Kopfleiste ---------- */
+
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 32px; height: 64px; padding: 0 32px; background: var(--card); border-bottom: 1px solid var(--line); }
+.embedded .hub-link, .embedded .legal-link { display: none; }
+.embedded .totals { margin-left: auto; }
+
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--text); text-decoration: none;
+  font-weight: 600; font-size: 16px; white-space: nowrap;
+}
+.brand-mark { border-radius: 7px; display: block; }
+
+.nav { display: flex; gap: 4px; }
+.nav-link {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 12px;
+  border-radius: 8px; color: var(--text-2); text-decoration: none; white-space: nowrap;
+  transition: background-color 150ms var(--kurve), color 150ms var(--kurve);
+}
+.nav-link:hover { background: var(--raised); color: var(--text); }
+.nav-link.aktiv { background: var(--raised); color: var(--text); font-weight: 500; }
+
+.hub-link {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-2); text-decoration: none; font-size: 14px; white-space: nowrap;
+}
+.hub-link:hover { color: var(--text); }
+.legal-link { color: var(--muted); font-size: 13px; text-decoration: none; }
+.legal-link:hover { color: var(--text); }
+
+.totals { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; white-space: nowrap; }
+.totals .ic { color: var(--muted); }
+.totals .zahl { font-variant-numeric: tabular-nums; color: var(--text); font-weight: 500; }
+
+/* ---------- Grundlayout ---------- */
+
+.app { max-width: 1120px; margin: 0 auto; padding: 32px 32px 64px; outline: none; }
+
+.seiten-kopf { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.titel { font-size: 28px; line-height: 1.15; font-weight: 500; margin: 0; }
+.unter { color: var(--text-2); margin: 4px 0 0; }
+.abschnitt-titel { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+.klein { font-size: 13px; color: var(--muted); }
+
+.karte {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-karte); padding: 24px;
+}
+
+/* ---------- Knöpfe ---------- */
+
+.knopf {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px; border-radius: var(--r);
+  background: var(--card); border: 1px solid var(--line-strong); color: var(--text);
+  font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve), transform 120ms var(--kurve);
+}
+.knopf:hover { background: var(--raised); }
+.knopf:active { transform: scale(0.98); }
+.knopf[disabled] { opacity: 0.5; cursor: not-allowed; }
+.knopf.primaer { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.knopf.primaer:hover { background: var(--accent-text); }
+.knopf.gross { min-height: 44px; padding: 0 20px; }
+.knopf.leise { background: transparent; border-color: transparent; color: var(--text-2); }
+.knopf.leise:hover { background: var(--raised); color: var(--text); }
+.knopfreihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Schalter für den ruhigen Modus */
+.schalter { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; min-height: 40px; }
+.schalter-feld { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.schalter-spur {
+  position: relative; width: 36px; height: 20px; border-radius: 10px; flex: none;
+  background: var(--raised); border: 1px solid var(--line-strong);
+  transition: background-color 150ms var(--kurve);
+}
+.schalter-spur::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 7px;
+  background: var(--text-2); transition: transform 150ms var(--kurve), background-color 150ms var(--kurve);
+}
+.schalter-feld:checked + .schalter-spur { background: var(--accent); border-color: var(--accent); }
+.schalter-feld:checked + .schalter-spur::after { transform: translateX(16px); background: var(--on-accent); }
+.schalter-feld:focus-visible + .schalter-spur { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Bilder mit Ersatzfläche ---------- */
+
+.bild { position: relative; overflow: hidden; background: var(--raised); }
+.bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bild.fehlt img { display: none; }
+.bild-ersatz { display: none; position: absolute; inset: 0; }
+.bild.fehlt .bild-ersatz { display: block; }
+
+.figur { display: block; }
+.figur.fehlt { display: none; }
+
+/* ---------- Startseite: Postamt ---------- */
+
+.start { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; align-items: center; margin-bottom: 48px; }
+.start .bild { aspect-ratio: 3 / 2; border-radius: var(--r-karte); border: 1px solid var(--line); }
+.start-text .titel { font-size: 36px; margin-bottom: 12px; }
+.start-text p { color: var(--text-2); margin: 0 0 16px; max-width: 36rem; }
+.ausbau-zeile { display: flex; align-items: flex-start; gap: 12px; margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.ausbau-punkte { display: flex; gap: 4px; flex: none; padding-top: 7px; }
+.ausbau-punkte span { width: 20px; height: 6px; border-radius: 3px; background: var(--raised); border: 1px solid var(--line); }
+.ausbau-punkte span.an { background: var(--accent); border-color: var(--accent); }
+
+.frieda-zeile { display: flex; gap: 12px; align-items: flex-end; margin: 24px 0; }
+.frieda-zeile .figur { width: 72px; height: 72px; object-fit: contain; }
+.frieda-zeile.paar .figur { width: 96px; height: 96px; }
+.sprechblase {
+  position: relative; background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 16px; color: var(--text); max-width: 36rem;
+}
+
+.schichtplan { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-karte); background: var(--card); overflow: hidden; }
+.schicht-zeile { display: grid; grid-template-columns: 40px minmax(0, 1fr) 64px 184px; gap: 16px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--line); min-height: 64px; }
+.schicht-zeile:first-child { border-top: 0; }
+.schicht-zeile.naechste { background: var(--accent-bg); }
+.schicht-nr { font-family: var(--mono); color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.schicht-name { font-weight: 500; }
+.schicht-inhalt { color: var(--text-2); font-size: 14px; }
+.schicht-dauer { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.schicht-aktion { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.gesperrt { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+
+/* Poststempel als wiederkehrendes Detail: abgeschlossene Schichten werden gestempelt */
+.poststempel {
+  display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  width: 56px; height: 32px; border-radius: 16px;
+  border: 1.5px solid var(--stempel-ui, var(--bad-text)); color: var(--stempel-ui, var(--bad-text));
+  font-size: 12px; font-weight: 600; transform: rotate(-4deg);
+}
+.poststempel svg { width: 12px; height: 12px; }
+.poststempel .leer { opacity: 0.35; }
+
+.einstellungen { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; margin-top: 24px; color: var(--text-2); font-size: 14px; }
+
+/* ---------- Schicht ---------- */
+
+.schicht-kopf { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.schicht-kopf .titel { font-size: 22px; }
+.schicht-kopf .rechts { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.zaehler { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; min-height: 40px; padding: 0 4px; }
+
+.fortschritt { height: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; margin-bottom: 16px; }
+.fortschritt span { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 300ms var(--kurve); }
+
+.halle {
+  position: relative; border-radius: var(--r-karte); overflow: hidden;
+  border: 1px solid var(--line); background: var(--raised); margin-bottom: 16px;
+}
+.halle-bild { position: absolute; inset: 0; }
+.halle-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.halle-bild.fehlt { display: none; }
+.halle-innen { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px 0; min-height: 300px; }
+
+.buehne { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.helfer { display: flex; gap: 12px; align-items: flex-end; width: 100%; max-width: 720px; min-height: 48px; }
+.helfer .figur { width: 56px; height: 56px; object-fit: contain; }
+.helfer .sprechblase { font-size: 14px; padding: 8px 12px; }
+
+/* Päckchen aus Packpapier */
+.paket {
+  position: relative; z-index: 2; width: 100%; max-width: 560px;
+  background: var(--papier); color: var(--papier-text);
+  border-radius: 8px; padding: 28px 32px 24px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 6px 16px rgba(30, 20, 10, 0.16);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  cursor: grab; text-align: center;
+  transition: transform 300ms var(--kurve), opacity 300ms var(--kurve);
+}
+.paket::before, .paket::after { content: ""; position: absolute; background: var(--schnur); opacity: 0.55; pointer-events: none; }
+.paket::before { left: 24px; top: 0; bottom: 0; width: 3px; }
+.paket::after { left: 0; right: 0; top: 12px; height: 3px; }
+.paket-satz { position: relative; z-index: 1; font-size: 22px; line-height: 1.7; margin: 0; }
+.paket .ziel { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--papier-text); }
+.stempel {
+  display: inline-block; color: var(--stempel); border: 2px solid var(--stempel);
+  border-radius: 6px; padding: 0 6px; line-height: 1.35; margin: 0 2px;
+  transform: rotate(-2deg); font-weight: 500;
+  box-shadow: inset 0 0 0 2px var(--papier), inset 0 0 0 3px rgba(163, 34, 26, 0.45);
+}
+.paket-meta { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-top: 12px; color: var(--papier-muted); font-size: 12px; font-family: var(--mono); }
+
+.paket.zieht { opacity: 0.35; }
+.paket.weg { transform: translateY(16px); opacity: 0; }
+.paket.neu { transform: translateX(-24px); opacity: 0; }
+
+.zieh-bild {
+  position: fixed; z-index: 50; pointer-events: none; max-width: 320px;
+  background: var(--papier); color: var(--papier-text); border-radius: 8px; padding: 12px 16px;
+  box-shadow: var(--schatten-hoch); font-size: 15px; transform: translate(-50%, -50%) rotate(-2deg);
+}
+
+/* Laufband mit Restzeit */
+.band { position: relative; width: calc(100% + 48px); margin: auto -24px 0; height: 28px; background: var(--band); border-top: 1px solid var(--band-2); }
+.band-rollen { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent 0 46px, var(--band-2) 46px 48px); opacity: 0.8; }
+.band-zeit { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--zeit); transform-origin: left; }
+.band.still .band-zeit { display: none; }
+
+.lupe-frage {
+  display: flex; align-items: center; gap: 8px; z-index: 2;
+  background: var(--card); border: 1px solid var(--accent-line); color: var(--text);
+  border-radius: var(--r); padding: 8px 12px; font-weight: 500;
+}
+.lupe-frage svg { color: var(--accent-text); }
+
+/* Rückmeldung bei Fehlern: das Päckchen klappt auf */
+.rueckmeldung {
+  position: relative; z-index: 3; width: 100%; max-width: 640px; margin-bottom: 20px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-karte);
+  padding: 20px 24px; box-shadow: var(--schatten-hoch);
+}
+.rueckmeldung.richtig-hin { border-color: var(--ok); }
+.rm-kopf { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; font-weight: 500; }
+.rm-kopf .falsch-text { color: var(--bad-text); }
+.rm-kopf .richtig-text { color: var(--ok-text); }
+.rm-satz { margin: 0 0 12px; font-size: 17px; }
+.rm-satz .ziel { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rm-satz .stempel { box-shadow: none; color: var(--bad-text); border-color: var(--bad-text); }
+.rm-text { margin: 0 0 8px; color: var(--text); }
+.rm-zeile { margin: 0 0 4px; color: var(--text-2); font-size: 14px; }
+.rm-zeile b { font-weight: 500; color: var(--text); }
+.rm-fuss { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+
+/* Postfächer */
+.faecher { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.fach {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px;
+  min-height: 88px; padding: 12px; text-align: left;
+  background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--r);
+  cursor: pointer; transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve), transform 120ms var(--kurve);
+}
+.fach::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; height: 4px; border-radius: 0 0 3px 3px; background: var(--raised); }
+.fach:hover, .fach.ueber { background: var(--accent-bg); border-color: var(--accent-line); }
+.fach:active { transform: scale(0.98); }
+.fach-name { font-weight: 500; line-height: 1.25; }
+.fach-frage { font-size: 13px; color: var(--muted); }
+.taste {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px;
+  border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px;
+  font-family: var(--mono); font-size: 12px; color: var(--text-2); background: var(--card);
+}
+.fach .taste { position: absolute; top: 10px; right: 10px; }
+.fach.zu { cursor: default; background: transparent; border-style: dashed; color: var(--muted); }
+.fach.zu:hover { background: transparent; border-color: var(--line-strong); }
+.fach.zu .fach-name { font-weight: 400; }
+.fach.richtig { background: var(--ok-fill); border-color: var(--ok-fill); color: #ffffff; }
+.fach.richtig .fach-frage, .fach.richtig .taste { color: #ffffff; border-color: rgba(255, 255, 255, 0.5); background: transparent; }
+.fach.falsch { background: var(--bad-fill); border-color: var(--bad-fill); color: #ffffff; }
+.fach.falsch .fach-frage, .fach.falsch .taste { color: #ffffff; border-color: rgba(255, 255, 255, 0.5); background: transparent; }
+
+.adverbial { grid-column: 1 / -1; display: grid; grid-template-columns: 160px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: stretch;
+  border: 1px solid var(--line); border-radius: var(--r-karte); padding: 8px; background: var(--raised); }
+.adverbial-titel { display: flex; flex-direction: column; justify-content: center; padding: 4px 8px; font-weight: 500; line-height: 1.25; }
+.adverbial-titel .klein { font-weight: 400; }
+.adverbial .fach { min-height: 72px; }
+
+.tastatur-hinweis { margin-top: 12px; color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* Problempäckchen */
+.gruppe { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; max-width: 880px; }
+.gruppe .paket { padding: 24px 20px 16px; cursor: default; }
+.gruppe .paket-satz { font-size: 18px; }
+.gruppe .paket.wartet { opacity: 0.6; }
+.gruppe .paket.aktiv { outline: 3px solid var(--accent); outline-offset: 3px; cursor: grab; }
+.paket-ergebnis { position: relative; z-index: 1; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--papier-text); }
+.paket-ergebnis.ok { color: #17633b; }
+.paket-ergebnis.nein { color: #a3271e; }
+
+.proben { width: 100%; max-width: 640px; z-index: 3; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-karte); padding: 20px 24px; margin-bottom: 20px; box-shadow: var(--schatten-hoch); }
+.proben-liste { display: grid; gap: 8px; margin: 12px 0 0; }
+.probe-knopf {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; text-align: left; width: 100%;
+  border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--card); cursor: pointer;
+  transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve);
+}
+.probe-knopf:hover { background: var(--raised); }
+.probe-knopf.richtig { background: var(--ok-fill); border-color: var(--ok-fill); color: #ffffff; }
+.probe-knopf.falsch { background: var(--bad-fill); border-color: var(--bad-fill); color: #ffffff; }
+.probe-knopf.richtig .taste, .probe-knopf.falsch .taste { color: #ffffff; background: transparent; border-color: rgba(255, 255, 255, 0.5); }
+.probe-knopf[disabled] { cursor: default; }
+
+/* ---------- Schichtbericht ---------- */
+
+.bericht { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.bericht .bild { aspect-ratio: 3 / 2; border-radius: var(--r); margin-bottom: 12px; }
+.kennzahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.kennzahl { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; background: var(--card); }
+.kennzahl-wert { font-size: 28px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kennzahl-name { font-size: 13px; color: var(--muted); }
+
+.quoten { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.quote { display: grid; grid-template-columns: 120px minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 14px; }
+.quote-balken { height: 8px; border-radius: 4px; background: var(--raised); overflow: hidden; }
+.quote-balken span { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.quote-wert { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.tipp { border-left: 3px solid var(--accent); background: var(--accent-bg); border-radius: 0 var(--r) var(--r) 0; padding: 12px 16px; margin: 16px 0; }
+.tipp-titel { font-weight: 500; margin: 0 0 4px; }
+.tipp p { margin: 0; color: var(--text); }
+
+/* ---------- Urkunde und Postkarte: Gegenstände aus der Spielwelt, immer hell ---------- */
+
+.urkunde {
+  --text: #2b2117; --text-2: #5c4a35; --muted: #6b5a45; --line: rgba(43, 33, 23, 0.16);
+  --stempel-ui: #a3221a;
+  color-scheme: light; color: var(--text);
+  max-width: 720px; margin: 0 auto; background: #fbf6ea; border: 1px solid #d9c9a6;
+  border-radius: 4px; padding: 48px 56px; text-align: center; position: relative;
+  box-shadow: var(--schatten-hoch);
+}
+.urkunde::before { content: ""; position: absolute; inset: 12px; border: 1px solid #d9c9a6; border-radius: 2px; pointer-events: none; }
+.urkunde-team { display: flex; justify-content: center; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+.urkunde .figur { width: auto; height: 128px; max-width: 168px; object-fit: contain; }
+.urkunde-titel { font-size: 32px; font-weight: 500; margin: 0 0 8px; }
+.urkunde-text { color: var(--text-2); max-width: 32rem; margin: 0 auto 16px; }
+.urkunde-name {
+  display: block; width: 100%; max-width: 360px; margin: 16px auto; padding: 8px 4px; text-align: center;
+  font-size: 22px; background: transparent; border: 0; border-bottom: 1px solid #b9a682; color: var(--text);
+}
+.urkunde-name::placeholder { color: #8a7759; }
+.urkunde-fuss { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 32px; gap: 16px; text-align: left; }
+.urkunde .poststempel { width: 88px; height: 88px; border-radius: 44px; flex-direction: column; font-size: 11px; line-height: 1.2; border-width: 2px; transform: rotate(-12deg); text-align: center; }
+
+/* ---------- Iglu-Dorf ---------- */
+
+.dorf-szene { position: relative; aspect-ratio: 2 / 1; border-radius: var(--r-karte); overflow: hidden; border: 1px solid var(--line); background: #cfe0ee; margin-bottom: 16px; }
+.dorf-szene .himmel { position: absolute; inset: 0; transition: opacity 500ms var(--kurve); }
+.dorf-szene .himmel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dorf-szene .himmel.fehlt img { display: none; }
+.dorf-szene:not(.ohne-bild) .ersatz { display: none; }
+.postkarte .dorf-szene { margin: 0; border: 0; border-radius: 0; position: absolute; inset: 0; aspect-ratio: auto; }
+.dorf-szene > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tageszeit { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 4px; }
+.tageszeit .knopf { min-height: 32px; padding: 0 12px; border-color: transparent; }
+.tageszeit .knopf.gewaehlt { background: var(--raised); border-color: var(--line-strong); }
+
+.reiter { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; }
+.reiter-knopf {
+  min-height: 40px; padding: 0 12px; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  color: var(--text-2); cursor: pointer; white-space: nowrap; margin-bottom: -1px;
+  transition: color 150ms var(--kurve), border-color 150ms var(--kurve);
+}
+.reiter-knopf:hover { color: var(--text); }
+.reiter-knopf.gewaehlt { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
+
+.bau-raster { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+
+.satz-vorschau { display: flex; flex-wrap: wrap; gap: 12px 6px; align-items: flex-end; min-height: 72px; padding: 16px; border: 1px dashed var(--line-strong); border-radius: var(--r); margin-bottom: 16px; background: var(--card); }
+.block { display: inline-flex; flex-direction: column; gap: 2px; }
+.block-art { font-size: 12px; color: var(--muted); padding-left: 2px; }
+.block-text { display: inline-block; padding: 4px 10px; border-radius: var(--r-klein); background: var(--raised); border: 1px solid var(--line-strong); font-size: 16px; }
+.block.praed .block-text { color: var(--bad-text); border: 2px solid var(--bad-text); background: transparent; transform: rotate(-2deg); }
+.satz-punkt { font-size: 18px; padding-bottom: 4px; }
+.satz-leer { color: var(--muted); align-self: center; }
+
+.wahl { margin-bottom: 16px; }
+.wahl-kopf { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.wahl-titel { font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-height: 40px; padding: 0 12px; border-radius: var(--r); cursor: pointer;
+  background: var(--card); border: 1px solid var(--line-strong); color: var(--text);
+  transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve);
+}
+.chip:hover { background: var(--raised); }
+.chip.gewaehlt { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip[disabled] { opacity: 0.45; cursor: not-allowed; }
+.chip .preis { font-family: var(--mono); font-size: 12px; margin-left: 6px; color: inherit; opacity: 0.8; }
+
+.hinweis { display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px; border-radius: var(--r); background: var(--raised); color: var(--text-2); font-size: 14px; margin: 12px 0; }
+.hinweis.fehler { background: var(--bad-bg); color: var(--bad-text); }
+.hinweis.gut { background: var(--ok-bg); color: var(--ok-text); }
+
+.liste { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.liste li { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--line); min-height: 48px; font-size: 14px; }
+.liste li:first-child { border-top: 0; }
+.liste .wachsen { flex: 1; min-width: 0; }
+
+.wunsch { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); margin-bottom: 8px; }
+.wunsch .figur { width: 48px; height: 48px; object-fit: contain; }
+.wunsch-platz { width: 48px; height: 48px; border-radius: 24px; background: var(--raised); }
+.wunsch-text { margin: 0; }
+.wunsch-lohn { font-size: 13px; color: var(--muted); }
+.erledigt-marke { display: inline-flex; align-items: center; gap: 6px; color: var(--ok-text); font-size: 13px; font-weight: 500; }
+
+.postkarte {
+  --text: #2b2117; --text-2: #5c4a35; --muted: #6b5a45; --line: rgba(43, 33, 23, 0.16); --line-strong: rgba(43, 33, 23, 0.3);
+  --card: #fdfaf2; --raised: #f2ead8; --accent: #24577f; --on-accent: #ffffff; --stempel-ui: #a3221a;
+  color-scheme: light; color: var(--text);
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px;
+  background: #fdfaf2; border: 1px solid #ddd0b4; border-radius: 6px; padding: 24px; box-shadow: var(--schatten-hoch);
+}
+.postkarte-bild { aspect-ratio: 2 / 1; border-radius: 4px; overflow: hidden; position: relative; background: #cfe0ee; }
+.postkarte-bild svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.postkarte-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.postkarte-text { display: flex; flex-direction: column; gap: 8px; border-left: 1px solid var(--line); padding-left: 24px; position: relative; }
+.postkarte-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.briefmarke { width: 56px; height: 68px; flex: none; }
+.postkarte-zeile {
+  width: 100%; min-height: 40px; padding: 8px 4px; resize: vertical;
+  background: transparent; border: 0; border-bottom: 1px solid #c4b28c; color: var(--text); font: inherit; font-size: 16px; line-height: 1.5;
+}
+.postkarte-zeile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.postkarte-zeile::placeholder { color: #8a7759; }
+
+/* ---------- Schmale Bildschirme ---------- */
+
+@media (max-width: 900px) {
+  .start, .bericht, .bau-raster, .postkarte { grid-template-columns: minmax(0, 1fr); }
+  .postkarte-text { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+  .faecher { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .adverbial { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .adverbial-titel { grid-column: 1 / -1; padding: 4px; }
+}
+
+@media (max-width: 560px) {
+  .topbar { gap: 12px; padding: 0 16px; }
+  .brand span { display: none; }
+  .hub-link span { display: none; }
+  .legal-link { display: none; }
+  .totals-wort { display: none; }
+  .nav-link { padding: 0 8px; }
+  .app { padding: 20px 16px 48px; }
+  .start-text .titel { font-size: 28px; }
+  .schicht-zeile { grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 12px 16px; }
+  .schicht-dauer { grid-column: 2; }
+  .schicht-aktion { grid-column: 2; justify-self: start; }
+  .halle-innen { padding: 12px 12px 0; min-height: 200px; gap: 8px; }
+  .helfer .figur { width: 40px; height: 40px; }
+  .helfer .sprechblase { font-size: 13px; }
+  .fortschritt { margin-bottom: 12px; }
+  .halle { margin-bottom: 12px; }
+  .band { width: calc(100% + 24px); margin: auto -12px 0; }
+  .paket { padding: 24px 20px 20px; }
+  .paket-satz { font-size: 19px; }
+  .faecher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fach[data-typ="pn"] { grid-column: span 2; }
+  .schicht-kopf { gap: 8px; }
+  .schicht-kopf .titel { font-size: 20px; }
+  .schicht-kopf .rechts { margin-left: 0; width: 100%; justify-content: space-between; }
+  .knopf-text { display: none; }
+  .tageszeit { top: 8px; right: 8px; }
+  .tageszeit .knopf { padding: 0; width: 36px; flex: none; }
+  .tageszeit .knopf span { display: none; }
+  .adverbial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fach { min-height: 52px; padding: 8px 12px; gap: 2px; }
+  .fach .taste { top: 8px; right: 8px; }
+  .fach-frage { font-size: 12px; }
+  .adverbial .fach { min-height: 52px; }
+  .adverbial-titel { flex-direction: row; gap: 8px; align-items: baseline; }
+  .tastatur-hinweis { display: none; }
+  .kennzahlen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .quote { grid-template-columns: 96px minmax(0, 1fr) 48px; }
+  .urkunde { padding: 32px 24px; }
+  .urkunde-titel { font-size: 26px; }
+  .rueckmeldung, .proben { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+
+@media print {
+  .topbar, .seiten-kopf, .nicht-drucken, .reiter, .app > .dorf-szene, .app > .frieda-zeile, .tageszeit { display: none !important; }
+  body { background: #ffffff; }
+  .app { padding: 0; max-width: none; }
+  .urkunde, .postkarte { box-shadow: none; }
+}
+
+/* ---------- Dunkles Design ---------- */
+
+html.dunkel {
+  color-scheme: dark;
+  --bg: #141312;
+  --card: #1d1b19;
+  --raised: #262321;
+  --line: rgba(240, 232, 222, 0.1);
+  --line-strong: rgba(240, 232, 222, 0.18);
+  --text: #ece7e1;
+  --text-2: #bdb5ab;
+  --muted: #938a80;
+  --ink: #ece7e1;
+  --on-ink: #141312;
+  --ok: #3d9a63;
+  --ok-bg: rgba(61, 154, 99, 0.16);
+  --bad: #d6483d;
+  --bad-bg: rgba(214, 72, 61, 0.16);
+
+  --accent: #86b6dc;
+  --accent-text: #a9cbe7;
+  --on-accent: #10202c;
+  --accent-bg: rgba(134, 182, 220, 0.12);
+  --accent-line: rgba(134, 182, 220, 0.5);
+  --ok-text: #8fd9ad;
+  --ok-fill: #2c7a4c;
+  --bad-text: #f2a199;
+  --bad-fill: #b2362c;
+  --band: #34393f;
+  --band-2: #272b30;
+  --schatten: none;
+  --schatten-hoch: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+html.dunkel .knopf.primaer:hover { background: var(--accent-text); }
+html.dunkel .fach.richtig, html.dunkel .probe-knopf.richtig { background: var(--ok-fill); border-color: var(--ok-fill); color: #ffffff; }
+html.dunkel .fach.falsch, html.dunkel .probe-knopf.falsch { background: var(--bad-fill); border-color: var(--bad-fill); color: #ffffff; }
+html.dunkel .chip.gewaehlt { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+html.dunkel .schicht-zeile.naechste { background: var(--accent-bg); }
+html.dunkel .nav-link.aktiv { background: var(--raised); color: var(--text); }
+html.dunkel .paket { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+html.dunkel .gruppe .paket.aktiv { outline-color: var(--accent); }
+/* Helle Inseln behalten ihre Farben auch im dunklen Design */
+html.dunkel .urkunde, html.dunkel .postkarte { color-scheme: light; --on-ink: #ffffff; --ink: #2b2117; }
+html.dunkel .postkarte { --accent: #24577f; --on-accent: #ffffff; --card: #fdfaf2; --raised: #f2ead8; --text: #2b2117; --text-2: #5c4a35; --muted: #6b5a45; --line: rgba(43, 33, 23, 0.16); --line-strong: rgba(43, 33, 23, 0.3); }
+html.dunkel .urkunde { --text: #2b2117; --text-2: #5c4a35; --muted: #6b5a45; --line: rgba(43, 33, 23, 0.16); }

@@ -1,0 +1,11 @@
+{
+  "titel": "Das Pinguin-Postamt",
+  "beschreibung": "Satzglieder bestimmen: Päckchen ins richtige Postfach sortieren und Verwechslungen durch Proben klären.",
+  "fach": "Deutsch",
+  "klassen": [6, 6],
+  "dauer": "45 Min",
+  "bild": "vorschau.webp",
+  "symbol": "sprache",
+  "reihenfolge": 80,
+  "sichtbar": true
+}
