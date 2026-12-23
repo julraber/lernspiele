@@ -474,10 +474,14 @@ html.dunkel .page.feature { border-color: var(--line-strong); }
 html.dunkel .trophy-section.won { border: 1px solid var(--line-strong); }
 
 /* Inhalte, die hell bleiben: innen gelten die hellen Farben */
-html.dunkel .idcard { color-scheme: light; --bg: #f6f5f2; --card: #ffffff; --raised: #efeee9; --line: rgba(31, 36, 48, 0.1); --line-strong: rgba(31, 36, 48, 0.18); --text: #1f2430; --text-2: #4a5060; --muted: #6a7080; --ink: #1f2430; --accent: #a1401b; --gold: #d99a16; --gold-bg: #fdf3dc; --mark: #ffe27a; --ok: #2f7d4f; --ok-bg: #e7f3ec; --bad: #b8322a; --bad-bg: #fbeceb; color: var(--text); }
+html.dunkel .idcard { color-scheme: light; --on-ink: #ffffff; --bg: #f6f5f2; --card: #ffffff; --raised: #efeee9; --line: rgba(31, 36, 48, 0.1); --line-strong: rgba(31, 36, 48, 0.18); --text: #1f2430; --text-2: #4a5060; --muted: #6a7080; --ink: #1f2430; --accent: #a1401b; --gold: #d99a16; --gold-bg: #fdf3dc; --mark: #ffe27a; --ok: #2f7d4f; --ok-bg: #e7f3ec; --bad: #b8322a; --bad-bg: #fbeceb; color: var(--text); }
 html.dunkel .group-hint { color: #f0b4ae; }
 /* Ende dunkles Design */
 
 /* Dunkles Design: Akzent als Schrift auf dunklem Grund heller */
 html.dunkel .kicker, html.dunkel .now, html.dunkel .chapter-head .arten { color: #e9997a; }
 html.dunkel .idcard .kicker, html.dunkel .idcard .now { color: var(--accent); }
+html.dunkel .opts.ok .opt[aria-pressed='true'] { background: #2f7d4f; border-color: #2f7d4f; color: #ffffff; }
+html.dunkel .opts.bad .opt[aria-pressed='true'] { background: #b8322a; border-color: #b8322a; color: #ffffff; }
+html.dunkel .group.ok .opt[aria-pressed='true'] { background: #2f7d4f; border-color: #2f7d4f; color: #ffffff; }
+html.dunkel .group.bad .opt[aria-pressed='true'] { background: #b8322a; border-color: #b8322a; color: #ffffff; }
