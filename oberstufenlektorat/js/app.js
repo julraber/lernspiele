@@ -390,6 +390,19 @@ function zeigen() {
     prototyp.raum(view, dlg);
   } else if (!abt || !S.name) {
     schreibtisch();
+    // Mappe ohne Namensschild angetippt: erst den Namen eintragen, danach öffnet sich die Mappe
+    const feld = abt && $('#name');
+    if (feld) {
+      const form = $('#antritt');
+      if (!form.querySelector('.antritt-hinweis')) {
+        const h = document.createElement('p');
+        h.className = 'antritt-hinweis';
+        h.setAttribute('role', 'status');
+        h.textContent = `Trag zuerst deinen Namen ein, dann öffnet sich die Mappe „${abt.titel}“.`;
+        form.querySelector('button').before(h);
+      }
+      feld.focus({ preventScroll: true });
+    }
   } else if (spiel && teil && abt.teile.some((t) => t.id === teil)) {
     const st = stand(abt.id);
     if (nr === 'ende') spiel.teilEnde(view, abt, st, teil);
