@@ -605,5 +605,9 @@ html.dunkel .stepper button:hover { background: rgba(26, 29, 33, 0.8); }
 html.dunkel .tool[aria-checked='true'] { background: color-mix(in srgb, #f2f6ff 6%, var(--card)); }
 
 /* Inhalte, die hell bleiben: innen gelten die hellen Farben */
-html.dunkel .board-svg { color-scheme: light; --bg: #eef3f8; --card: #ffffff; --raised: #f3f6fa; --line: rgba(19, 32, 51, 0.1); --line-strong: rgba(19, 32, 51, 0.16); --text: #132033; --text-2: #4a5568; --muted: #64707f; --accent: #c9353d; --accent-hover: #b02c34; --cmd: #2a5bd7; --cmd-hover: #2250c4; --loop: #f2b14c; --loop-ink: #4a3208; --loop-bg: #fff7e8; --loop-line: #ecc27a; --gold: #f2b630; --good: #15803d; --good-bg: #e8f6ed; --bad: #b91c1c; --bad-bg: #fdeeee; color: var(--text); }
+html.dunkel .board-svg { color-scheme: light; --on-ink: #ffffff; --bg: #eef3f8; --card: #ffffff; --raised: #f3f6fa; --line: rgba(19, 32, 51, 0.1); --line-strong: rgba(19, 32, 51, 0.16); --text: #132033; --text-2: #4a5568; --muted: #64707f; --accent: #c9353d; --accent-hover: #b02c34; --cmd: #2a5bd7; --cmd-hover: #2250c4; --loop: #f2b14c; --loop-ink: #4a3208; --loop-bg: #fff7e8; --loop-line: #ecc27a; --gold: #f2b630; --good: #15803d; --good-bg: #e8f6ed; --bad: #b91c1c; --bad-bg: #fdeeee; color: var(--text); }
 /* Ende dunkles Design */
+
+/* Dunkles Design: Zähler der Wiederholung liegt auf dunklem Feld, also helle Schrift */
+html.dunkel .stepper, html.dunkel .stepper button { color: #fbe3b8; }
+html.dunkel .loop-hint { color: #d9b878; }
