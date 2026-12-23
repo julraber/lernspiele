@@ -20,8 +20,14 @@ const PAKET_SVG = `<svg class="band-paket-bild" viewBox="0 0 56 50" aria-hidden=
   <circle cx="28" cy="17" r="2.2" fill="#a3221a"/>
   <path d="M4 18 L30 22 L52 16" stroke="#f0d3a3" stroke-width="0.8" fill="none" opacity="0.8"/>
 </svg>`;
-const ZEIT_MIN = 10;
+// Tempo: Wer sicher und zügig sortiert, bekommt spürbar weniger Zeit pro Päckchen.
+// Drei richtige in Folge machen das Band schneller; eine Antwort im ersten Drittel der Zeit zählt doppelt.
+// Im Hochbetrieb (steigend) sind die Schritte größer und das Band wird noch schneller.
+const ZEIT_MIN = 8;
+const ZEIT_MIN_STEIGEND = 6;
 const ZEIT_SCHRITT = 2.5;
+const ZEIT_SCHRITT_STEIGEND = 3;
+const FOLGE_FUER_TEMPO = 3;
 
 const EINLEITUNG = {
   0: 'Willkommen in der Aushilfe. Das unterstrichene Satzglied kommt in ein Fach. Der rote Stempel zeigt das Prädikat: Es ist kein Satzglied, sondern der Kern des Satzes.',
@@ -448,13 +454,18 @@ export function schicht(app, nr) {
   }
 
   function tempoNachRichtig() {
-    s.inFolge++;
-    if (ruhig() || cfg.einarbeitung) return;
-    if (s.inFolge >= 5 && s.zeit > ZEIT_MIN) {
-      s.zeit = Math.max(ZEIT_MIN, s.zeit - ZEIT_SCHRITT);
+    if (ruhig() || cfg.einarbeitung || !cfg.zeit) { s.inFolge++; return; }
+    // Wie viel der Zeit wurde gebraucht? Eine schnelle Antwort zählt doppelt.
+    const rest = s.pausiert ? s.timerRest : s.timerRest - (performance.now() - s.timerStart);
+    const gebraucht = 1 - rest / (s.zeit * 1000);
+    s.inFolge += gebraucht < 1 / 3 ? 2 : 1;
+    const min = cfg.steigend ? ZEIT_MIN_STEIGEND : ZEIT_MIN;
+    if (s.inFolge >= FOLGE_FUER_TEMPO && s.zeit > min) {
+      s.zeit = Math.max(min, s.zeit - (cfg.steigend ? ZEIT_SCHRITT_STEIGEND : ZEIT_SCHRITT));
       s.inFolge = 0;
       s.fehlerSeitWechsel = 0;
-      setTimeout(() => frieda('Fünf richtig in Folge. Das Band läuft jetzt etwas schneller.'), 450);
+      const sek = String(s.zeit).replace('.', ',');
+      setTimeout(() => frieda(`Gut sortiert. Das Band läuft schneller: jetzt ${sek} Sekunden pro Päckchen.`), 450);
     }
   }
 
@@ -465,7 +476,7 @@ export function schicht(app, nr) {
     if (s.fehlerSeitWechsel >= 2 && s.zeit < ZEIT_MAX) {
       s.zeit = Math.min(ZEIT_MAX, s.zeit + ZEIT_SCHRITT);
       s.fehlerSeitWechsel = 0;
-      s.tempoHinweis = 'Ich stelle das Band wieder etwas langsamer.';
+      s.tempoHinweis = `Ich stelle das Band wieder etwas langsamer: ${String(s.zeit).replace('.', ',')} Sekunden pro Päckchen.`;
     }
   }
 

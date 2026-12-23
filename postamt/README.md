@@ -18,7 +18,7 @@ Abgrenzung zum Satzbahnhof: Dort wird umgestellt und gebaut, hier wird erkannt u
 - Sortieren: Päckchen ins Fach ziehen, Fach antippen oder Zifferntaste 1 bis 9 drücken.
 - Sechs Fächer: Subjekt, Akkusativobjekt, Dativobjekt, Genitivobjekt, Prädikativ und ein Fach „Adverbiale Bestimmung“ mit vier Klappen (lokal, temporal, modal, kausal). Zusammen neun Ziele.
 - Frage-Lupe: dreimal pro Schicht die passende Frage zum Satz, zum Beispiel „Wen oder was bringt Pit?“ (Taste L).
-- Tempo: anfangs 20 Sekunden pro Päckchen. Nach fünf richtigen in Folge 2,5 Sekunden weniger (mindestens 10), nach zwei Fehlern wieder 2,5 Sekunden mehr. Verpasste Päckchen landen im Schneehaufen und kommen wieder, sie zählen nicht als Fehler. Die Restzeit zeigt ein kleines Päckchen, das auf dem laufenden Förderband von links nach rechts fährt, darüber die verbleibenden Sekunden.
+- Tempo: anfangs 20 Sekunden pro Päckchen (Hochbetrieb 17). Nach drei richtigen in Folge 2,5 Sekunden weniger, mindestens 8; eine Antwort im ersten Drittel der Zeit zählt dabei doppelt. Im Hochbetrieb sind es 3 Sekunden, mindestens 6. Nach zwei Fehlern wieder 2,5 Sekunden mehr. Frieda sagt jedes Mal die neue Zeit an. Verpasste Päckchen landen im Schneehaufen und kommen wieder, sie zählen nicht als Fehler. Die Restzeit zeigt ein kleines Päckchen, das auf dem laufenden Förderband von links nach rechts fährt, darüber die verbleibenden Sekunden.
 - Ruhiger Modus ohne Zeitdruck auf der Startseite, jederzeit umschaltbar. Die Schicht pausiert, wenn das Fenster verdeckt wird.
 - Bei einem Fehler hält das Band an, das Päckchen klappt auf: „Du hast … gewählt. Richtig ist: …“, eine Erklärung zur konkreten Verwechslung, die Frage und eine Probe. Einige Päckchen später kommt ein neuer Satz derselben Art.
 
@@ -61,7 +61,7 @@ postamt/
   js/app.js         Router, Startseite mit Schichtplan, Urkunde
   js/speicher.js    Spielstand und Meldungen an die Plattform
   js/ui.js          Icons, Bilder mit Ersatz, Töne, gezeichnetes Ersatz-Postamt
-  bilder/           16 WebP-Bilder, zusammen etwa 0,9 MB
+  bilder/           17 WebP-Bilder, zusammen etwa 0,9 MB
 ```
 
 ### Aufgaben ändern
@@ -88,6 +88,7 @@ Die Bilder liegen als WebP in `bilder/`: Szenen 1200 bis 1400 Pixel breit, Figur
 | `frieda-nachdenklich.webp` | derzeit nicht verwendet (Reserve) |
 | `frieda-eisblock.webp` | Frieda mit Eisblock im Iglu-Dorf |
 | `pit.webp`, `mo.webp` | Postpinguine, bei den Wünschen im Dorf |
+| `opa-kalle.webp` | Opa Kalle, bei den Wünschen im Dorf |
 | `pit-und-mo.webp` | Pit und Mo zusammen: auf der Startseite, sobald das Postamt fertig ausgebaut ist, und auf der Urkunde |
 | `postamt-innen.webp` | Hintergrund des Sortierbands |
 | `postamt-0.webp` bis `postamt-5.webp` | Postamt von außen in sechs Ausbaustufen (ab Stufe 4 mit Holzunterstand und Schneemobil) |

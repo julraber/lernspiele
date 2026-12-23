@@ -39,7 +39,7 @@ const PLAETZE = [
 ];
 
 const WUENSCHE = [
-  { id: 'w1', wer: 'Opa Kalle', bild: null, text: 'Baue etwas mit einer lokalen und einer modalen Bestimmung.', lohn: 'polarlicht', lohnText: 'Polarlicht',
+  { id: 'w1', wer: 'Opa Kalle', bild: 'opa-kalle', text: 'Baue etwas mit einer lokalen und einer modalen Bestimmung.', lohn: 'polarlicht', lohnText: 'Polarlicht',
     pruefe: (d) => d.ort && d.art },
   { id: 'w2', wer: 'Mo', bild: 'mo', text: 'Baue etwas mit einer temporalen und einer lokalen Bestimmung.', lohn: 'eisbahn', lohnText: 'Eisbahn',
     pruefe: (d) => d.zeit && d.ort },
@@ -721,21 +721,26 @@ function szeneSvg(stand, nacht) {
   vorn.push(`<path d="M1004 566 q20 -4 40 0 M1056 570 q14 -3 26 0" stroke="#7fa7c6" stroke-width="2" fill="none" stroke-linecap="round"/>`);
 
   stand.dinge.filter((d) => d.ding === 'polarlicht').forEach((d) => zeichneDing(d, stand, nacht, himmel, himmel));
-  stand.dinge.filter((d) => d.ding !== 'polarlicht' && ortPunkt(d.ort, stand)?.hinten).forEach((d) => zeichneDing(d, stand, nacht, hinten, licht));
+  // Licht von Iglus und Dingen im Hintergrund liegt hinter allem, was vorn steht
+  const lichtHinten = [];
+  stand.dinge.filter((d) => d.ding !== 'polarlicht' && ortPunkt(d.ort, stand)?.hinten).forEach((d) => zeichneDing(d, stand, nacht, hinten, lichtHinten));
   const iglus = [];
-  [1, 2, 0].forEach((i) => { if (stand.iglus[i]) iglu(i, stand.iglus[i], nacht, iglus, licht); });
+  [1, 2, 0].forEach((i) => { if (stand.iglus[i]) iglu(i, stand.iglus[i], nacht, iglus, lichtHinten); });
   stand.dinge.filter((d) => d.ding !== 'polarlicht' && d.ort && !ortPunkt(d.ort, stand)?.hinten).forEach((d) => zeichneDing(d, stand, nacht, vorn, licht));
 
   return `<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dein Iglu-Dorf ${nacht ? 'bei Nacht' : 'am Tag'}">
     <defs>
       <radialGradient id="schein"><stop offset="0" stop-color="#f6c453" stop-opacity="0.9"/><stop offset="0.45" stop-color="#f6c453" stop-opacity="0.35"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></radialGradient>
+      <filter id="nachtton" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="600" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.68 0 0 0 0.0125 0 0.68 0 0 0.0339 0 0 0.68 0 0.0678 0 0 0 1 0"/></filter>
       <filter id="weich" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
       <radialGradient id="schnee" cx="0.62" cy="0.34" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef4f8"/><stop offset="1" stop-color="#c7d7e4"/></radialGradient>
       ${verlaeufe()}
       <radialGradient id="huegelton" cx="0.62" cy="0.15" r="0.95"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#eef4f8"/><stop offset="1" stop-color="#cddbe6"/></radialGradient>
     </defs>
-    ${ersatz}${himmel.join('')}${hinten.join('')}${iglus.join('')}${vorn.join('')}
+    ${ersatz}${himmel.join('')}${hinten.join('')}${iglus.join('')}
     ${nacht ? '<rect width="1200" height="600" fill="#0a1b36" opacity="0.32"/>' : ''}
+    ${lichtHinten.join('')}
+    ${nacht ? `<g filter="url(#nachtton)">${vorn.join('')}</g>` : vorn.join('')}
     ${licht.join('')}
   </svg>`;
 }
