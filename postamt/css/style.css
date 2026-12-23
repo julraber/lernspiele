@@ -247,7 +247,8 @@ body {
   border: 1px solid var(--line); background: var(--raised); margin-bottom: 16px;
 }
 .halle-bild { position: absolute; inset: 0; }
-.halle-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Ausschnitt weiter oben: Laternen und Regale statt viel leerem Boden */
+.halle-bild img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
 .halle-bild.fehlt { display: none; }
 .halle-innen { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 24px 0; min-height: 380px; }
 
@@ -567,6 +568,8 @@ body {
   .schicht-dauer { grid-column: 2; }
   .schicht-aktion { grid-column: 2; justify-self: start; }
   .halle-innen { padding: 12px 12px 0; min-height: 300px; gap: 8px; }
+  /* Auf schmalen Bildschirmen passt das Bild in der Höhe: etwas größer ziehen, damit unten weniger Boden bleibt */
+  .halle-bild img { height: 124%; }
   .halle-notiz { font-size: 13px; }
   .fortschritt { margin-bottom: 12px; }
   .halle { margin-bottom: 12px; }
