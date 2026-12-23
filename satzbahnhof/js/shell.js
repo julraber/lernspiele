@@ -9,16 +9,10 @@ export const view = document.getElementById('view');
 
 export function renderNav() {
   document.getElementById('totals').innerHTML = `
-    <button type="button" class="icon-btn sound-btn" id="sound" aria-label="${state.sound ? 'Geräusche ausschalten' : 'Geräusche einschalten'}" title="Geräusche">${icon(state.sound ? 'volume' : 'volumeOff', 18)}</button>
     <span class="total" title="Fahrkarten-Stempel">${stempel(true, 18)}<b>${stampCount()}</b><span class="of"> von ${MAX_STAMPS}</span></span>`;
-  document.getElementById('sound').onclick = () => {
-    state.sound = !state.sound;
-    setSound(state.sound);
-    save();
-    renderNav();
-  };
 }
-setSound(state.sound);
+// Geräusche sind immer an; Musik schaltet man im Menü der Seite
+setSound(true);
 
 // Spielfläche: Gleis oben, darunter Satz und Kuppel links, Aufgaben rechts
 export function playShell({ mode, title, nr, of, back = '#/' }) {
