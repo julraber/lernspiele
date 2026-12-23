@@ -490,3 +490,9 @@ html.dunkel .fpost:hover:not(:disabled), html.dunkel .mom:hover:not(:disabled) {
 /* Inhalte, die hell bleiben: innen gelten die hellen Farben */
 html.dunkel .phone-screen { color-scheme: light; --bg: #f5f7fa; --card: #ffffff; --raised: #eceff4; --line: rgba(17, 24, 39, 0.08); --line-strong: rgba(17, 24, 39, 0.16); --text: #111827; --text-2: #4b5565; --muted: #6b7487; --accent: #0f7c80; --accent-hover: #0c6a6e; --accent-soft: #e4f1f1; --accent-ink: #0b5f62; --gold: #d99a16; --ok: #15803d; --ok-bg: #e8f5ec; --bad: #b42318; --bad-bg: #fcecea; --info-bg: #eef2f7; color: var(--text); }
 /* Ende dunkles Design */
+
+/* Dunkles Design: Rückmeldungen mit hellem Mintgrün und hellem Rot */
+html.dunkel .fb.good { color: #9fe3bb; }
+html.dunkel .fb.bad { color: #f4b1a9; }
+html.dunkel .phone-screen .fb.good { color: #14532d; }
+html.dunkel .phone-screen .fb.bad { color: #7a1a12; }
