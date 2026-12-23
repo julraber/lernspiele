@@ -112,7 +112,7 @@ img, svg { max-width: 100%; }
 .sig { font-family: var(--serif); color: var(--red); font-size: 17px; margin-top: 16px; }
 .zettel form { margin-top: 16px; display: grid; gap: 12px; }
 label { font-size: 14px; color: var(--ink2); }
-input:not(.luecke-feld) { height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font-size: 16px; }
+input:not(.luecke-feld):not([type="checkbox"]):not([type="range"]) { height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font-size: 16px; }
 
 /* Mappen */
 .mappe { position: relative; display: flex; flex-direction: column; min-height: 220px; padding: 24px 24px 20px; border-radius: 4px 12px 12px 12px; background: var(--f); color: #22201b; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 14px 26px rgba(0, 0, 0, 0.28); transform: rotate(var(--r)); transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease); }
@@ -924,7 +924,7 @@ html.dunkel {
   --orange: #d97a3f;
   --orange-hell: rgba(217, 122, 63, 0.18);
 }
-html.dunkel input:not(.luecke-feld) { background: var(--card); }
+html.dunkel input:not(.luecke-feld):not([type="checkbox"]):not([type="range"]) { background: var(--card); }
 html.dunkel .leiter li.erreicht { background: color-mix(in srgb, #e8eeed 6%, var(--card)); }
 html.dunkel .opt { background: var(--card); }
 html.dunkel .opt:hover:not(:disabled) { background: color-mix(in srgb, #f6f9f8 6%, var(--card)); }
@@ -957,3 +957,13 @@ html.dunkel .pt-m.f-offen { background: color-mix(in srgb, #f3e6bd 20%, var(--ca
 html.dunkel .pt-auf { background: color-mix(in srgb, #eef3f2 6%, var(--card)); }
 
 /* Ende dunkles Design */
+
+/* Dunkles Design: getönte Hinweise und Markierungen mit hellem Text statt dunkler Schrift */
+html.dunkel .hinweis, html.dunkel .achtung, html.dunkel .pt-rueckfrage, html.dunkel .sc-text { color: #ecd9a8; }
+html.dunkel .bs.markiert, html.dunkel .sk-lk, html.dunkel .sk-rk, html.dunkel .kz, html.dunkel .rs-zitat, html.dunkel .tf-karte-hinweis { color: #f2b8b3; }
+html.dunkel .mk-offen.gewaehlt, html.dunkel .sw-mk:hover, html.dunkel .sw-mk.aktiv, html.dunkel .tf-p.aktiv { background: color-mix(in srgb, var(--orange) 34%, var(--card)); color: #f8dcc6; }
+html.dunkel .marks-desk .mark.m-richtig { background: color-mix(in srgb, var(--ok) 30%, var(--card)); color: #b9e6da; }
+html.dunkel .marks-desk .mark.m-moeglich { background: color-mix(in srgb, var(--ocker) 30%, var(--card)); color: #ecd9a8; }
+html.dunkel .marks-desk .mark.m-fehler { background: color-mix(in srgb, var(--red) 30%, var(--card)); color: #f2b8b3; }
+html.dunkel .marks-desk .mark.m-unbekannt { background: #2a2f35; color: #d5d9de; }
+html.dunkel .marks-desk .mark.m-bearbeitet { background: color-mix(in srgb, var(--ok) 22%, var(--card)); color: #d5e9e4; }
