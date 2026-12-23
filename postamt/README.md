@@ -84,8 +84,9 @@ Die Bilder liegen als WebP in `bilder/`: Szenen 1200 bis 1400 Pixel breit, Figur
 
 | Datei | Verwendung |
 | --- | --- |
-| `frieda-freundlich.webp`, `frieda-nachdenklich.webp`, `frieda-stolz.webp` | Postmeisterin in drei Stimmungen, stolz auch auf der Urkunde |
-| `frieda-eisblock.webp` | Frieda mit Eisblock: beim Bonus für eine richtige Probe und im Iglu-Dorf |
+| `frieda-freundlich.webp`, `frieda-stolz.webp` | Postmeisterin: freundlich auf der Startseite und bei den Wünschen, stolz auf der Urkunde |
+| `frieda-nachdenklich.webp` | derzeit nicht verwendet (Reserve) |
+| `frieda-eisblock.webp` | Frieda mit Eisblock im Iglu-Dorf |
 | `pit.webp`, `mo.webp` | Postpinguine, bei den Wünschen im Dorf |
 | `pit-und-mo.webp` | Pit und Mo zusammen: auf der Startseite, sobald das Postamt fertig ausgebaut ist, und auf der Urkunde |
 | `postamt-innen.webp` | Hintergrund des Sortierbands |

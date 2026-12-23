@@ -44,6 +44,7 @@
   --gummi-1: #4a5159; --gummi-2: #2c3137; --gummi-kante: #66707a; --gummi-rille: rgba(0, 0, 0, 0.45); --gummi-glanz: rgba(255, 255, 255, 0.08);
   --stahl-1: #a3adb7; --stahl-2: #6d7680; --stahl-kante: #d0d6dc;
   --rolle: #59626b; --rolle-mitte: #c3cad1; --rolle-kante: #3f464d;
+  --rolle-licht: #e4e9ed; --rolle-schatten: rgba(0, 0, 0, 0.4); --rolle-speiche: #353b41; --rolle-flaeche: #8e98a2;
 
   --schatten: 0 1px 2px rgba(16, 24, 32, 0.06);
   --schatten-hoch: 0 8px 24px rgba(16, 24, 32, 0.12);
@@ -248,12 +249,14 @@ body {
 .halle-bild { position: absolute; inset: 0; }
 .halle-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .halle-bild.fehlt { display: none; }
-.halle-innen { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px 0; min-height: 300px; }
+.halle-innen { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 24px 0; min-height: 380px; }
 
 .buehne { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.helfer { display: flex; gap: 12px; align-items: flex-end; width: 100%; max-width: 720px; min-height: 48px; }
-.helfer .figur { width: 56px; height: 56px; object-fit: contain; }
-.helfer .sprechblase { font-size: 14px; padding: 8px 12px; }
+.halle-notiz {
+  margin: 0; max-width: 560px; min-height: 36px; padding: 8px 12px; font-size: 14px; line-height: 1.4;
+  background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--schatten);
+}
+.halle-notiz:empty { visibility: hidden; }
 
 /* Päckchen aus Packpapier */
 .paket {
@@ -289,32 +292,41 @@ body {
 }
 
 /* Förderband: Gummigurt mit Rippen, darunter der Stahlrahmen mit Rollen. Das kleine Päckchen zeigt die Restzeit. */
-.band { position: relative; width: calc(100% + 48px); margin: auto -24px 0; height: 48px; flex: none; }
+/* Das Band ist höher als sichtbar: oben bleibt Platz für Päckchen und Sekunden, damit der Satz nichts verdeckt. */
+.band { position: relative; width: calc(100% + 48px); margin: auto -24px 0; height: 120px; flex: none; }
 .band-gurt {
-  position: absolute; left: 0; right: 0; top: 0; height: 18px; overflow: hidden;
+  position: absolute; left: 0; right: 0; bottom: 30px; height: 18px; overflow: hidden;
   background: linear-gradient(var(--gummi-1), var(--gummi-2)); border-top: 1px solid var(--gummi-kante);
 }
 .band-rippen {
   position: absolute; top: 0; bottom: 0; left: -48px; right: 0;
   background-image: repeating-linear-gradient(90deg, transparent 0 21px, var(--gummi-rille) 21px 23px, var(--gummi-glanz) 23px 24px);
-  animation: band-lauf 900ms linear infinite;
+  will-change: transform;
 }
-@keyframes band-lauf { to { transform: translateX(24px); } }
-.band.steht .band-rippen, .band.still .band-rippen { animation-play-state: paused; }
 .band-rahmen {
-  position: absolute; left: 0; right: 0; top: 18px; bottom: 0;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 30px; overflow: hidden;
+  display: flex; gap: 22px; padding: 3px 0 0 13px;
   background: linear-gradient(var(--stahl-1), var(--stahl-2)); border-top: 1px solid var(--stahl-kante);
   box-shadow: 0 6px 12px rgba(16, 24, 32, 0.25);
 }
-.band-rahmen::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 20px;
-  background-image: radial-gradient(circle at 24px 10px, var(--rolle-mitte) 0 2px, var(--rolle) 2.5px 8px, var(--rolle-kante) 8.5px 9.5px, transparent 10px);
-  background-size: 48px 20px; background-repeat: repeat-x;
+/* Rolle von vorn: Licht kommt von oben, die Speichen drehen sich mit dem Band */
+.rolle {
+  position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 28%, var(--rolle-licht) 0, var(--stahl-1) 34%, var(--rolle) 70%, var(--rolle-kante) 100%);
+  box-shadow: inset 0 -3px 3px var(--rolle-schatten), inset 0 1px 1px var(--rolle-licht), 0 2px 3px var(--rolle-schatten);
 }
-.band-paket { position: absolute; left: 0; bottom: 34px; width: 56px; will-change: transform; }
+.rolle::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--rolle-mitte) 0 1.5px, var(--rolle-kante) 2px 3px, transparent 3.5px),
+    conic-gradient(var(--rolle-speiche) 0 26deg, var(--rolle-flaeche) 26deg 120deg, var(--rolle-speiche) 120deg 146deg, var(--rolle-flaeche) 146deg 240deg, var(--rolle-speiche) 240deg 266deg, var(--rolle-flaeche) 266deg);
+  box-shadow: inset 0 0 0 1px var(--rolle-kante), inset 0 2px 2px var(--rolle-schatten);
+  transform: rotate(var(--dreh, 0deg));
+}
+.band-paket { position: absolute; left: 0; bottom: 34px; width: 56px; will-change: transform; z-index: 3; }
 .band-paket-bild { display: block; width: 56px; height: 50px; }
 .band-sek {
-  position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px;
+  position: absolute; bottom: calc(100% - 6px); left: 50%; transform: translateX(-50%);
   font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1;
   padding: 4px 8px; border-radius: 6px; background: var(--card); color: var(--text); border: 1px solid var(--line-strong);
   white-space: nowrap; box-shadow: var(--schatten);
@@ -554,15 +566,17 @@ body {
   .schicht-zeile { grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 12px 16px; }
   .schicht-dauer { grid-column: 2; }
   .schicht-aktion { grid-column: 2; justify-self: start; }
-  .halle-innen { padding: 12px 12px 0; min-height: 200px; gap: 8px; }
-  .helfer .figur { width: 40px; height: 40px; }
-  .helfer .sprechblase { font-size: 13px; }
+  .halle-innen { padding: 12px 12px 0; min-height: 300px; gap: 8px; }
+  .halle-notiz { font-size: 13px; }
   .fortschritt { margin-bottom: 12px; }
   .halle { margin-bottom: 12px; }
-  .band { width: calc(100% + 24px); margin: auto -12px 0; height: 40px; }
+  .band { width: calc(100% + 24px); margin: auto -12px 0; height: 100px; }
+  .band-gurt { bottom: 24px; }
+  .band-rahmen { height: 24px; padding-top: 2px; gap: 20px; }
+  .rolle { width: 18px; height: 18px; }
+  .rolle::before { inset: 3px; }
   .band-paket { width: 44px; bottom: 28px; }
   .band-paket-bild { width: 44px; height: 40px; }
-  .band-rahmen::before { top: 2px; }
   .paket { padding: 24px 20px 20px; }
   .paket-satz { font-size: 19px; }
   .faecher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -590,7 +604,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
-  .band-rippen { animation: none; }
 }
 
 @media print {

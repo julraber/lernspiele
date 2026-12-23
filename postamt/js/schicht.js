@@ -2,7 +2,7 @@
 import { TYPEN, REIHENFOLGE, ADVERBIAL, PROBE, ALLGEMEIN, VERWECHSLUNG, TIPP, SCHICHTEN, AUSBAU_TEXT } from './daten.js';
 import { ALLE, KNIFFLIGE, GRUPPEN_PAKETE, satzHtml, klartext, frage, ziel, praedikat, esc } from './satz.js';
 import * as Sp from './speicher.js';
-import { icon, figur, szenenBild, ansagen, ton, mischen, zahlwort, postamtSvg } from './ui.js';
+import { icon, szenenBild, ansagen, ton, mischen, zahlwort, postamtSvg } from './ui.js';
 
 const L = () => window.Lernspiele;
 
@@ -200,12 +200,12 @@ export function schicht(app, nr) {
     <section class="halle" aria-label="Sortierband">
       <div class="halle-bild"><img src="bilder/postamt-innen.webp" alt="" onerror="this.parentNode.classList.add('fehlt')"></div>
       <div class="halle-innen">
-        <div class="helfer">${figur('frieda-freundlich', '', 'figur')}<p class="sprechblase" id="frieda"></p></div>
+        <p class="halle-notiz" id="frieda" aria-live="polite"></p>
         <div class="buehne" id="buehne"></div>
         <div id="lupe-platz"></div>
         <div class="band" id="band">
           <div class="band-gurt"><div class="band-rippen"></div></div>
-          <div class="band-rahmen"></div>
+          <div class="band-rahmen" id="band-rahmen">${'<span class="rolle"></span>'.repeat(32)}</div>
           <div class="band-paket" id="band-paket"><span class="band-sek" id="band-sek"></span>${PAKET_SVG}</div>
         </div>
       </div>
@@ -216,12 +216,9 @@ export function schicht(app, nr) {
 
   const $ = (sel) => app.querySelector(sel);
   const buehne = $('#buehne');
-  const friedaBild = $('.helfer .figur');
-
-  function frieda(text, stimmung = 'freundlich') {
+  // Friedas Hinweise stehen als kurze Notiz oben im Bild, ohne Figur
+  function frieda(text) {
     $('#frieda').textContent = text;
-    const ziel = `bilder/frieda-${stimmung}.webp`;
-    if (!friedaBild.src.endsWith(ziel)) { friedaBild.classList.remove('fehlt'); friedaBild.src = ziel; }
   }
 
   function aktuelles() {
@@ -300,13 +297,24 @@ export function schicht(app, nr) {
   // ----- Restzeit auf dem Band -----
 
   // Das kleine Päckchen fährt auf dem Band von links nach rechts; kommt es rechts an, ist die Zeit um.
+  // Gurt und Rollen bewegen sich um genau dieselbe Strecke wie das Päckchen, also gleich schnell.
+  const bewegungAus = matchMedia('(prefers-reduced-motion: reduce)');
+  let lauf = 0, letzteX = null;
   function paketStellen(anteil, rest) {
     const band = $('#band'), paket = $('#band-paket');
     const weg = Math.max(0, band.clientWidth - paket.offsetWidth - 32);
-    paket.style.transform = `translateX(${Math.round(16 + weg * anteil)}px)`;
+    const px = 16 + weg * anteil;
+    paket.style.transform = `translateX(${px.toFixed(1)}px)`;
+    if (letzteX !== null && px > letzteX) lauf += px - letzteX;
+    letzteX = px;
+    if (!bewegungAus.matches) {
+      $('.band-rippen').style.transform = `translateX(${(lauf % 24).toFixed(1)}px)`;
+      // Rollen mit 10 px Radius: Drehwinkel = Weg / Radius
+      $('#band-rahmen').style.setProperty('--dreh', `${((lauf / 10) * 180 / Math.PI % 360).toFixed(1)}deg`);
+    }
     const sek = Math.max(0, Math.ceil(rest / 1000));
     const anzeige = $('#band-sek');
-    if (anzeige.dataset.sek !== String(sek)) { anzeige.dataset.sek = sek; anzeige.textContent = `${sek} s`; }
+    if (anzeige.dataset.sek !== String(sek)) { anzeige.dataset.sek = sek; anzeige.textContent = `${sek}\u202Fs`; }
     anzeige.classList.toggle('knapp', sek <= 3);
   }
 
@@ -317,6 +325,7 @@ export function schicht(app, nr) {
     if (still) return;
     s.timerRest = s.zeit * 1000;
     s.timerStart = performance.now();
+    letzteX = null;
     s.pausiert = false;
     $('#band').classList.remove('steht');
     tick();
@@ -391,7 +400,7 @@ export function schicht(app, nr) {
       const el = item.art === 'gruppe' ? null : buehne.querySelector('.paket');
       if (el) el.classList.add('weg');
       ansagen(`Richtig: ${TYPEN[richtig].name}.`);
-      if (!cfg.einarbeitung && s.zustand !== 'feedback') frieda(LOB[s.sortiert % LOB.length], s.inFolge >= 4 ? 'stolz' : 'freundlich');
+      if (!cfg.einarbeitung && s.zustand !== 'feedback') frieda(LOB[s.sortiert % LOB.length]);
       setTimeout(weiterNachSortieren, 420);
     } else {
       const k = `${richtig}>${gewaehlt}`;
@@ -445,7 +454,7 @@ export function schicht(app, nr) {
       s.zeit = Math.max(ZEIT_MIN, s.zeit - ZEIT_SCHRITT);
       s.inFolge = 0;
       s.fehlerSeitWechsel = 0;
-      setTimeout(() => frieda('Fünf richtig in Folge. Das Band läuft jetzt etwas schneller.', 'stolz'), 450);
+      setTimeout(() => frieda('Fünf richtig in Folge. Das Band läuft jetzt etwas schneller.'), 450);
     }
   }
 
@@ -482,7 +491,7 @@ export function schicht(app, nr) {
     } else {
       buehne.innerHTML = html;
     }
-    frieda('Kein Problem. Schau dir die Probe an.', 'nachdenklich');
+    frieda('Kein Problem. Schau dir die Probe an.');
     $('#lupe-platz').innerHTML = '';
     kopfAktualisieren();
     const knopf = $('#weiter');
@@ -506,7 +515,7 @@ export function schicht(app, nr) {
         </div>
         <div id="proben-ergebnis"></div>
       </div>`);
-    frieda('Alle Päckchen dieser Gruppe sind sortiert. Jetzt brauchst du den Beweis.', 'nachdenklich');
+    frieda('Alle Päckchen dieser Gruppe sind sortiert. Jetzt brauchst du den Beweis.');
     kopfAktualisieren();
     const knoepfe = [...buehne.querySelectorAll('.probe-knopf')];
     const waehlen = (i) => {
@@ -525,12 +534,12 @@ export function schicht(app, nr) {
         Sp.get().eis += 2; Sp.get().eisVerdient += 2;
         L()?.geloest?.(id, name);
         ton('richtig');
-        frieda('Bewiesen. Dafür gibt es zwei Eisblöcke extra.', 'eisblock');
+        frieda('Bewiesen. Dafür gibt es zwei Eisblöcke extra.');
         app.dispatchEvent(new CustomEvent('eis'));
       } else {
         L()?.falsch?.(id, name, o.text);
         ton('falsch');
-        frieda('Diese Probe beweist es nicht. Schau dir die grüne an.', 'nachdenklich');
+        frieda('Diese Probe beweist es nicht. Schau dir die grüne an.');
       }
       s.proben = s.proben || { r: 0, n: 0 };
       s.proben.n++; if (o.richtig) s.proben.r++;
