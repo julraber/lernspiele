@@ -501,6 +501,9 @@ body {
 .liste li { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-top: 1px solid var(--line); min-height: 48px; font-size: 14px; }
 .liste li:first-child { border-top: 0; }
 .liste .wachsen { flex: 1; min-width: 0; }
+.liste-knoepfe { display: flex; gap: 4px; flex: none; }
+.liste-knoepfe .knopf { width: 36px; min-height: 36px; padding: 0; }
+.liste-hinweis { margin: 0 0 8px; }
 
 .wunsch { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); margin-bottom: 8px; }
 .wunsch .figur { width: 48px; height: 48px; object-fit: contain; }

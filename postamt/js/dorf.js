@@ -363,14 +363,17 @@ function rutsche(x, y, W, H, sc, koerper) {
   koerper.push(`<polyline points="${linie(-0.4)}" fill="none" stroke="#ffffff" stroke-width="${rd(1 * sc)}" stroke-linecap="round" opacity="0.6" stroke-dasharray="${rd(12 * sc)} ${rd(9 * sc)}"/>`);
   // Absatz oben am Dach, Schneehaufen am Ende
   const [sx, sy] = mitte[0], [ex, ey] = mitte[N];
-  // oben: eine Schneewechte, aus der die Rinne herauskommt
-  koerper.push(`<path d="M${rd(sx - 18 * sc)} ${rd(sy + 7 * sc)} q${rd(1 * sc)} ${rd(-9 * sc)} ${rd(9 * sc)} ${rd(-9 * sc)} q${rd(4 * sc)} ${rd(-7 * sc)} ${rd(12 * sc)} ${rd(-4 * sc)} q${rd(8 * sc)} ${rd(-2 * sc)} ${rd(10 * sc)} ${rd(6 * sc)} q${rd(5 * sc)} ${rd(3 * sc)} ${rd(1 * sc)} ${rd(9 * sc)} q${rd(-8 * sc)} ${rd(3 * sc)} ${rd(-16 * sc)} ${rd(0 * sc)} q${rd(-8 * sc)} ${rd(2 * sc)} ${rd(-16 * sc)} ${rd(-2 * sc)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1"/>`);
-  koerper.push(`<path d="M${rd(sx - 10 * sc)} ${rd(sy - 1 * sc)} q${rd(6 * sc)} ${rd(-5 * sc)} ${rd(13 * sc)} ${rd(-3 * sc)}" stroke="#ffffff" stroke-width="${rd(1.6 * sc)}" fill="none" stroke-linecap="round"/>`);
+  // oben: ein schmaler, hoher Schneehaufen aus zwei Klumpen, der das harte Ende der Rinne verdeckt
+  koerper.push(`<path d="M${rd(sx - 16 * sc)} ${rd(sy + 12 * sc)} C${rd(sx - 15 * sc)} ${rd(sy + 4 * sc)} ${rd(sx - 12 * sc)} ${rd(sy - 2 * sc)} ${rd(sx - 9 * sc)} ${rd(sy - 6 * sc)} C${rd(sx - 9 * sc)} ${rd(sy - 13 * sc)} ${rd(sx - 3 * sc)} ${rd(sy - 18 * sc)} ${rd(sx + 1 * sc)} ${rd(sy - 15 * sc)} C${rd(sx + 5 * sc)} ${rd(sy - 19 * sc)} ${rd(sx + 11 * sc)} ${rd(sy - 13 * sc)} ${rd(sx + 10 * sc)} ${rd(sy - 7 * sc)} C${rd(sx + 13 * sc)} ${rd(sy - 2 * sc)} ${rd(sx + 15 * sc)} ${rd(sy + 5 * sc)} ${rd(sx + 15 * sc)} ${rd(sy + 12 * sc)} Q${rd(sx + 0 * sc)} ${rd(sy + 17 * sc)} ${rd(sx - 16 * sc)} ${rd(sy + 12 * sc)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1"/>`);
+  koerper.push(`<path d="M${rd(sx - 15 * sc)} ${rd(sy + 11 * sc)} C${rd(sx - 14 * sc)} ${rd(sy + 3 * sc)} ${rd(sx - 11 * sc)} ${rd(sy - 3 * sc)} ${rd(sx - 7 * sc)} ${rd(sy - 7 * sc)} C${rd(sx - 10 * sc)} ${rd(sy + 0 * sc)} ${rd(sx - 10 * sc)} ${rd(sy + 7 * sc)} ${rd(sx - 7 * sc)} ${rd(sy + 14 * sc)}Z" fill="#b9cbdb" opacity="0.55"/>`);
+  koerper.push(`<path d="M${rd(sx - 6 * sc)} ${rd(sy - 11 * sc)} q${rd(3 * sc)} ${rd(-4 * sc)} ${rd(7 * sc)} ${rd(-3 * sc)} M${rd(sx + 3 * sc)} ${rd(sy - 14 * sc)} q${rd(3 * sc)} ${rd(-2 * sc)} ${rd(5 * sc)} ${rd(1 * sc)}" stroke="#ffffff" stroke-width="${rd(1.5 * sc)}" fill="none" stroke-linecap="round"/>`);
+  koerper.push(`<path d="M${rd(sx - 6 * sc)} ${rd(sy + 6 * sc)} q${rd(5 * sc)} ${rd(3 * sc)} ${rd(10 * sc)} 0" stroke="#b3c6d6" stroke-width="${rd(1.1 * sc)}" fill="none" stroke-linecap="round" opacity="0.7"/>`);
   // unten: eine Schneewehe, in der die Rinne endet, mit ein paar losen Brocken
-  koerper.push(`<ellipse cx="${rd(ex + 4 * sc)}" cy="${rd(ey + 14 * sc)}" rx="${rd(34 * sc)}" ry="${rd(5 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
-  koerper.push(`<path d="M${rd(ex - 34 * sc)} ${rd(ey + 17 * sc)} C${rd(ex - 30 * sc)} ${rd(ey - 2 * sc)} ${rd(ex - 12 * sc)} ${rd(ey - 13 * sc)} ${rd(ex + 2 * sc)} ${rd(ey - 9 * sc)} C${rd(ex + 14 * sc)} ${rd(ey - 16 * sc)} ${rd(ex + 32 * sc)} ${rd(ey - 6 * sc)} ${rd(ex + 36 * sc)} ${rd(ey + 17 * sc)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1.1"/>`);
-  koerper.push(`<path d="M${rd(ex - 14 * sc)} ${rd(ey - 3 * sc)} q${rd(8 * sc)} ${rd(-8 * sc)} ${rd(16 * sc)} ${rd(-5 * sc)}" stroke="#ffffff" stroke-width="${rd(1.8 * sc)}" fill="none" stroke-linecap="round"/>`);
-  [[-30, 12, 3.5], [38, 11, 3], [44, 14, 2.2]].forEach(([dx, dy, r]) => koerper.push(`<circle cx="${rd(ex + dx * sc)}" cy="${rd(ey + dy * sc)}" r="${rd(r * sc)}" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="0.8"/>`));
+  // Die Rinne reicht mit Rand und Seitenwand bis etwa 22 Einheiten unter ihre Mittellinie; die Wehe reicht tiefer
+  koerper.push(`<ellipse cx="${rd(ex + 4 * sc)}" cy="${rd(ey + 25 * sc)}" rx="${rd(38 * sc)}" ry="${rd(5 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
+  koerper.push(`<path d="M${rd(ex - 36 * sc)} ${rd(ey + 27 * sc)} C${rd(ex - 35 * sc)} ${rd(ey - 6 * sc)} ${rd(ex - 20 * sc)} ${rd(ey - 21 * sc)} ${rd(ex - 2 * sc)} ${rd(ey - 18 * sc)} C${rd(ex + 12 * sc)} ${rd(ey - 25 * sc)} ${rd(ex + 36 * sc)} ${rd(ey - 10 * sc)} ${rd(ex + 38 * sc)} ${rd(ey + 27 * sc)} Q${rd(ex + 1 * sc)} ${rd(ey + 31 * sc)} ${rd(ex - 36 * sc)} ${rd(ey + 27 * sc)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1.1"/>`);
+  koerper.push(`<path d="M${rd(ex - 18 * sc)} ${rd(ey - 10 * sc)} q${rd(8 * sc)} ${rd(-8 * sc)} ${rd(16 * sc)} ${rd(-5 * sc)}" stroke="#ffffff" stroke-width="${rd(1.8 * sc)}" fill="none" stroke-linecap="round"/>`);
+  [[-34, 24, 3.5], [40, 23, 3], [46, 26, 2.2]].forEach(([dx, dy, r]) => koerper.push(`<circle cx="${rd(ex + dx * sc)}" cy="${rd(ey + dy * sc)}" r="${rd(r * sc)}" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="0.8"/>`));
 }
 
 // Schneemann aus drei gerundeten Kugeln, mit Ästen als Armen, Kohleaugen, Karottennase, Schal und Hut
@@ -407,22 +410,38 @@ function schneemann(x, y, sc, f, stolz, koerper) {
   koerper.push(t.join(''));
 }
 
-// Schneefigur in Pinguinform: Körper und Kopf aus Schnee, Flossen angesetzt, Augen aus Kieseln, Schnabel aus einer Karotte
+// Schneefigur in Pinguinform, aus einem Stück geformt: Kopf und Körper sind eine Silhouette,
+// Gesichtsmaske und Bauch sind eingeritzt, dazu Kieselaugen, Karottenschnabel, ein gestrickter Schal und ein Schneesockel
 function schneePinguin(x, y, sc, koerper) {
   const t = [];
-  t.push(`<ellipse cx="${rd(x - 4 * sc)}" cy="${rd(y + 1)}" rx="${rd(28 * sc)}" ry="${rd(5 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
-  // Flossen hinter dem Körper
-  [-1, 1].forEach((s) => t.push(`<path d="M${rd(x + s * 15 * sc)} ${rd(y - 44 * sc)} C${rd(x + s * 27 * sc)} ${rd(y - 36 * sc)} ${rd(x + s * 28 * sc)} ${rd(y - 18 * sc)} ${rd(x + s * 22 * sc)} ${rd(y - 10 * sc)} C${rd(x + s * 18 * sc)} ${rd(y - 20 * sc)} ${rd(x + s * 14 * sc)} ${rd(y - 30 * sc)} ${rd(x + s * 15 * sc)} ${rd(y - 44 * sc)}Z" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.1"/>`));
-  t.push(`<path d="M${rd(x)} ${rd(y - 50 * sc)} C${rd(x + 15 * sc)} ${rd(y - 50 * sc)} ${rd(x + 21 * sc)} ${rd(y - 34 * sc)} ${rd(x + 21 * sc)} ${rd(y - 20 * sc)} C${rd(x + 21 * sc)} ${rd(y - 6 * sc)} ${rd(x + 12 * sc)} ${rd(y)} ${rd(x)} ${rd(y)} C${rd(x - 12 * sc)} ${rd(y)} ${rd(x - 21 * sc)} ${rd(y - 6 * sc)} ${rd(x - 21 * sc)} ${rd(y - 20 * sc)} C${rd(x - 21 * sc)} ${rd(y - 34 * sc)} ${rd(x - 15 * sc)} ${rd(y - 50 * sc)} ${rd(x)} ${rd(y - 50 * sc)}Z" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.2"/>`);
-  t.push(`<path d="M${rd(x - 9 * sc)} ${rd(y - 38 * sc)} C${rd(x - 13 * sc)} ${rd(y - 24 * sc)} ${rd(x - 10 * sc)} ${rd(y - 8 * sc)} ${rd(x)} ${rd(y - 5 * sc)} C${rd(x + 10 * sc)} ${rd(y - 8 * sc)} ${rd(x + 13 * sc)} ${rd(y - 24 * sc)} ${rd(x + 9 * sc)} ${rd(y - 38 * sc)}" stroke="#c3d4e2" stroke-width="${rd(1.3 * sc)}" fill="none"/>`);
-  t.push(`<circle cx="${rd(x)}" cy="${rd(y - 60 * sc)}" r="${rd(14 * sc)}" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.2"/>`);
-  t.push(`<path d="M${rd(x - 10 * sc)} ${rd(y - 49 * sc)} Q${rd(x)} ${rd(y - 44 * sc)} ${rd(x + 10 * sc)} ${rd(y - 49 * sc)}" stroke="#a9bfd1" stroke-width="${rd(1.6 * sc)}" fill="none" opacity="0.6"/>`);
-  // Kieselaugen mit Glanz, Karottenschnabel
-  [-4.5, 5].forEach((dx) => t.push(`<circle cx="${rd(x + dx * sc)}" cy="${rd(y - 63 * sc)}" r="${rd(2 * sc)}" fill="#2a2f35"/><circle cx="${rd(x + dx * sc + 0.7 * sc)}" cy="${rd(y - 63.8 * sc)}" r="${rd(0.6 * sc)}" fill="#ffffff"/>`));
-  t.push(`<path d="M${rd(x - 1 * sc)} ${rd(y - 60 * sc)} L${rd(x + 13 * sc)} ${rd(y - 57.5 * sc)} L${rd(x - 1 * sc)} ${rd(y - 55 * sc)}Z" fill="#e07b2c" stroke="#b85c1c" stroke-width="0.7" stroke-linejoin="round"/>`);
-  t.push(`<path d="M${rd(x + 3 * sc)} ${rd(y - 59.3 * sc)} l${rd(1 * sc)} ${rd(1.6 * sc)} M${rd(x + 7 * sc)} ${rd(y - 58.6 * sc)} l${rd(0.8 * sc)} ${rd(1.4 * sc)}" stroke="#b85c1c" stroke-width="0.7"/>`);
-  // zwei Schneeklumpen als Füße
-  [-7, 7].forEach((dx) => t.push(`<ellipse cx="${rd(x + dx * sc)}" cy="${rd(y - 1 * sc)}" rx="${rd(7 * sc)}" ry="${rd(3.5 * sc)}" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1"/>`));
+  const p = (dx, dy) => `${rd(x + dx * sc)} ${rd(y + dy * sc)}`;
+  const ritz = (d) => `<path d="${d}" stroke="#b3c6d6" stroke-width="${rd(1.4 * sc)}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#ffffff" stroke-width="${rd(1.2 * sc)}" fill="none" stroke-linecap="round" transform="translate(${rd(0.9 * sc)} ${rd(1.1 * sc)})"/>`;
+  // Sockel aus Schnee mit Schatten
+  t.push(`<ellipse cx="${rd(x - 4 * sc)}" cy="${rd(y + 2)}" rx="${rd(30 * sc)}" ry="${rd(6 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
+  t.push(`<path d="M${p(-26, 2)} C${p(-24, -6)} ${p(-12, -9)} ${p(0, -8)} C${p(12, -9)} ${p(24, -6)} ${p(26, 2)} Q${p(0, 6)} ${p(-26, 2)}Z" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1"/>`);
+  // Silhouette: runder Kopf geht in den breiteren Körper über
+  const umriss = `M${p(0, -78)} C${p(11, -78)} ${p(16, -70)} ${p(15, -60)} C${p(15, -54)} ${p(20, -46)} ${p(21, -32)} C${p(23, -16)} ${p(16, -6)} ${p(0, -6)} C${p(-16, -6)} ${p(-23, -16)} ${p(-21, -32)} C${p(-20, -46)} ${p(-15, -54)} ${p(-15, -60)} C${p(-16, -70)} ${p(-11, -78)} ${p(0, -78)}Z`;
+  const sid = `sp${rd(x)}`;
+  t.push(`<clipPath id="${sid}"><path d="${umriss}"/></clipPath>`);
+  t.push(`<g clip-path="url(#${sid})"><path d="${umriss}" fill="#a9bfd1"/><path d="${umriss}" fill="url(#schnee)" transform="translate(${rd(4 * sc)} ${rd(-2 * sc)})"/></g>`);
+  t.push(`<path d="${umriss}" fill="none" stroke="#b3c6d6" stroke-width="1.2"/>`);
+  // angesetzte Flossen mit Schatten am Körper
+  [-1, 1].forEach((s) => {
+    t.push(`<path d="M${p(s * 16, -44)} C${p(s * 22, -40)} ${p(s * 25, -28)} ${p(s * 24, -18)} C${p(s * 20, -24)} ${p(s * 17, -32)} ${p(s * 16, -44)}Z" fill="#9fb7ca" opacity="0.45" transform="translate(${rd(-s * 1.5 * sc)} ${rd(1.5 * sc)})"/>`);
+    t.push(`<path d="M${p(s * 16, -45)} C${p(s * 23, -41)} ${p(s * 26, -29)} ${p(s * 25, -18)} C${p(s * 21, -24)} ${p(s * 17, -32)} ${p(s * 16, -45)}Z" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1"/>`);
+  });
+  // eingeritzte Gesichtsmaske und Bauch
+  t.push(ritz(`M${p(-9, -57)} C${p(-11, -66)} ${p(-5, -72)} ${p(0, -70)} C${p(5, -72)} ${p(11, -66)} ${p(9, -57)}`));
+  t.push(ritz(`M${p(-11, -42)} C${p(-15, -28)} ${p(-11, -12)} ${p(0, -10)} C${p(11, -12)} ${p(15, -28)} ${p(11, -42)}`));
+  // Schal aus Wolle mit Streifen und Fransen
+  t.push(`<path d="M${p(-15, -54)} Q${p(0, -48)} ${p(15, -54)} L${p(15.5, -48)} Q${p(0, -42)} ${p(-15.5, -48)}Z" fill="#c8372d" stroke="#8e1f17" stroke-opacity="0.5" stroke-width="0.8"/>`);
+  t.push(`<path d="M${p(-8, -50.5)} v${rd(5 * sc)} M${p(-3, -49.3)} v${rd(5 * sc)} M${p(3, -49.3)} v${rd(5 * sc)} M${p(8, -50.5)} v${rd(5 * sc)}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="${rd(1.2 * sc)}"/>`);
+  t.push(`<path d="M${p(6, -46)} l${rd(3 * sc)} ${rd(16 * sc)} l${rd(6 * sc)} ${rd(-1.5 * sc)} l${rd(-2 * sc)} ${rd(-16 * sc)}Z" fill="#c8372d" stroke="#8e1f17" stroke-opacity="0.5" stroke-width="0.8"/>`);
+  t.push(`<path d="M${p(9.4, -29)} v${rd(4 * sc)} M${p(12, -29.4)} v${rd(4 * sc)} M${p(14.6, -29.8)} v${rd(4 * sc)}" stroke="#c8372d" stroke-width="${rd(1.2 * sc)}" stroke-linecap="round"/>`);
+  // Kieselaugen mit Glanz und Karottenschnabel
+  [-4.5, 4.5].forEach((dx) => t.push(`<circle cx="${rd(x + dx * sc)}" cy="${rd(y - 64 * sc)}" r="${rd(2 * sc)}" fill="#2a2f35"/><circle cx="${rd(x + dx * sc + 0.7 * sc)}" cy="${rd(y - 64.8 * sc)}" r="${rd(0.6 * sc)}" fill="#ffffff"/>`));
+  t.push(`<path d="M${p(-2.5, -61)} L${p(2.5, -61)} L${p(0, -53.5)}Z" fill="#e07b2c" stroke="#b85c1c" stroke-width="0.7" stroke-linejoin="round"/>`);
+  t.push(`<path d="M${p(-1.2, -58.8)} l${rd(2.4 * sc)} 0" stroke="#b85c1c" stroke-width="0.6"/>`);
   koerper.push(t.join(''));
 }
 
@@ -517,18 +536,23 @@ function zeichneDing(d, stand, nacht, koerper, licht) {
       const hoch = d.art === 'fröhlich' || d.praed === 'tanzt';
       const g = [];
       // Flosse: dunkle Oberseite, helle Unterseite, am Schultergelenk gedreht
+      // Flosse: außen dunkel, an der Innenkante die helle Unterseite als eigene Fläche
       const flosse = (seite) => {
-        const sx = x + seite * 14 * sc, sy = y - 40 * sc;
+        const sx = x + seite * 16 * sc, sy = y - 42 * sc;
         const w = seite * (hoch ? -128 : 18);
+        const form = `M${rd(sx)} ${rd(sy - 3 * sc)} C${rd(sx + seite * 10 * sc)} ${rd(sy + 2 * sc)} ${rd(sx + seite * 10 * sc)} ${rd(sy + 18 * sc)} ${rd(sx + seite * 4 * sc)} ${rd(sy + 27 * sc)} C${rd(sx + seite * 1 * sc)} ${rd(sy + 18 * sc)} ${rd(sx - seite * 2.5 * sc)} ${rd(sy + 6 * sc)} ${rd(sx)} ${rd(sy - 3 * sc)}Z`;
+        const id = `fl${d.id}${seite < 0 ? 'l' : 'r'}`;
         return `<g transform="rotate(${w} ${rd(sx)} ${rd(sy)})">
-          <path d="M${rd(sx)} ${rd(sy - 3 * sc)} C${rd(sx + seite * 9 * sc)} ${rd(sy + 2 * sc)} ${rd(sx + seite * 9 * sc)} ${rd(sy + 18 * sc)} ${rd(sx + seite * 4 * sc)} ${rd(sy + 26 * sc)} C${rd(sx + seite * 1 * sc)} ${rd(sy + 18 * sc)} ${rd(sx - seite * 2 * sc)} ${rd(sy + 6 * sc)} ${rd(sx)} ${rd(sy - 3 * sc)}Z" fill="#26313b"/>
-          <path d="M${rd(sx + seite * 1 * sc)} ${rd(sy + 4 * sc)} C${rd(sx + seite * 1 * sc)} ${rd(sy + 12 * sc)} ${rd(sx + seite * 2 * sc)} ${rd(sy + 19 * sc)} ${rd(sx + seite * 4 * sc)} ${rd(sy + 24 * sc)}" stroke="#d6e0e8" stroke-width="${rd(2.2 * sc)}" fill="none" stroke-linecap="round"/>
+          <clipPath id="${id}"><path d="${form}"/></clipPath>
+          <path d="${form}" fill="url(#gefieder)"/>
+          <g clip-path="url(#${id})"><path d="M${rd(sx + seite * 4 * sc)} ${rd(sy + 27 * sc)} C${rd(sx + seite * 1 * sc)} ${rd(sy + 18 * sc)} ${rd(sx - seite * 2.5 * sc)} ${rd(sy + 6 * sc)} ${rd(sx)} ${rd(sy - 3 * sc)} C${rd(sx + seite * 2.5 * sc)} ${rd(sy + 4 * sc)} ${rd(sx + seite * 4.8 * sc)} ${rd(sy + 16 * sc)} ${rd(sx + seite * 4 * sc)} ${rd(sy + 27 * sc)}Z" fill="#dbe4ec"/></g>
+          <path d="${form}" fill="none" stroke="#161c22" stroke-opacity="0.35" stroke-width="0.8"/>
         </g>`;
       };
       if (!liegt) g.push(bodenSchatten(x, y, 22 * sc));
-      g.push(flosse(-1), flosse(1));
       g.push(`<path d="M${rd(x)} ${rd(y - 66 * sc)} C${rd(x + 14 * sc)} ${rd(y - 66 * sc)} ${rd(x + 21 * sc)} ${rd(y - 46 * sc)} ${rd(x + 20 * sc)} ${rd(y - 26 * sc)} C${rd(x + 19 * sc)} ${rd(y - 6 * sc)} ${rd(x + 10 * sc)} ${rd(y)} ${rd(x)} ${rd(y)} C${rd(x - 10 * sc)} ${rd(y)} ${rd(x - 19 * sc)} ${rd(y - 6 * sc)} ${rd(x - 20 * sc)} ${rd(y - 26 * sc)} C${rd(x - 21 * sc)} ${rd(y - 46 * sc)} ${rd(x - 14 * sc)} ${rd(y - 66 * sc)} ${rd(x)} ${rd(y - 66 * sc)}Z" fill="url(#gefieder)"/>`);
       g.push(`<path d="M${rd(x + 2 * sc)} ${rd(y - 46 * sc)} C${rd(x + 13 * sc)} ${rd(y - 44 * sc)} ${rd(x + 15 * sc)} ${rd(y - 20 * sc)} ${rd(x + 12 * sc)} ${rd(y - 8 * sc)} C${rd(x + 8 * sc)} ${rd(y - 1 * sc)} ${rd(x - 6 * sc)} ${rd(y - 1 * sc)} ${rd(x - 10 * sc)} ${rd(y - 8 * sc)} C${rd(x - 13 * sc)} ${rd(y - 20 * sc)} ${rd(x - 9 * sc)} ${rd(y - 44 * sc)} ${rd(x + 2 * sc)} ${rd(y - 46 * sc)}Z" fill="url(#schnee)"/>`);
+      g.push(flosse(-1), flosse(1));
       // Gesicht: weißer Augenfleck, Auge mit Glanzpunkt, zweifarbiger Schnabel
       g.push(`<ellipse cx="${rd(x + 6 * sc)}" cy="${rd(y - 54 * sc)}" rx="${rd(5 * sc)}" ry="${rd(4.4 * sc)}" fill="#f5f9fc"/>`);
       if (d.art === 'müde' || liegt) g.push(`<path d="M${rd(x + 3.5 * sc)} ${rd(y - 54 * sc)} q${rd(2.5 * sc)} ${rd(2 * sc)} ${rd(5 * sc)} 0" stroke="#26313b" stroke-width="${rd(1.2 * sc)}" fill="none" stroke-linecap="round"/>`);
@@ -816,9 +840,14 @@ export function dorf(app) {
       </section>
       <aside>
         <h2 class="abschnitt-titel">Gebaut</h2>
-        ${stand.dinge.length ? `<ul class="liste">${stand.dinge.map((d) => `
+        ${stand.dinge.length ? `<p class="klein liste-hinweis">Oben steht, was im Bild vorn ist. Mit den Pfeilen schiebst du etwas nach vorn oder nach hinten.</p>
+        <ul class="liste">${stand.dinge.map((d, i) => ({ d, i })).reverse().map(({ d, i }) => `
           <li><span class="wachsen">${esc(satzText(d))}</span>
-            <button class="knopf leise" type="button" data-abriss="${d.id}" data-fokus="abriss-${d.id}" aria-label="Abreißen: ${esc(satzText(d))}">${icon('muell')}</button></li>`).join('')}</ul>`
+            <span class="liste-knoepfe">
+              <button class="knopf leise" type="button" data-schieben="vor" data-id="${d.id}" data-fokus="vor-${d.id}" aria-label="Nach vorn: ${esc(satzText(d))}" ${i === stand.dinge.length - 1 ? 'disabled' : ''}>${icon('hoch')}</button>
+              <button class="knopf leise" type="button" data-schieben="zurueck" data-id="${d.id}" data-fokus="zurueck-${d.id}" aria-label="Nach hinten: ${esc(satzText(d))}" ${i === 0 ? 'disabled' : ''}>${icon('runter')}</button>
+              <button class="knopf leise" type="button" data-abriss="${d.id}" data-fokus="abriss-${d.id}" aria-label="Abreißen: ${esc(satzText(d))}">${icon('muell')}</button>
+            </span></li>`).join('')}</ul>`
           : '<p class="klein">Noch nichts gebaut. Jeder Bauplan ist ein Satz.</p>'}
       </aside>
     </div>`;
@@ -968,6 +997,21 @@ export function dorf(app) {
     }
     if (t.id === 'bauen') return bauen();
     if (t.id === 'umstellen') { ui.wahl.vorfeld = (ui.wahl.vorfeld || 0) + 1; return zeichnen(); }
+    if (t.dataset.schieben) {
+      const id = Number(t.dataset.id);
+      const i = stand.dinge.findIndex((d) => d.id === id);
+      const j = t.dataset.schieben === 'vor' ? i + 1 : i - 1;
+      if (i < 0 || j < 0 || j >= stand.dinge.length) return;
+      [stand.dinge[i], stand.dinge[j]] = [stand.dinge[j], stand.dinge[i]];
+      Sp.speichern();
+      const satz = satzText(stand.dinge[j]);
+      ui.meldung = { art: '', text: t.dataset.schieben === 'vor' ? `Nach vorn geschoben: ${satz}` : `Nach hinten geschoben: ${satz}` };
+      zeichnen();
+      // Ist das Ende erreicht, ist der Knopf jetzt gesperrt: dann den anderen Pfeil fokussieren
+      const knopf = app.querySelector(`[data-fokus="${t.dataset.schieben}-${id}"]`);
+      if (knopf?.disabled) app.querySelector(`[data-fokus="${t.dataset.schieben === 'vor' ? 'zurueck' : 'vor'}-${id}"]`)?.focus();
+      return;
+    }
     if (t.dataset.abriss) {
       const id = Number(t.dataset.abriss);
       stand.dinge = stand.dinge.filter((d) => d.id !== id);

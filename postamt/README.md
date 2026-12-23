@@ -41,7 +41,7 @@ Nach jeder Schicht zeigt der Schichtbericht die Trefferquote je Satzglied, die h
 Ohne Tempo, Punkte und festes Ende. Alle starten mit 30 Eisblöcken, genug für ein erstes Iglu.
 
 - Iglus: drei Bauplätze, Größe, Türfarbe, Fenster, Fahne, Rutsche und Schneefigur werden mit Eisblöcken bezahlt.
-- Baupläne: Die Kinder setzen Satzgliedblöcke um ein Prädikat (Subjekt mit Attribut, lokal, temporal, modal) und das Beschriebene erscheint im Bild. „Nachts“ schaltet auf Nacht und die Laterne geht an, „auf dem Dach“ statt „vor dem Iglu“ versetzt sie nach oben. „Umstellen“ holt ein anderes Satzglied ins Vorfeld.
+- Baupläne: Die Kinder setzen Satzgliedblöcke um ein Prädikat (Subjekt mit Attribut, lokal, temporal, modal) und das Beschriebene erscheint im Bild. „Nachts“ schaltet auf Nacht und die Laterne geht an, „auf dem Dach“ statt „vor dem Iglu“ versetzt sie nach oben. „Umstellen“ holt ein anderes Satzglied ins Vorfeld. In der Liste „Gebaut“ steht oben, was im Bild vorn ist; mit den Pfeilen rückt etwas nach vorn oder hinten, zum Beispiel ein Pinguin vor die Eisbahn.
 - Wünsche der Bewohner (freiwillig) schalten Polarlicht, Eisbahn, Lichterkette und die goldene Farbe frei.
 - Postkarte: Das Dorf wird zum Bild, dazu schreiben die Kinder zwei eigene Sätze. Diese Sätze bleiben nur auf dem Gerät und werden nicht übertragen.
 
