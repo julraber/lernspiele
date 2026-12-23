@@ -89,8 +89,8 @@ function startseite() {
     </section>
 
     ${stufe >= 5
-      ? `<div class="frieda-zeile paar">${figur('pit-und-mo', '')}<p class="sprechblase"><span class="nur-vorlesen">Pit und Mo sagen: </span>${esc(paarSpruch)}</p></div>`
-      : `<div class="frieda-zeile">${figur('frieda-freundlich', '')}<p class="sprechblase"><span class="nur-vorlesen">Frieda Flosse sagt: </span>${esc(spruch)}</p></div>`}
+      ? `<div class="frieda-zeile ragt paar">${figur('pit-und-mo', '')}<p class="sprechblase"><span class="nur-vorlesen">Pit und Mo sagen: </span>${esc(paarSpruch)}</p></div>`
+      : `<div class="frieda-zeile ragt">${figur('frieda-freundlich', '')}<p class="sprechblase"><span class="nur-vorlesen">Frieda Flosse sagt: </span>${esc(spruch)}</p></div>`}
 
     <h2 class="abschnitt-titel">Schichtplan</h2>
     <ol class="schichtplan">${zeilen}</ol>

@@ -185,6 +185,20 @@ body {
 .frieda-zeile { display: flex; gap: 12px; align-items: flex-end; margin: 24px 0; }
 .frieda-zeile .figur { width: 72px; height: 72px; object-fit: contain; }
 .frieda-zeile.paar .figur { width: 96px; height: 96px; }
+/* Auf großen Bildschirmen ragt Frieda mit ihrer Sprechblase unten links ins Bild darüber */
+@media (min-width: 901px) {
+  .frieda-zeile.ragt { position: relative; z-index: 1; margin: -136px 0 24px 24px; gap: 4px; }
+  .frieda-zeile.ragt .figur { width: auto; height: 176px; max-width: 200px; }
+  .frieda-zeile.ragt .sprechblase { margin-bottom: 72px; max-width: 22rem; box-shadow: var(--schatten-hoch); }
+  .frieda-zeile.ragt .sprechblase::before {
+    content: ""; position: absolute; left: -7px; bottom: 20px; width: 12px; height: 12px;
+    background: var(--card); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    transform: rotate(45deg);
+  }
+  /* Im Dorf nur mit dem Kopf ins Bild, damit nichts Gebautes verdeckt wird */
+  .dorf-szene + .frieda-zeile.ragt { margin-top: -80px; }
+  .dorf-szene + .frieda-zeile.ragt .sprechblase { margin-bottom: 24px; max-width: 36rem; }
+}
 .sprechblase {
   position: relative; background: var(--card); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px 16px; color: var(--text); max-width: 36rem;
