@@ -328,3 +328,6 @@ html.dunkel .gap:focus { background: color-mix(in srgb, #fff6d6 20%, var(--card)
 
 html.dunkel .group-hint { color: #f0b4ae; }
 /* Ende dunkles Design */
+
+/* Dunkles Design: Akzent als Schrift auf dunklem Grund heller */
+html.dunkel .kicker, html.dunkel .now { color: #f0948b; }

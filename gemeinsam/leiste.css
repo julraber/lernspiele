@@ -31,7 +31,7 @@
 .ls-offen .ls-musik { color: #132033; opacity: 1; background: transparent; border-color: transparent; }
 .ls-spieler-feld > * { transition: opacity 200ms cubic-bezier(0.32, 0.72, 0, 1), transform 360ms cubic-bezier(0.32, 0.72, 0, 1); }
 .ls-spieler:not(.ls-offen) .ls-spieler-feld > * { opacity: 0; transform: translateX(12px); }
-.ls-spieler-laut { width: 88px; margin: 0 8px 0 0; accent-color: #132033; cursor: pointer; }
+.ls-spieler .ls-spieler-laut { width: 88px; height: auto; margin: 0 8px 0 0; padding: 0; border: 0; background: none; accent-color: #132033; cursor: pointer; }
 .ls-spieler-pfeil {
   display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; margin: 0; padding: 0;
   border: 0; border-radius: 6px; background: none; color: #64707f; cursor: pointer; transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -88,7 +88,7 @@
 .ls-schalter b { font-weight: 500; }
 .ls-schalter small { color: #64707f; font-size: 12px; }
 .ls-schalter input {
-  appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #d5dae2; cursor: pointer;
+  appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: #d5dae2; cursor: pointer;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ls-schalter input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -99,7 +99,7 @@
 .ls-schalter-klein { display: flex; align-items: center; gap: 10px; flex: none; cursor: pointer; }
 .ls-schalter-klein span { font-weight: 500; }
 .ls-schalter-klein input, .ls-schalter input {
-  appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #d5dae2; cursor: pointer;
+  appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: #d5dae2; cursor: pointer;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ls-schalter-klein input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -107,7 +107,7 @@
 .ls-schalter-klein input:checked::after { transform: translateX(16px); }
 .ls-schalter-klein input:focus-visible { outline: 3px solid #2a5bd7; outline-offset: 2px; }
 .ls-nur-klein { display: none; }
-.ls-laut input[type="range"] { flex: 1; min-width: 0; margin: 0; accent-color: #132033; cursor: pointer; }
+.ls-laut input[type="range"] { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; accent-color: #132033; cursor: pointer; }
 .ls-fuss { display: flex; gap: 16px; padding: 10px 12px 4px; }
 .ls-fuss button { margin: 0; padding: 0; border: 0; background: none; color: #64707f; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.4; cursor: pointer; }
 .ls-fuss button:hover { color: #132033; text-decoration: underline; text-underline-offset: 3px; }
@@ -124,9 +124,11 @@
   .ls-zurueck, .ls-konto { width: 36px; padding: 0; }
   .ls-leiste { margin-left: 4px; gap: 2px; }
 }
-/* Handy: nur noch der Konto-Knopf, „Alle Lernspiele“ und Musik stehen im Menü */
+/* Handy: in Spielen nur noch der Konto-Knopf, „Alle Lernspiele“ und Musik stehen im Menü.
+   Auf der Übersicht bleibt die Note sichtbar und schaltet die Musik direkt. */
 @media (max-width: 560px) {
-  .ls-zurueck, .ls-spieler, .ls-thema { display: none !important; }
+  .ls-zurueck, .ls-im-spiel .ls-spieler, .ls-thema { display: none !important; }
+  .ls-spieler-feld { display: none; }
   .ls-nur-klein { display: grid; }
   .ls-leiste { margin-left: 2px; }
   .ls-eingebettet .topbar .ls-zurueck ~ .totals,

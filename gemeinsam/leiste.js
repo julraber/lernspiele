@@ -51,6 +51,7 @@ export function inSpiel(doc = document) {
   else ort.prepend(zurueck);
 
   const box = einbauen(doc, hub);
+  box.classList.add('ls-im-spiel');
   ort.append(box);
   // Steht nichts dazwischen, rückt „Alle Lernspiele“ direkt an den Musik-Knopf statt mit dem großen Abstand der Leiste
   if (zurueck.nextElementSibling === box) {
@@ -130,8 +131,10 @@ export function einbauen(doc, hub = hubFinden()) {
   doc.addEventListener('pointerdown', (e) => !spieler.contains(e.target) && spielerZu(true));
   let tippArt = 'mouse';
   musikBtn.addEventListener('pointerdown', (e) => (tippArt = e.pointerType));
+  const handy = doc.defaultView.matchMedia('(max-width: 560px)');
   musikBtn.addEventListener('click', () => {
-    if (tippArt !== 'mouse' && !spieler.classList.contains('ls-offen')) {
+    // Am Handy schaltet die Note direkt, den Sender wählt man dort im Menü
+    if (tippArt !== 'mouse' && !handy.matches && !spieler.classList.contains('ls-offen')) {
       spielerAuf();
       return;
     }
