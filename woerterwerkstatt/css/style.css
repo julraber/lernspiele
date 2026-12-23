@@ -331,3 +331,5 @@ html.dunkel .group-hint { color: #f0b4ae; }
 
 /* Dunkles Design: Akzent als Schrift auf dunklem Grund heller */
 html.dunkel .kicker, html.dunkel .now { color: #f0948b; }
+html.dunkel .group.ok .opt[aria-pressed='true'] { background: #2f7d4f; border-color: #2f7d4f; color: #ffffff; }
+html.dunkel .group.bad .opt[aria-pressed='true'] { background: #b8322a; border-color: #b8322a; color: #ffffff; }
