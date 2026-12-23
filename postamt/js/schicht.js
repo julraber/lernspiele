@@ -7,6 +7,19 @@ import { icon, figur, szenenBild, ansagen, ton, mischen, zahlwort, postamtSvg } 
 const L = () => window.Lernspiele;
 
 const ZEIT_MAX = 20;
+// Päckchen aus Packpapier mit roter Schnur und Schleife, schräg von oben gesehen
+const PAKET_SVG = `<svg class="band-paket-bild" viewBox="0 0 56 50" aria-hidden="true">
+  <ellipse cx="28" cy="47" rx="25" ry="3" fill="#000000" opacity="0.28"/>
+  <path d="M4 18 L30 22 L30 47 L4 42Z" fill="#c99a5e"/>
+  <path d="M30 22 L52 16 L52 41 L30 47Z" fill="#a97a43"/>
+  <path d="M4 18 L26 12 L52 16 L30 22Z" fill="#ddb57c"/>
+  <path d="M15 15.1 L41 19 M41 19 L41 44 M15 15.1 L15 20 M17 20 L17 44.4" stroke="#b5291f" stroke-width="3.4" fill="none"/>
+  <path d="M39 13.6 L17 20" stroke="#b5291f" stroke-width="3.4"/>
+  <path d="M28 17 c-8 -9 -14 -4 -9 0 c3 2 6 1 9 0Z M28 17 c6 -10 14 -6 9 -1 c-3 2 -6 1.5 -9 1Z" fill="#c8372d" stroke="#8e1f17" stroke-width="0.8"/>
+  <path d="M27 17.5 l-4 7 M29 17.5 l5 6" stroke="#b5291f" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="28" cy="17" r="2.2" fill="#a3221a"/>
+  <path d="M4 18 L30 22 L52 16" stroke="#f0d3a3" stroke-width="0.8" fill="none" opacity="0.8"/>
+</svg>`;
 const ZEIT_MIN = 10;
 const ZEIT_SCHRITT = 2.5;
 
@@ -190,7 +203,11 @@ export function schicht(app, nr) {
         <div class="helfer">${figur('frieda-freundlich', '', 'figur')}<p class="sprechblase" id="frieda"></p></div>
         <div class="buehne" id="buehne"></div>
         <div id="lupe-platz"></div>
-        <div class="band" id="band"><div class="band-rollen"></div><div class="band-zeit" id="band-zeit"></div></div>
+        <div class="band" id="band">
+          <div class="band-gurt"><div class="band-rippen"></div></div>
+          <div class="band-rahmen"></div>
+          <div class="band-paket" id="band-paket"><span class="band-sek" id="band-sek"></span>${PAKET_SVG}</div>
+        </div>
       </div>
     </section>
     <div class="faecher" id="faecher">${faecherHtml(aktiveTypen)}</div>
@@ -282,23 +299,38 @@ export function schicht(app, nr) {
 
   // ----- Restzeit auf dem Band -----
 
+  // Das kleine Päckchen fährt auf dem Band von links nach rechts; kommt es rechts an, ist die Zeit um.
+  function paketStellen(anteil, rest) {
+    const band = $('#band'), paket = $('#band-paket');
+    const weg = Math.max(0, band.clientWidth - paket.offsetWidth - 32);
+    paket.style.transform = `translateX(${Math.round(16 + weg * anteil)}px)`;
+    const sek = Math.max(0, Math.ceil(rest / 1000));
+    const anzeige = $('#band-sek');
+    if (anzeige.dataset.sek !== String(sek)) { anzeige.dataset.sek = sek; anzeige.textContent = `${sek} s`; }
+    anzeige.classList.toggle('knapp', sek <= 3);
+  }
+
   function timerStarten() {
     cancelAnimationFrame(s.raf);
-    if (ruhig() || warteschlange[s.pos]?.art === 'gruppe') { $('#band-zeit').style.transform = 'scaleX(1)'; return; }
+    const still = ruhig() || warteschlange[s.pos]?.art === 'gruppe';
+    $('#band').classList.toggle('still', still);
+    if (still) return;
     s.timerRest = s.zeit * 1000;
     s.timerStart = performance.now();
     s.pausiert = false;
+    $('#band').classList.remove('steht');
     tick();
   }
 
   function tick() {
     const rest = s.timerRest - (performance.now() - s.timerStart);
-    $('#band-zeit').style.transform = `scaleX(${Math.max(0, rest / (s.zeit * 1000))})`;
+    paketStellen(Math.min(1, 1 - rest / (s.zeit * 1000)), rest);
     if (rest <= 0) return verpasst();
     s.raf = requestAnimationFrame(tick);
   }
 
   function timerAnhalten() {
+    $('#band').classList.add('steht');
     if (ruhig() || s.pausiert) return;
     cancelAnimationFrame(s.raf);
     s.timerRest -= performance.now() - s.timerStart;
@@ -309,6 +341,7 @@ export function schicht(app, nr) {
     if (ruhig() || !s.pausiert || s.zustand !== 'laeuft') return;
     s.timerStart = performance.now();
     s.pausiert = false;
+    $('#band').classList.remove('steht');
     tick();
   }
 

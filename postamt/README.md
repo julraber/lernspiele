@@ -18,7 +18,7 @@ Abgrenzung zum Satzbahnhof: Dort wird umgestellt und gebaut, hier wird erkannt u
 - Sortieren: Päckchen ins Fach ziehen, Fach antippen oder Zifferntaste 1 bis 9 drücken.
 - Sechs Fächer: Subjekt, Akkusativobjekt, Dativobjekt, Genitivobjekt, Prädikativ und ein Fach „Adverbiale Bestimmung“ mit vier Klappen (lokal, temporal, modal, kausal). Zusammen neun Ziele.
 - Frage-Lupe: dreimal pro Schicht die passende Frage zum Satz, zum Beispiel „Wen oder was bringt Pit?“ (Taste L).
-- Tempo: anfangs 20 Sekunden pro Päckchen. Nach fünf richtigen in Folge 2,5 Sekunden weniger (mindestens 10), nach zwei Fehlern wieder 2,5 Sekunden mehr. Verpasste Päckchen landen im Schneehaufen und kommen wieder, sie zählen nicht als Fehler.
+- Tempo: anfangs 20 Sekunden pro Päckchen. Nach fünf richtigen in Folge 2,5 Sekunden weniger (mindestens 10), nach zwei Fehlern wieder 2,5 Sekunden mehr. Verpasste Päckchen landen im Schneehaufen und kommen wieder, sie zählen nicht als Fehler. Die Restzeit zeigt ein kleines Päckchen, das auf dem laufenden Förderband von links nach rechts fährt, darüber die verbleibenden Sekunden.
 - Ruhiger Modus ohne Zeitdruck auf der Startseite, jederzeit umschaltbar. Die Schicht pausiert, wenn das Fenster verdeckt wird.
 - Bei einem Fehler hält das Band an, das Päckchen klappt auf: „Du hast … gewählt. Richtig ist: …“, eine Erklärung zur konkreten Verwechslung, die Frage und eine Probe. Einige Päckchen später kommt ein neuer Satz derselben Art.
 

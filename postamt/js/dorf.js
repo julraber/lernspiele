@@ -162,7 +162,8 @@ function eisTon(t) {
 // der gleichfarbige Rand mit runden Ecken macht die Ecken weich.
 function block(punkte, ton, sc) {
   const p = punkte.map(([a, b]) => `${rd(a)},${rd(b)}`).join(' ');
-  return `<polygon points="${p}" fill="${ton}" stroke="${ton}" stroke-width="${rd(1.5 * sc)}" stroke-linejoin="round"/>`;
+  // oben ein heller Rand, unten ein leichter Schatten: so wirkt jeder Block gewölbt
+  return `<polygon points="${p}" fill="${ton}" stroke="${ton}" stroke-width="${rd(1.5 * sc)}" stroke-linejoin="round"/><polygon points="${p}" fill="url(#stein)"/>`;
 }
 
 // Fahnentuch mit parallelen Kanten: die Unterkante ist die Oberkante, nur nach unten verschoben
@@ -219,7 +220,7 @@ function iglu(i, ig, nacht, koerper, licht) {
     }
   });
   koerper.push(`<g clip-path="url(#igc${i})">${bloecke.join('')}
-    <path d="${glanz.join(' ')}" stroke="#ffffff" stroke-width="${rd(1.3 * sc)}" fill="none" stroke-linecap="round" opacity="0.75"/>
+    <path d="${glanz.join(' ')}" stroke="#ffffff" stroke-width="${rd(1.1 * sc)}" fill="none" stroke-linecap="round" opacity="0.5"/>
     <path fill-rule="evenodd" fill="#7f9bb3" opacity="0.18" d="${kuppel} M${rd(x - W + 0.2 * W)} ${y + 4} A${rd(W)} ${rd(H * 1.02)} 0 0 1 ${rd(x + W + 0.2 * W)} ${y + 4}Z"/>
   </g>`);
   koerper.push(`<path d="${kuppel}" fill="none" stroke="${EIS.kante}" stroke-width="1.5"/>`);
@@ -299,7 +300,7 @@ function iglu(i, ig, nacht, koerper, licht) {
     koerper.push(`<path d="M${x} ${rd(top + 6 * sc)} V${rd(top - mast)}" stroke="#5b4630" stroke-width="${rd(3 * sc)}" stroke-linecap="round"/>`);
     koerper.push(`<circle cx="${x}" cy="${rd(top - mast - 2 * sc)}" r="${rd(3 * sc)}" fill="#e2ae3c"/>`);
     koerper.push(`<path d="${fahnePfad(x + 1, top - mast + 3 * sc, 40 * sc, 22 * sc, 5 * sc)}" fill="${FARBEN[ig.fahne]}"/>`);
-    koerper.push(`<path d="${fahnePfad(x + 1, top - mast + 3 * sc, 40 * sc, 22 * sc, 5 * sc)}" fill="none" stroke="#000000" stroke-opacity="0.15" stroke-width="1"/>`);
+    koerper.push(`<path d="${fahnePfad(x + 1, top - mast + 3 * sc, 40 * sc, 22 * sc, 5 * sc)}" fill="url(#falten)" stroke="#000000" stroke-opacity="0.15" stroke-width="1"/>`);
   }
   if (ig.figur) schneePinguin(x - W - 34 * sc, y, sc, koerper);
 }
@@ -362,8 +363,14 @@ function rutsche(x, y, W, H, sc, koerper) {
   koerper.push(`<polyline points="${linie(-0.4)}" fill="none" stroke="#ffffff" stroke-width="${rd(1 * sc)}" stroke-linecap="round" opacity="0.6" stroke-dasharray="${rd(12 * sc)} ${rd(9 * sc)}"/>`);
   // Absatz oben am Dach, Schneehaufen am Ende
   const [sx, sy] = mitte[0], [ex, ey] = mitte[N];
-  koerper.push(`<ellipse cx="${rd(sx)}" cy="${rd(sy + 3 * sc)}" rx="${rd(12 * sc)}" ry="${rd(5 * sc)}" fill="#ffffff" stroke="#c3d4e2" stroke-width="1"/>`);
-  koerper.push(`<path d="M${rd(ex - 12 * sc)} ${rd(ey + 16 * sc)} q${rd(4 * sc)} ${rd(-20 * sc)} ${rd(18 * sc)} ${rd(-20 * sc)} q${rd(14 * sc)} ${rd(2 * sc)} ${rd(18 * sc)} ${rd(20 * sc)}Z" fill="#f8fbfd" stroke="#c9d8e4" stroke-width="1.2"/>`);
+  // oben: eine Schneewechte, aus der die Rinne herauskommt
+  koerper.push(`<path d="M${rd(sx - 18 * sc)} ${rd(sy + 7 * sc)} q${rd(1 * sc)} ${rd(-9 * sc)} ${rd(9 * sc)} ${rd(-9 * sc)} q${rd(4 * sc)} ${rd(-7 * sc)} ${rd(12 * sc)} ${rd(-4 * sc)} q${rd(8 * sc)} ${rd(-2 * sc)} ${rd(10 * sc)} ${rd(6 * sc)} q${rd(5 * sc)} ${rd(3 * sc)} ${rd(1 * sc)} ${rd(9 * sc)} q${rd(-8 * sc)} ${rd(3 * sc)} ${rd(-16 * sc)} ${rd(0 * sc)} q${rd(-8 * sc)} ${rd(2 * sc)} ${rd(-16 * sc)} ${rd(-2 * sc)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1"/>`);
+  koerper.push(`<path d="M${rd(sx - 10 * sc)} ${rd(sy - 1 * sc)} q${rd(6 * sc)} ${rd(-5 * sc)} ${rd(13 * sc)} ${rd(-3 * sc)}" stroke="#ffffff" stroke-width="${rd(1.6 * sc)}" fill="none" stroke-linecap="round"/>`);
+  // unten: eine Schneewehe, in der die Rinne endet, mit ein paar losen Brocken
+  koerper.push(`<ellipse cx="${rd(ex + 4 * sc)}" cy="${rd(ey + 14 * sc)}" rx="${rd(34 * sc)}" ry="${rd(5 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
+  koerper.push(`<path d="M${rd(ex - 34 * sc)} ${rd(ey + 17 * sc)} C${rd(ex - 30 * sc)} ${rd(ey - 2 * sc)} ${rd(ex - 12 * sc)} ${rd(ey - 13 * sc)} ${rd(ex + 2 * sc)} ${rd(ey - 9 * sc)} C${rd(ex + 14 * sc)} ${rd(ey - 16 * sc)} ${rd(ex + 32 * sc)} ${rd(ey - 6 * sc)} ${rd(ex + 36 * sc)} ${rd(ey + 17 * sc)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1.1"/>`);
+  koerper.push(`<path d="M${rd(ex - 14 * sc)} ${rd(ey - 3 * sc)} q${rd(8 * sc)} ${rd(-8 * sc)} ${rd(16 * sc)} ${rd(-5 * sc)}" stroke="#ffffff" stroke-width="${rd(1.8 * sc)}" fill="none" stroke-linecap="round"/>`);
+  [[-30, 12, 3.5], [38, 11, 3], [44, 14, 2.2]].forEach(([dx, dy, r]) => koerper.push(`<circle cx="${rd(ex + dx * sc)}" cy="${rd(ey + dy * sc)}" r="${rd(r * sc)}" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="0.8"/>`));
 }
 
 // Schneemann aus drei gerundeten Kugeln, mit Ästen als Armen, Kohleaugen, Karottennase, Schal und Hut
@@ -400,14 +407,23 @@ function schneemann(x, y, sc, f, stolz, koerper) {
   koerper.push(t.join(''));
 }
 
+// Schneefigur in Pinguinform: Körper und Kopf aus Schnee, Flossen angesetzt, Augen aus Kieseln, Schnabel aus einer Karotte
 function schneePinguin(x, y, sc, koerper) {
-  koerper.push(`<ellipse cx="${rd(x - 4 * sc)}" cy="${rd(y + 1)}" rx="${rd(26 * sc)}" ry="${rd(5 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
-  koerper.push(`<ellipse cx="${rd(x)}" cy="${rd(y - 26 * sc)}" rx="${rd(20 * sc)}" ry="${rd(28 * sc)}" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.2"/>`);
-  koerper.push(`<path d="M${rd(x - 18 * sc)} ${rd(y - 36 * sc)} q${rd(-9 * sc)} ${rd(12 * sc)} ${rd(-4 * sc)} ${rd(22 * sc)} M${rd(x + 18 * sc)} ${rd(y - 36 * sc)} q${rd(9 * sc)} ${rd(12 * sc)} ${rd(4 * sc)} ${rd(22 * sc)}" stroke="#b3c6d6" stroke-width="${rd(2 * sc)}" fill="none" stroke-linecap="round"/>`);
-  koerper.push(`<circle cx="${rd(x)}" cy="${rd(y - 62 * sc)}" r="${rd(13 * sc)}" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.2"/>`);
-  koerper.push(`<path d="M${rd(x + 10 * sc)} ${rd(y - 63 * sc)} l${rd(10 * sc)} ${rd(3 * sc)} l${rd(-10 * sc)} ${rd(3 * sc)}Z" fill="#e2913c"/>`);
-  koerper.push(`<circle cx="${rd(x + 4 * sc)}" cy="${rd(y - 66 * sc)}" r="${rd(1.8 * sc)}" fill="#26313b"/>`);
-  koerper.push(`<path d="M${rd(x - 8 * sc)} ${rd(y - 2 * sc)} h${rd(8 * sc)} M${rd(x + 2 * sc)} ${rd(y - 2 * sc)} h${rd(8 * sc)}" stroke="#e2913c" stroke-width="${rd(3 * sc)}" stroke-linecap="round"/>`);
+  const t = [];
+  t.push(`<ellipse cx="${rd(x - 4 * sc)}" cy="${rd(y + 1)}" rx="${rd(28 * sc)}" ry="${rd(5 * sc)}" fill="#8fa8bd" opacity="0.3"/>`);
+  // Flossen hinter dem Körper
+  [-1, 1].forEach((s) => t.push(`<path d="M${rd(x + s * 15 * sc)} ${rd(y - 44 * sc)} C${rd(x + s * 27 * sc)} ${rd(y - 36 * sc)} ${rd(x + s * 28 * sc)} ${rd(y - 18 * sc)} ${rd(x + s * 22 * sc)} ${rd(y - 10 * sc)} C${rd(x + s * 18 * sc)} ${rd(y - 20 * sc)} ${rd(x + s * 14 * sc)} ${rd(y - 30 * sc)} ${rd(x + s * 15 * sc)} ${rd(y - 44 * sc)}Z" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.1"/>`));
+  t.push(`<path d="M${rd(x)} ${rd(y - 50 * sc)} C${rd(x + 15 * sc)} ${rd(y - 50 * sc)} ${rd(x + 21 * sc)} ${rd(y - 34 * sc)} ${rd(x + 21 * sc)} ${rd(y - 20 * sc)} C${rd(x + 21 * sc)} ${rd(y - 6 * sc)} ${rd(x + 12 * sc)} ${rd(y)} ${rd(x)} ${rd(y)} C${rd(x - 12 * sc)} ${rd(y)} ${rd(x - 21 * sc)} ${rd(y - 6 * sc)} ${rd(x - 21 * sc)} ${rd(y - 20 * sc)} C${rd(x - 21 * sc)} ${rd(y - 34 * sc)} ${rd(x - 15 * sc)} ${rd(y - 50 * sc)} ${rd(x)} ${rd(y - 50 * sc)}Z" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.2"/>`);
+  t.push(`<path d="M${rd(x - 9 * sc)} ${rd(y - 38 * sc)} C${rd(x - 13 * sc)} ${rd(y - 24 * sc)} ${rd(x - 10 * sc)} ${rd(y - 8 * sc)} ${rd(x)} ${rd(y - 5 * sc)} C${rd(x + 10 * sc)} ${rd(y - 8 * sc)} ${rd(x + 13 * sc)} ${rd(y - 24 * sc)} ${rd(x + 9 * sc)} ${rd(y - 38 * sc)}" stroke="#c3d4e2" stroke-width="${rd(1.3 * sc)}" fill="none"/>`);
+  t.push(`<circle cx="${rd(x)}" cy="${rd(y - 60 * sc)}" r="${rd(14 * sc)}" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1.2"/>`);
+  t.push(`<path d="M${rd(x - 10 * sc)} ${rd(y - 49 * sc)} Q${rd(x)} ${rd(y - 44 * sc)} ${rd(x + 10 * sc)} ${rd(y - 49 * sc)}" stroke="#a9bfd1" stroke-width="${rd(1.6 * sc)}" fill="none" opacity="0.6"/>`);
+  // Kieselaugen mit Glanz, Karottenschnabel
+  [-4.5, 5].forEach((dx) => t.push(`<circle cx="${rd(x + dx * sc)}" cy="${rd(y - 63 * sc)}" r="${rd(2 * sc)}" fill="#2a2f35"/><circle cx="${rd(x + dx * sc + 0.7 * sc)}" cy="${rd(y - 63.8 * sc)}" r="${rd(0.6 * sc)}" fill="#ffffff"/>`));
+  t.push(`<path d="M${rd(x - 1 * sc)} ${rd(y - 60 * sc)} L${rd(x + 13 * sc)} ${rd(y - 57.5 * sc)} L${rd(x - 1 * sc)} ${rd(y - 55 * sc)}Z" fill="#e07b2c" stroke="#b85c1c" stroke-width="0.7" stroke-linejoin="round"/>`);
+  t.push(`<path d="M${rd(x + 3 * sc)} ${rd(y - 59.3 * sc)} l${rd(1 * sc)} ${rd(1.6 * sc)} M${rd(x + 7 * sc)} ${rd(y - 58.6 * sc)} l${rd(0.8 * sc)} ${rd(1.4 * sc)}" stroke="#b85c1c" stroke-width="0.7"/>`);
+  // zwei Schneeklumpen als Füße
+  [-7, 7].forEach((dx) => t.push(`<ellipse cx="${rd(x + dx * sc)}" cy="${rd(y - 1 * sc)}" rx="${rd(7 * sc)}" ry="${rd(3.5 * sc)}" fill="url(#schnee)" stroke="#b3c6d6" stroke-width="1"/>`));
+  koerper.push(t.join(''));
 }
 
 function zeichneDing(d, stand, nacht, koerper, licht) {
@@ -425,32 +441,69 @@ function zeichneDing(d, stand, nacht, koerper, licht) {
   const kipp = d.art === 'schief' ? ` transform="rotate(14 ${x} ${y})"` : '';
   const k1 = [], l1 = [];
 
+  // Weicher Lichtschein in einer Farbe; die Verläufe dazu stehen in den defs der Szene
+  const schein = (cx, cy, r, c, op) => `<circle cx="${rd(cx)}" cy="${rd(cy)}" r="${rd(r)}" fill="url(#g${c.slice(1)})" opacity="${rd(op * 100) / 100}"/>`;
+  const bodenSchatten = (cx, cy, rx) => `<ellipse cx="${rd(cx - 4 * sc)}" cy="${rd(cy + 1)}" rx="${rd(rx)}" ry="${rd(rx * 0.2)}" fill="#8fa8bd" opacity="0.3"/>`;
+  const schneeHaeufchen = (cx, cy, b) => `<path d="M${rd(cx - b)} ${rd(cy + 2)} q${rd(b * 0.3)} ${rd(-b * 0.45)} ${rd(b * 0.7)} ${rd(-b * 0.35)} q${rd(b * 0.45)} ${rd(-b * 0.25)} ${rd(b * 0.75)} ${rd(b * 0.1)} q${rd(b * 0.4)} ${rd(b * 0.1)} ${rd(b * 0.55)} ${rd(b * 0.25)}Z" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1"/>`;
+
   switch (d.ding) {
     case 'laterne': {
       const f = farbeNr(farbe(d, '#3a4652'), 0);
-      const top = y - 78 * sc;
-      if (d.praed === 'hängt') {
-        k1.push(`<path d="M${x - 24 * sc} ${y} V${top - 14 * sc} H${x}" stroke="${f}" stroke-width="${4 * sc}" fill="none"/>`);
-        k1.push(`<path d="M${x} ${top - 14 * sc} v${10 * sc}" stroke="${f}" stroke-width="2"/>`);
+      const haengt = d.praed === 'hängt';
+      // Kopf der Laterne: Boden, Glas mit Sprossen, geschwungenes Dach mit Ring
+      const kx = haengt ? x + 26 * sc : x;
+      const unten = haengt ? y - 70 * sc : y - 66 * sc;
+      const gb = 8 * sc, go = 10 * sc, gh = 20 * sc;
+      const glasPfad = `M${rd(kx - gb)} ${rd(unten)} L${rd(kx - go)} ${rd(unten - gh)} H${rd(kx + go)} L${rd(kx + gb)} ${rd(unten)}Z`;
+      k1.push(bodenSchatten(x, y, 18 * sc));
+      if (haengt) {
+        k1.push(`<path d="M${rd(x)} ${rd(y)} V${rd(y - 112 * sc)} H${rd(x + 32 * sc)}" stroke="${f}" stroke-width="${rd(4 * sc)}" fill="none" stroke-linejoin="round"/>`);
+        k1.push(`<path d="M${rd(x + 1)} ${rd(y - 100 * sc)} q${rd(10 * sc)} ${rd(-2 * sc)} ${rd(12 * sc)} ${rd(-12 * sc)}" stroke="${f}" stroke-width="${rd(2.2 * sc)}" fill="none"/>`);
+        [0, 1, 2].forEach((n) => k1.push(`<ellipse cx="${rd(kx)}" cy="${rd(y - 108 * sc + n * 5 * sc)}" rx="${rd(1.6 * sc)}" ry="${rd(2.6 * sc)}" fill="none" stroke="${f}" stroke-width="${rd(1.1 * sc)}"/>`));
       } else {
-        k1.push(`<path d="M${x} ${y} V${top + 14 * sc}" stroke="${f}" stroke-width="${4 * sc}"/>`);
+        k1.push(`<path d="M${rd(x - 9 * sc)} ${rd(y)} L${rd(x - 5 * sc)} ${rd(y - 8 * sc)} H${rd(x + 5 * sc)} L${rd(x + 9 * sc)} ${rd(y)}Z" fill="${f}"/>`);
+        k1.push(`<path d="M${rd(x)} ${rd(y - 8 * sc)} V${rd(unten)}" stroke="${f}" stroke-width="${rd(4 * sc)}"/>`);
+        k1.push(`<path d="M${rd(x + 1 * sc)} ${rd(y - 10 * sc)} V${rd(unten + 2 * sc)}" stroke="#ffffff" stroke-opacity="0.25" stroke-width="${rd(1.2 * sc)}"/>`);
+        k1.push(`<path d="M${rd(x - 6 * sc)} ${rd(y - 40 * sc)} h${rd(12 * sc)}" stroke="${f}" stroke-width="${rd(2.4 * sc)}" stroke-linecap="round"/>`);
+        k1.push(schneeHaeufchen(x, y, 16 * sc));
       }
-      const glas = `<rect x="${x - 9 * sc}" y="${top - 4 * sc}" width="${18 * sc}" height="${20 * sc}" rx="3" fill="${an ? '#f6c453' : '#dbe3ea'}" stroke="${f}" stroke-width="2.5"/>`;
-      if (an) { l1.push(`<circle cx="${x}" cy="${top + 6 * sc}" r="${(40 + 60 * staerke) * sc}" fill="url(#schein)" opacity="${0.35 + 0.45 * staerke}"/>`); l1.push(glas); } else k1.push(glas);
-      k1.push(`<path d="M${x - 11 * sc} ${top - 4 * sc} l${11 * sc} ${-9 * sc} l${11 * sc} ${9 * sc}Z" fill="${f}"/>`);
+      const glas = [];
+      if (an) {
+        l1.push(schein(kx, unten - gh / 2, (44 + 56 * staerke) * sc, '#f6c453', 0.45 + 0.4 * staerke));
+        glas.push(`<path d="${glasPfad}" fill="#f8d77a"/>`);
+        glas.push(`<path d="M${rd(kx)} ${rd(unten - 3 * sc)} c${rd(-4 * sc)} ${rd(-4 * sc)} ${rd(-2 * sc)} ${rd(-9 * sc)} 0 ${rd(-12 * sc)} c${rd(2 * sc)} ${rd(3 * sc)} ${rd(4 * sc)} ${rd(8 * sc)} 0 ${rd(12 * sc)}Z" fill="#fff6d8"/>`);
+      } else {
+        glas.push(`<path d="${glasPfad}" fill="#d6e2eb"/>`);
+        glas.push(`<path d="M${rd(kx - go + 3 * sc)} ${rd(unten - gh + 3 * sc)} l${rd(1.5 * sc)} ${rd(gh - 6 * sc)}" stroke="#ffffff" stroke-width="${rd(1.6 * sc)}" opacity="0.8"/>`);
+      }
+      glas.push(`<path d="${glasPfad} M${rd(kx)} ${rd(unten)} V${rd(unten - gh)}" fill="none" stroke="${f}" stroke-width="${rd(1.8 * sc)}" stroke-linejoin="round"/>`);
+      glas.push(`<rect x="${rd(kx - 11 * sc)}" y="${rd(unten)}" width="${rd(22 * sc)}" height="${rd(3.5 * sc)}" rx="${rd(1 * sc)}" fill="${f}"/>`);
+      glas.push(`<path d="M${rd(kx - 13 * sc)} ${rd(unten - gh)} Q${rd(kx - 6 * sc)} ${rd(unten - gh - 4 * sc)} ${rd(kx)} ${rd(unten - gh - 11 * sc)} Q${rd(kx + 6 * sc)} ${rd(unten - gh - 4 * sc)} ${rd(kx + 13 * sc)} ${rd(unten - gh)}Z" fill="${f}"/>`);
+      glas.push(`<path d="M${rd(kx - 9 * sc)} ${rd(unten - gh - 1.5 * sc)} Q${rd(kx - 4 * sc)} ${rd(unten - gh - 4 * sc)} ${rd(kx - 1 * sc)} ${rd(unten - gh - 8 * sc)}" stroke="#ffffff" stroke-opacity="0.3" stroke-width="${rd(1.2 * sc)}" fill="none"/>`);
+      glas.push(`<circle cx="${rd(kx)}" cy="${rd(unten - gh - 13 * sc)}" r="${rd(2.4 * sc)}" fill="none" stroke="${f}" stroke-width="${rd(1.4 * sc)}"/>`);
+      (an ? l1 : k1).push(glas.join(''));
       break;
     }
     case 'fahne': {
       const f = farbe(d, '#c8372d');
-      k1.push(`<path d="M${x} ${y} v${-90 * sc}" stroke="#3a4652" stroke-width="${3.5 * sc}"/>`);
-      const t = y - 90 * sc;
+      const t = y - 92 * sc;
+      k1.push(bodenSchatten(x, y, 14 * sc));
+      k1.push(`<path d="M${rd(x)} ${rd(y)} V${rd(t - 2 * sc)}" stroke="#4a5560" stroke-width="${rd(3.6 * sc)}" stroke-linecap="round"/>`);
+      k1.push(`<path d="M${rd(x + 0.8 * sc)} ${rd(y - 4 * sc)} V${rd(t)}" stroke="#a7b2bc" stroke-width="${rd(1 * sc)}"/>`);
+      k1.push(`<circle cx="${rd(x)}" cy="${rd(t - 4 * sc)}" r="${rd(3.4 * sc)}" fill="#d9a63a"/><circle cx="${rd(x + 1 * sc)}" cy="${rd(t - 5 * sc)}" r="${rd(1.1 * sc)}" fill="#fff3c4"/>`);
       let pfad;
-      if (d.art === 'schlaff' || d.praed === 'steht') pfad = `M${x + 1} ${t} h${10 * sc} q${4 * sc} ${20 * sc} ${-2 * sc} ${40 * sc} h${-8 * sc}Z`;
+      const schlaff = d.art === 'schlaff' || d.praed === 'steht';
+      if (schlaff) pfad = `M${rd(x + 1)} ${rd(t)} h${rd(12 * sc)} q${rd(5 * sc)} ${rd(20 * sc)} ${rd(-2 * sc)} ${rd(42 * sc)} h${rd(-10 * sc)}Z`;
       else { const a = (d.art === 'kräftig' ? 9 : 5) * sc; pfad = fahnePfad(x + 1, t + 2 * sc, 56 * sc, 28 * sc, a); }
       if (f === 'bunt') {
         k1.push(`<clipPath id="fa${d.id}"><path d="${pfad}"/></clipPath>`);
-        BUNT.forEach((c, i) => k1.push(`<rect x="${x}" y="${t - 12 * sc + i * 12 * sc}" width="${60 * sc}" height="${12 * sc}" fill="${c}" clip-path="url(#fa${d.id})"/>`));
+        BUNT.forEach((c, i) => k1.push(`<rect x="${rd(x)}" y="${rd(t - 12 * sc + i * 12 * sc)}" width="${rd(60 * sc)}" height="${rd(12 * sc)}" fill="${c}" clip-path="url(#fa${d.id})"/>`));
       } else k1.push(`<path d="${pfad}" fill="${f}"/>`);
+      // Falten: Licht und Schatten folgen der Welle, am Mast ein Saum
+      k1.push(`<path d="${pfad}" fill="url(#${schlaff ? 'faltenHaengend' : 'falten'})"/>`);
+      k1.push(`<path d="${pfad}" fill="none" stroke="#000000" stroke-opacity="0.18" stroke-width="1"/>`);
+      k1.push(`<path d="M${rd(x + 3.5 * sc)} ${rd(t + 2 * sc)} V${rd(t + (schlaff ? 40 : 29) * sc)}" stroke="#ffffff" stroke-opacity="0.35" stroke-width="${rd(1.2 * sc)}"/>`);
+      k1.push(schneeHaeufchen(x, y, 13 * sc));
       break;
     }
     case 'schneemann': {
@@ -460,68 +513,138 @@ function zeichneDing(d, stand, nacht, koerper, licht) {
     case 'pinguin': {
       const f = farbeNr(farbe(d, '#c8372d'), 2);
       const liegt = d.praed === 'schläft';
-      const dreh = liegt ? ` transform="rotate(-78 ${x} ${y - 10 * sc})"` : d.praed === 'tanzt' ? ` transform="rotate(-8 ${x} ${y})"` : '';
+      const dreh = liegt ? ` transform="rotate(-78 ${rd(x)} ${rd(y - 10 * sc)})"` : d.praed === 'tanzt' ? ` transform="rotate(-8 ${rd(x)} ${rd(y)})"` : '';
       const hoch = d.art === 'fröhlich' || d.praed === 'tanzt';
       const g = [];
-      g.push(`<ellipse cx="${x}" cy="${y - 28 * sc}" rx="${18 * sc}" ry="${28 * sc}" fill="#26313b"/>`);
-      g.push(`<ellipse cx="${x + 3 * sc}" cy="${y - 24 * sc}" rx="${11 * sc}" ry="${20 * sc}" fill="#f5f9fc"/>`);
-      g.push(`<path d="M${x - 16 * sc} ${y - 36 * sc} l${-10 * sc} ${hoch ? -18 * sc : 16 * sc}" stroke="#26313b" stroke-width="${6 * sc}" stroke-linecap="round"/>`);
-      g.push(`<path d="M${x + 16 * sc} ${y - 36 * sc} l${10 * sc} ${hoch ? -18 * sc : 16 * sc}" stroke="#26313b" stroke-width="${6 * sc}" stroke-linecap="round"/>`);
-      g.push(`<path d="M${x - 12 * sc} ${y - 46 * sc} h${24 * sc}" stroke="${f}" stroke-width="${5 * sc}" stroke-linecap="round"/>`);
-      g.push(`<path d="M${x + 6 * sc} ${y - 54 * sc} l${9 * sc} ${2 * sc} l${-9 * sc} ${3 * sc}Z" fill="#e2913c"/>`);
-      if (d.art === 'müde' || liegt) g.push(`<path d="M${x - 2 * sc} ${y - 58 * sc} h${6 * sc}" stroke="#f5f9fc" stroke-width="1.5"/>`);
-      else g.push(`<circle cx="${x + 1 * sc}" cy="${y - 58 * sc}" r="${2 * sc}" fill="#f5f9fc"/>`);
-      g.push(`<ellipse cx="${x - 6 * sc}" cy="${y}" rx="${7 * sc}" ry="${3 * sc}" fill="#e2913c"/><ellipse cx="${x + 8 * sc}" cy="${y}" rx="${7 * sc}" ry="${3 * sc}" fill="#e2913c"/>`);
+      // Flosse: dunkle Oberseite, helle Unterseite, am Schultergelenk gedreht
+      const flosse = (seite) => {
+        const sx = x + seite * 14 * sc, sy = y - 40 * sc;
+        const w = seite * (hoch ? -128 : 18);
+        return `<g transform="rotate(${w} ${rd(sx)} ${rd(sy)})">
+          <path d="M${rd(sx)} ${rd(sy - 3 * sc)} C${rd(sx + seite * 9 * sc)} ${rd(sy + 2 * sc)} ${rd(sx + seite * 9 * sc)} ${rd(sy + 18 * sc)} ${rd(sx + seite * 4 * sc)} ${rd(sy + 26 * sc)} C${rd(sx + seite * 1 * sc)} ${rd(sy + 18 * sc)} ${rd(sx - seite * 2 * sc)} ${rd(sy + 6 * sc)} ${rd(sx)} ${rd(sy - 3 * sc)}Z" fill="#26313b"/>
+          <path d="M${rd(sx + seite * 1 * sc)} ${rd(sy + 4 * sc)} C${rd(sx + seite * 1 * sc)} ${rd(sy + 12 * sc)} ${rd(sx + seite * 2 * sc)} ${rd(sy + 19 * sc)} ${rd(sx + seite * 4 * sc)} ${rd(sy + 24 * sc)}" stroke="#d6e0e8" stroke-width="${rd(2.2 * sc)}" fill="none" stroke-linecap="round"/>
+        </g>`;
+      };
+      if (!liegt) g.push(bodenSchatten(x, y, 22 * sc));
+      g.push(flosse(-1), flosse(1));
+      g.push(`<path d="M${rd(x)} ${rd(y - 66 * sc)} C${rd(x + 14 * sc)} ${rd(y - 66 * sc)} ${rd(x + 21 * sc)} ${rd(y - 46 * sc)} ${rd(x + 20 * sc)} ${rd(y - 26 * sc)} C${rd(x + 19 * sc)} ${rd(y - 6 * sc)} ${rd(x + 10 * sc)} ${rd(y)} ${rd(x)} ${rd(y)} C${rd(x - 10 * sc)} ${rd(y)} ${rd(x - 19 * sc)} ${rd(y - 6 * sc)} ${rd(x - 20 * sc)} ${rd(y - 26 * sc)} C${rd(x - 21 * sc)} ${rd(y - 46 * sc)} ${rd(x - 14 * sc)} ${rd(y - 66 * sc)} ${rd(x)} ${rd(y - 66 * sc)}Z" fill="url(#gefieder)"/>`);
+      g.push(`<path d="M${rd(x + 2 * sc)} ${rd(y - 46 * sc)} C${rd(x + 13 * sc)} ${rd(y - 44 * sc)} ${rd(x + 15 * sc)} ${rd(y - 20 * sc)} ${rd(x + 12 * sc)} ${rd(y - 8 * sc)} C${rd(x + 8 * sc)} ${rd(y - 1 * sc)} ${rd(x - 6 * sc)} ${rd(y - 1 * sc)} ${rd(x - 10 * sc)} ${rd(y - 8 * sc)} C${rd(x - 13 * sc)} ${rd(y - 20 * sc)} ${rd(x - 9 * sc)} ${rd(y - 44 * sc)} ${rd(x + 2 * sc)} ${rd(y - 46 * sc)}Z" fill="url(#schnee)"/>`);
+      // Gesicht: weißer Augenfleck, Auge mit Glanzpunkt, zweifarbiger Schnabel
+      g.push(`<ellipse cx="${rd(x + 6 * sc)}" cy="${rd(y - 54 * sc)}" rx="${rd(5 * sc)}" ry="${rd(4.4 * sc)}" fill="#f5f9fc"/>`);
+      if (d.art === 'müde' || liegt) g.push(`<path d="M${rd(x + 3.5 * sc)} ${rd(y - 54 * sc)} q${rd(2.5 * sc)} ${rd(2 * sc)} ${rd(5 * sc)} 0" stroke="#26313b" stroke-width="${rd(1.2 * sc)}" fill="none" stroke-linecap="round"/>`);
+      else g.push(`<circle cx="${rd(x + 7 * sc)}" cy="${rd(y - 54 * sc)}" r="${rd(2.2 * sc)}" fill="#1a2128"/><circle cx="${rd(x + 7.8 * sc)}" cy="${rd(y - 54.8 * sc)}" r="${rd(0.7 * sc)}" fill="#ffffff"/>`);
+      g.push(`<path d="M${rd(x + 12 * sc)} ${rd(y - 52 * sc)} l${rd(11 * sc)} ${rd(2.5 * sc)} l${rd(-11 * sc)} ${rd(1.2 * sc)}Z" fill="#f0a13c"/>`);
+      g.push(`<path d="M${rd(x + 12 * sc)} ${rd(y - 48.3 * sc)} l${rd(9 * sc)} ${rd(-1 * sc)} l${rd(-9 * sc)} ${rd(3 * sc)}Z" fill="#d97f22"/>`);
+      // Schal in der gewählten Farbe
+      g.push(`<path d="M${rd(x - 15 * sc)} ${rd(y - 45 * sc)} Q${rd(x)} ${rd(y - 39 * sc)} ${rd(x + 16 * sc)} ${rd(y - 45 * sc)} L${rd(x + 16 * sc)} ${rd(y - 40 * sc)} Q${rd(x)} ${rd(y - 34 * sc)} ${rd(x - 15 * sc)} ${rd(y - 40 * sc)}Z" fill="${f}" stroke="#000000" stroke-opacity="0.2" stroke-width="0.8"/>`);
+      g.push(`<path d="M${rd(x - 10 * sc)} ${rd(y - 39 * sc)} l${rd(-4 * sc)} ${rd(14 * sc)} l${rd(6 * sc)} ${rd(1 * sc)} l${rd(2 * sc)} ${rd(-14 * sc)}Z" fill="${f}" stroke="#000000" stroke-opacity="0.2" stroke-width="0.8"/>`);
+      // Füße mit Zehen
+      [[-7, 0], [7, 0]].forEach(([dx]) => g.push(`<path d="M${rd(x + dx * sc - 7 * sc)} ${rd(y + 1 * sc)} q${rd(2 * sc)} ${rd(-5 * sc)} ${rd(7 * sc)} ${rd(-4 * sc)} q${rd(5 * sc)} ${rd(-1 * sc)} ${rd(7 * sc)} ${rd(4 * sc)} q${rd(-2.3 * sc)} ${rd(1.2 * sc)} ${rd(-4.6 * sc)} 0 q${rd(-2.4 * sc)} ${rd(1.2 * sc)} ${rd(-4.8 * sc)} 0 q${rd(-2.3 * sc)} ${rd(1.2 * sc)} ${rd(-4.6 * sc)} 0Z" fill="#e8933a"/>`));
       k1.push(`<g${dreh}>${g.join('')}</g>`);
       break;
     }
     case 'schlitten': {
       const f = farbeNr(farbe(d, '#b8743a'), 3);
-      k1.push(`<path d="M${x - 40 * sc} ${y} h${74 * sc} q${12 * sc} 0 ${12 * sc} ${-10 * sc}" stroke="#3a4652" stroke-width="${3 * sc}" fill="none"/>`);
-      k1.push(`<path d="M${x - 30 * sc} ${y} v${-12 * sc} M${x + 24 * sc} ${y} v${-12 * sc}" stroke="#3a4652" stroke-width="${3 * sc}"/>`);
-      k1.push(`<rect x="${x - 38 * sc}" y="${y - 22 * sc}" width="${72 * sc}" height="${10 * sc}" rx="3" fill="${f}"/>`);
+      k1.push(bodenSchatten(x, y, 50 * sc));
+      // hintere Kufe, etwas höher und blasser (sie steht weiter weg)
+      const kufe = (dx, dy, farbeKufe) => `<path d="M${rd(x - 44 * sc + dx)} ${rd(y + dy)} H${rd(x + 32 * sc + dx)} Q${rd(x + 46 * sc + dx)} ${rd(y + dy)} ${rd(x + 46 * sc + dx)} ${rd(y - 10 * sc + dy)} Q${rd(x + 46 * sc + dx)} ${rd(y - 17 * sc + dy)} ${rd(x + 39 * sc + dx)} ${rd(y - 17 * sc + dy)}" stroke="${farbeKufe}" stroke-width="${rd(3 * sc)}" fill="none" stroke-linecap="round"/>`;
+      k1.push(kufe(8 * sc, -6 * sc, '#8995a0'));
+      // Streben
+      [-32, -4, 24].forEach((sx) => {
+        k1.push(`<path d="M${rd(x + sx * sc)} ${rd(y)} L${rd(x + sx * sc + 3 * sc)} ${rd(y - 14 * sc)} M${rd(x + sx * sc + 8 * sc)} ${rd(y - 6 * sc)} L${rd(x + sx * sc + 9 * sc)} ${rd(y - 15 * sc)}" stroke="#5b4630" stroke-width="${rd(2.6 * sc)}" stroke-linecap="round"/>`);
+      });
+      // Sitzfläche aus drei Brettern, oben heller
+      const brett = (dy, hell) => `<rect x="${rd(x - 40 * sc + dy * 0.6)}" y="${rd(y - 22 * sc + dy)}" width="${rd(76 * sc)}" height="${rd(5 * sc)}" rx="${rd(1.5 * sc)}" fill="${f}" stroke="#000000" stroke-opacity="${hell ? 0.18 : 0.28}" stroke-width="0.8"/>`;
+      k1.push(brett(-4 * sc, false), brett(1 * sc, false), brett(6 * sc, true));
+      k1.push(`<rect x="${rd(x - 40 * sc)}" y="${rd(y - 26 * sc)}" width="${rd(76 * sc)}" height="${rd(15 * sc)}" fill="url(#holz)" pointer-events="none"/>`);
+      k1.push(`<path d="M${rd(x - 30 * sc)} ${rd(y - 14.5 * sc)} q${rd(12 * sc)} ${rd(-1 * sc)} ${rd(24 * sc)} 0 M${rd(x + 4 * sc)} ${rd(y - 19.5 * sc)} q${rd(10 * sc)} ${rd(1 * sc)} ${rd(22 * sc)} 0" stroke="#000000" stroke-opacity="0.15" stroke-width="0.8" fill="none"/>`);
+      k1.push(kufe(0, 0, '#5f6b76'));
+      k1.push(`<path d="M${rd(x - 40 * sc)} ${rd(y - 1 * sc)} H${rd(x + 30 * sc)}" stroke="#c7d0d8" stroke-width="${rd(0.9 * sc)}"/>`);
+      // Zugseil
+      k1.push(`<path d="M${rd(x + 38 * sc)} ${rd(y - 17 * sc)} C${rd(x + 52 * sc)} ${rd(y - 14 * sc)} ${rd(x + 58 * sc)} ${rd(y - 2 * sc)} ${rd(x + 70 * sc)} ${rd(y + 2 * sc)}" stroke="#a3221a" stroke-width="${rd(1.8 * sc)}" fill="none" stroke-linecap="round"/>`);
       break;
     }
     case 'polarlicht': {
+      // Vorhänge aus vielen senkrechten Lichtstreifen entlang einer geschwungenen Linie, wie am Nachthimmel im Bild
       const f = farbe(d, '#5fd3a5');
-      const farben = f === 'bunt' ? ['#5fd3a5', '#6fb4f0', '#e2706a'] : [f, f, f];
-      const deck = (nacht ? 0.55 : 0.05) * (0.5 + staerke * 0.6);
-      const welle = d.praed === 'tanzt' ? 46 : 24;
-      farben.forEach((c, i) => {
-        const yy = 70 + i * 34;
-        l1.push(`<path d="M80 ${yy} C300 ${yy - welle} 420 ${yy + welle} 640 ${yy} S980 ${yy - welle} 1120 ${yy + 10}" stroke="${c}" stroke-width="${22 * sc - i * 4}" fill="none" stroke-linecap="round" opacity="${deck}" filter="url(#weich)"/>`);
+      const farben = f === 'bunt' ? ['#5fd3a5', '#6fb4f0', '#e2706a'] : [f];
+      const deck = (nacht ? 0.42 : 0.05) * (0.55 + staerke * 0.5);
+      const welle = d.praed === 'tanzt' ? 70 : 46;
+      farben.forEach((c, n) => {
+        const streifen = [];
+        for (let px = 40; px < 1160; px += 7) {
+          const u = px / 1200;
+          const linie = 150 + n * 34 + welle * Math.sin(u * Math.PI * 2.1 + 0.6 + n * 0.7) - 60 * u;
+          const z = Math.sin(px * 0.37 + n) * 0.5 + Math.sin(px * 0.11) * 0.5;
+          const hoehe = 70 + 40 * Math.sin(u * 7 + n) + 26 * z;
+          const rand = Math.min(1, px / 160, (1160 - px) / 160);
+          streifen.push(`<rect x="${px}" y="${rd(linie - hoehe)}" width="8" height="${rd(hoehe + 10)}" fill="url(#strahl${c.slice(1)})" opacity="${rd((0.55 + 0.45 * z) * rand * 100) / 100}"/>`);
+        }
+        l1.push(`<g filter="url(#weich)" opacity="${rd(deck * 100) / 100}">${streifen.join('')}</g>`);
       });
       break;
     }
     case 'eisbahn': {
-      const f = farbe(d, '#bfe0f3');
-      const c = f === 'bunt' ? '#bfe0f3' : f;
-      k1.push(`<ellipse cx="${x}" cy="${y}" rx="${92 * sc}" ry="${22 * sc}" fill="#d7ecf8" stroke="${c}" stroke-width="4"/>`);
-      k1.push(`<path d="M${x - 50 * sc} ${y - 4 * sc} q${40 * sc} ${-10 * sc} ${80 * sc} 2" stroke="#ffffff" stroke-width="2" fill="none"/>`);
-      if (an) [[-40, -6], [10, 4], [52, -4]].forEach(([dx, dy], i) => {
-        const r = (5 + 4 * staerke) * sc;
-        l1.push(`<path d="M${x + dx * sc - r} ${y + dy * sc} h${2 * r} M${x + dx * sc} ${y + dy * sc - r} v${2 * r}" stroke="${farbeNr(f === 'bunt' ? 'bunt' : '#ffffff', i)}" stroke-width="2" stroke-linecap="round"/>`);
+      const f = farbe(d, '#3d7fc1');
+      const c = f === 'bunt' ? null : f;
+      const rx = 92 * sc, ry = 22 * sc;
+      const id = `eb${d.id}`;
+      k1.push(`<ellipse cx="${rd(x - 6 * sc)}" cy="${rd(y + 6 * sc)}" rx="${rd(rx + 16 * sc)}" ry="${rd(ry + 8 * sc)}" fill="#8fa8bd" opacity="0.25"/>`);
+      // Schneewall rundherum, Eisfläche mit Spiegelung, Kufenspuren
+      k1.push(`<ellipse cx="${rd(x)}" cy="${rd(y)}" rx="${rd(rx + 12 * sc)}" ry="${rd(ry + 7 * sc)}" fill="url(#schnee)" stroke="#c3d4e2" stroke-width="1.2"/>`);
+      k1.push(`<clipPath id="${id}"><ellipse cx="${rd(x)}" cy="${rd(y + 1 * sc)}" rx="${rd(rx)}" ry="${rd(ry)}"/></clipPath>`);
+      k1.push(`<ellipse cx="${rd(x)}" cy="${rd(y + 1 * sc)}" rx="${rd(rx)}" ry="${rd(ry)}" fill="url(#eisflaeche)"/>`);
+      k1.push(`<g clip-path="url(#${id})">
+        <ellipse cx="${rd(x)}" cy="${rd(y - ry * 0.7)}" rx="${rd(rx * 1.02)}" ry="${rd(ry * 0.6)}" fill="none" stroke="#6f9cc0" stroke-width="${rd(4 * sc)}" opacity="0.35"/>
+        <path d="M${rd(x - rx * 0.7)} ${rd(y + ry)} L${rd(x - rx * 0.35)} ${rd(y - ry)} L${rd(x - rx * 0.2)} ${rd(y - ry)} L${rd(x - rx * 0.55)} ${rd(y + ry)}Z M${rd(x + rx * 0.1)} ${rd(y + ry)} L${rd(x + rx * 0.35)} ${rd(y - ry)} L${rd(x + rx * 0.42)} ${rd(y - ry)} L${rd(x + rx * 0.17)} ${rd(y + ry)}Z" fill="#ffffff" opacity="0.4"/>
+        <path d="M${rd(x - rx * 0.6)} ${rd(y + 2 * sc)} C${rd(x - rx * 0.3)} ${rd(y - 12 * sc)} ${rd(x + rx * 0.05)} ${rd(y + 12 * sc)} ${rd(x + rx * 0.35)} ${rd(y)} C${rd(x + rx * 0.6)} ${rd(y - 9 * sc)} ${rd(x + rx * 0.55)} ${rd(y + 10 * sc)} ${rd(x + rx * 0.3)} ${rd(y + 8 * sc)} M${rd(x - rx * 0.4)} ${rd(y + 12 * sc)} q${rd(rx * 0.25)} ${rd(-8 * sc)} ${rd(rx * 0.5)} ${rd(-2 * sc)}" stroke="#ffffff" stroke-width="${rd(1 * sc)}" fill="none" opacity="0.75"/>
+      </g>`);
+      // vier Markierungspfosten in der gewählten Farbe
+      [[-1.02, -0.2], [-0.45, -1.15], [0.45, -1.15], [1.02, -0.2]].forEach(([u, v], i) => {
+        const px = x + rx * u, py = y + (ry + 4 * sc) * v + 4 * sc;
+        const pf = c || BUNT[i % BUNT.length];
+        k1.push(`<path d="M${rd(px)} ${rd(py)} v${rd(-14 * sc)}" stroke="#5b4630" stroke-width="${rd(2.4 * sc)}" stroke-linecap="round"/><path d="M${rd(px)} ${rd(py - 14 * sc)} v${rd(5 * sc)}" stroke="${pf}" stroke-width="${rd(2.6 * sc)}" stroke-linecap="round"/>`);
+      });
+      if (an) [[-0.5, -0.1, 1], [0.05, 0.35, 0.7], [0.48, -0.2, 0.85], [-0.15, -0.5, 0.6], [0.7, 0.3, 0.55]].forEach(([u, v, gr]) => {
+        const px = x + rx * u, py = y + ry * v, r = (3 + 3 * staerke) * sc * gr;
+        l1.push(schein(px, py, r * 3, '#ffffff', 0.5 * staerke));
+        l1.push(`<path d="M${rd(px)} ${rd(py - r)} Q${rd(px + r * 0.15)} ${rd(py - r * 0.15)} ${rd(px + r)} ${rd(py)} Q${rd(px + r * 0.15)} ${rd(py + r * 0.15)} ${rd(px)} ${rd(py + r)} Q${rd(px - r * 0.15)} ${rd(py + r * 0.15)} ${rd(px - r)} ${rd(py)} Q${rd(px - r * 0.15)} ${rd(py - r * 0.15)} ${rd(px)} ${rd(py - r)}Z" fill="#ffffff" opacity="${rd((0.55 + 0.4 * staerke) * 100) / 100}"/>`);
       });
       break;
     }
     case 'lichterkette': {
       const f = farbe(d, 'bunt');
-      let punkte;
+      let punkte, draht;
       if (basis.dach) {
         const h = hauptIglu(stand);
-        punkte = Array.from({ length: 9 }, (_, i) => {
-          const w = Math.PI * (0.12 + 0.76 * (i / 8));
-          return [h.x - Math.cos(w) * h.breite * 0.98, h.y - Math.sin(w) * h.hoehe * 0.98];
+        punkte = Array.from({ length: 11 }, (_, i) => {
+          const w = Math.PI * (0.1 + 0.8 * (i / 10));
+          return [h.x - Math.cos(w) * h.breite * 0.97, h.y - Math.sin(w) * h.hoehe * 0.97 + 3 * sc];
         });
+        draht = `M${punkte.map(([a, b]) => `${rd(a)} ${rd(b - 2 * sc)}`).join(' L')}`;
       } else {
-        punkte = Array.from({ length: 7 }, (_, i) => [x - 60 * sc + i * 20 * sc, y - 70 * sc + Math.sin((i / 6) * Math.PI) * 18 * sc]);
-        k1.push(`<path d="M${x - 64 * sc} ${y} V${y - 72 * sc} M${x + 64 * sc} ${y} V${y - 72 * sc}" stroke="#3a4652" stroke-width="3"/>`);
+        // zwei Holzpfosten mit Schneehaube, dazwischen hängt der Draht durch
+        const l = x - 64 * sc, r = x + 64 * sc, top = y - 74 * sc;
+        [l, r].forEach((px) => {
+          k1.push(bodenSchatten(px, y, 9 * sc));
+          k1.push(`<rect x="${rd(px - 2.5 * sc)}" y="${rd(top - 4 * sc)}" width="${rd(5 * sc)}" height="${rd(y - top + 4 * sc)}" rx="${rd(1 * sc)}" fill="#7a5a3a"/><path d="M${rd(px + 1 * sc)} ${rd(top)} V${rd(y)}" stroke="#ffffff" stroke-opacity="0.2" stroke-width="${rd(1 * sc)}"/>`);
+          k1.push(`<ellipse cx="${rd(px)}" cy="${rd(top - 4 * sc)}" rx="${rd(4.5 * sc)}" ry="${rd(2.5 * sc)}" fill="#ffffff" stroke="#c3d4e2" stroke-width="0.8"/>`);
+          k1.push(schneeHaeufchen(px, y, 9 * sc));
+        });
+        const durch = 20 * sc;
+        const auf = (t) => [l + (r - l) * t, top + 4 * durch * t * (1 - t)];
+        punkte = Array.from({ length: 9 }, (_, i) => auf(0.06 + 0.88 * (i / 8)));
+        draht = `M${rd(l)} ${rd(top)} Q${rd(x)} ${rd(top + 2 * durch)} ${rd(r)} ${rd(top)}`;
       }
-      k1.push(`<polyline points="${punkte.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#3a4652" stroke-width="1.5"/>`);
+      k1.push(`<path d="${draht}" fill="none" stroke="#2f3a44" stroke-width="${rd(1.4 * sc)}"/>`);
       punkte.forEach(([px, py], i) => {
         const c = farbeNr(f, i);
-        if (an) { l1.push(`<circle cx="${px}" cy="${py}" r="${(7 + 8 * staerke) * sc}" fill="${c}" opacity="0.22"/>`); l1.push(`<circle cx="${px}" cy="${py + 3}" r="${4.5 * sc}" fill="${c}"/>`); }
-        else k1.push(`<circle cx="${px}" cy="${py + 3}" r="${4.5 * sc}" fill="#c9d3dc" stroke="${c}" stroke-width="1.5"/>`);
+        const birne = [];
+        birne.push(`<rect x="${rd(px - 1.8 * sc)}" y="${rd(py - 1 * sc)}" width="${rd(3.6 * sc)}" height="${rd(3 * sc)}" rx="${rd(0.6 * sc)}" fill="#2f3a44"/>`);
+        birne.push(`<ellipse cx="${rd(px)}" cy="${rd(py + 6 * sc)}" rx="${rd(3 * sc)}" ry="${rd(4.4 * sc)}" fill="${c}" opacity="${an ? 1 : 0.55}"/>`);
+        birne.push(`<ellipse cx="${rd(px - 0.9 * sc)}" cy="${rd(py + 4.6 * sc)}" rx="${rd(0.9 * sc)}" ry="${rd(1.5 * sc)}" fill="#ffffff" opacity="${an ? 0.85 : 0.6}"/>`);
+        if (an) { l1.push(schein(px, py + 6 * sc, (12 + 10 * staerke) * sc, c, 0.35 + 0.35 * staerke)); l1.push(birne.join('')); }
+        else k1.push(birne.join(''));
       });
       break;
     }
@@ -529,6 +652,22 @@ function zeichneDing(d, stand, nacht, koerper, licht) {
   }
   koerper.push(`<g${kipp}>${k1.join('')}</g>`);
   if (l1.length) licht.push(`<g${kipp}>${l1.join('')}</g>`);
+}
+
+// Verläufe für die Szene: Lichtschein je Farbe, Polarlicht-Streifen je Farbe, Schattierungen
+function verlaeufe() {
+  const lichtFarben = [...new Set([...Object.values(FARBEN), ...BUNT, '#f6c453', '#ffffff'])];
+  const himmelFarben = [...new Set([...Object.values(FARBEN), '#5fd3a5', '#6fb4f0', '#e2706a'])];
+  return [
+    ...lichtFarben.map((c) => `<radialGradient id="g${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity="0.9"/><stop offset="0.35" stop-color="${c}" stop-opacity="0.35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`),
+    ...himmelFarben.map((c) => `<linearGradient id="strahl${c.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="0.55" stop-color="${c}" stop-opacity="0.35"/><stop offset="0.9" stop-color="${c}" stop-opacity="0.9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`),
+    '<linearGradient id="stein" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.62" stop-color="#1f3a52" stop-opacity="0"/><stop offset="1" stop-color="#1f3a52" stop-opacity="0.24"/></linearGradient>',
+    '<linearGradient id="falten" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000000" stop-opacity="0.1"/><stop offset="0.2" stop-color="#ffffff" stop-opacity="0.22"/><stop offset="0.43" stop-color="#000000" stop-opacity="0.18"/><stop offset="0.64" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="0.86" stop-color="#000000" stop-opacity="0.16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.06"/></linearGradient>',
+    '<linearGradient id="faltenHaengend" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0.18"/><stop offset="0.55" stop-color="#000000" stop-opacity="0.2"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.08"/></linearGradient>',
+    '<radialGradient id="gefieder" cx="0.66" cy="0.28" r="0.85"><stop offset="0" stop-color="#4a5764"/><stop offset="0.55" stop-color="#26313b"/><stop offset="1" stop-color="#161c22"/></radialGradient>',
+    '<linearGradient id="eisflaeche" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcf0fa"/><stop offset="1" stop-color="#a6cde7"/></linearGradient>',
+    '<linearGradient id="holz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.2"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.18"/></linearGradient>',
+  ].join('');
 }
 
 function szeneSvg(stand, nacht) {
@@ -568,6 +707,7 @@ function szeneSvg(stand, nacht) {
       <radialGradient id="schein"><stop offset="0" stop-color="#f6c453" stop-opacity="0.9"/><stop offset="0.45" stop-color="#f6c453" stop-opacity="0.35"/><stop offset="1" stop-color="#f6c453" stop-opacity="0"/></radialGradient>
       <filter id="weich" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
       <radialGradient id="schnee" cx="0.62" cy="0.34" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef4f8"/><stop offset="1" stop-color="#c7d7e4"/></radialGradient>
+      ${verlaeufe()}
       <radialGradient id="huegelton" cx="0.62" cy="0.15" r="0.95"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#eef4f8"/><stop offset="1" stop-color="#cddbe6"/></radialGradient>
     </defs>
     ${ersatz}${himmel.join('')}${hinten.join('')}${iglus.join('')}${vorn.join('')}

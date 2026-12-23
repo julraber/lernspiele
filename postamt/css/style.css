@@ -40,6 +40,10 @@
   --band: #4a525b;
   --band-2: #3a4148;
   --zeit: #e9b949;
+  /* Förderband, in hell und dunkel gleich: ein Gegenstand aus der Spielwelt */
+  --gummi-1: #4a5159; --gummi-2: #2c3137; --gummi-kante: #66707a; --gummi-rille: rgba(0, 0, 0, 0.45); --gummi-glanz: rgba(255, 255, 255, 0.08);
+  --stahl-1: #a3adb7; --stahl-2: #6d7680; --stahl-kante: #d0d6dc;
+  --rolle: #59626b; --rolle-mitte: #c3cad1; --rolle-kante: #3f464d;
 
   --schatten: 0 1px 2px rgba(16, 24, 32, 0.06);
   --schatten-hoch: 0 8px 24px rgba(16, 24, 32, 0.12);
@@ -284,11 +288,39 @@ body {
   box-shadow: var(--schatten-hoch); font-size: 15px; transform: translate(-50%, -50%) rotate(-2deg);
 }
 
-/* Laufband mit Restzeit */
-.band { position: relative; width: calc(100% + 48px); margin: auto -24px 0; height: 28px; background: var(--band); border-top: 1px solid var(--band-2); }
-.band-rollen { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent 0 46px, var(--band-2) 46px 48px); opacity: 0.8; }
-.band-zeit { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--zeit); transform-origin: left; }
-.band.still .band-zeit { display: none; }
+/* Förderband: Gummigurt mit Rippen, darunter der Stahlrahmen mit Rollen. Das kleine Päckchen zeigt die Restzeit. */
+.band { position: relative; width: calc(100% + 48px); margin: auto -24px 0; height: 48px; flex: none; }
+.band-gurt {
+  position: absolute; left: 0; right: 0; top: 0; height: 18px; overflow: hidden;
+  background: linear-gradient(var(--gummi-1), var(--gummi-2)); border-top: 1px solid var(--gummi-kante);
+}
+.band-rippen {
+  position: absolute; top: 0; bottom: 0; left: -48px; right: 0;
+  background-image: repeating-linear-gradient(90deg, transparent 0 21px, var(--gummi-rille) 21px 23px, var(--gummi-glanz) 23px 24px);
+  animation: band-lauf 900ms linear infinite;
+}
+@keyframes band-lauf { to { transform: translateX(24px); } }
+.band.steht .band-rippen, .band.still .band-rippen { animation-play-state: paused; }
+.band-rahmen {
+  position: absolute; left: 0; right: 0; top: 18px; bottom: 0;
+  background: linear-gradient(var(--stahl-1), var(--stahl-2)); border-top: 1px solid var(--stahl-kante);
+  box-shadow: 0 6px 12px rgba(16, 24, 32, 0.25);
+}
+.band-rahmen::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 20px;
+  background-image: radial-gradient(circle at 24px 10px, var(--rolle-mitte) 0 2px, var(--rolle) 2.5px 8px, var(--rolle-kante) 8.5px 9.5px, transparent 10px);
+  background-size: 48px 20px; background-repeat: repeat-x;
+}
+.band-paket { position: absolute; left: 0; bottom: 34px; width: 56px; will-change: transform; }
+.band-paket-bild { display: block; width: 56px; height: 50px; }
+.band-sek {
+  position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px;
+  font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1;
+  padding: 4px 8px; border-radius: 6px; background: var(--card); color: var(--text); border: 1px solid var(--line-strong);
+  white-space: nowrap; box-shadow: var(--schatten);
+}
+.band-sek.knapp { color: var(--bad-text); border-color: var(--bad); }
+.band.still .band-paket { display: none; }
 
 .lupe-frage {
   display: flex; align-items: center; gap: 8px; z-index: 2;
@@ -524,7 +556,10 @@ body {
   .helfer .sprechblase { font-size: 13px; }
   .fortschritt { margin-bottom: 12px; }
   .halle { margin-bottom: 12px; }
-  .band { width: calc(100% + 24px); margin: auto -12px 0; }
+  .band { width: calc(100% + 24px); margin: auto -12px 0; height: 40px; }
+  .band-paket { width: 44px; bottom: 28px; }
+  .band-paket-bild { width: 44px; height: 40px; }
+  .band-rahmen::before { top: 2px; }
   .paket { padding: 24px 20px 20px; }
   .paket-satz { font-size: 19px; }
   .faecher { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -552,6 +587,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  .band-rippen { animation: none; }
 }
 
 @media print {
