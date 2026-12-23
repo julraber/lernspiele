@@ -279,6 +279,15 @@ input:not(.luecke-feld):not([type="checkbox"]):not([type="range"]) { height: 44p
 @media (min-width: 681px) and (max-width: 960px) {
   .seite .sprech::after { right: 72px; top: auto; bottom: -12px; border: 12px solid transparent; border-bottom: 0; border-top-width: 13px; border-top-color: var(--paper); }
 }
+/* Breite Bildschirme: Die Sprechblase steht unten neben der Chefin, der Zipfel zeigt auf ihren Kopf */
+@media (min-width: 961px) {
+  .seite .zettel { align-self: end; margin-bottom: 96px; }
+  .seite .sprech::after { top: auto; bottom: 48px; }
+}
+@media (min-width: 1201px) {
+  .seite .zettel { margin-bottom: 120px; }
+  .seite .sprech::after { bottom: 60px; }
+}
 .ende .marks { margin-top: 16px; }
 .tipp-kopf { display: block; font-size: 13px; font-weight: 600; color: var(--desk); margin-bottom: 4px; }
 div.tipp { margin-top: 16px; line-height: 1.5; }
@@ -449,7 +458,7 @@ dialog[open] { animation: rise 0.32s var(--ease); }
 .rs-detail-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 500; }
 .rs-detail-kopf .leise { flex-basis: 100%; font-size: 13px; font-weight: 400; }
 .typ-stat { list-style: none; margin: 8px 0 0; padding: 0; }
-.typ-stat li { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(64px, 140px) auto; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.typ-stat li { display: grid; grid-template-columns: 36px minmax(0, 1fr) 140px 96px; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .typ-stat .bar { height: 6px; border-radius: 3px; background: var(--bg2); overflow: hidden; }
 .typ-stat .bar i { display: block; height: 100%; background: var(--ok); }
 .typ-stat .schwach .bar i { background: var(--orange); }
@@ -968,3 +977,7 @@ html.dunkel .marks-desk .mark.m-moeglich { background: color-mix(in srgb, var(--
 html.dunkel .marks-desk .mark.m-fehler { background: color-mix(in srgb, var(--red) 30%, var(--card)); color: #f2b8b3; }
 html.dunkel .marks-desk .mark.m-unbekannt { background: #2a2f35; color: #d5d9de; }
 html.dunkel .marks-desk .mark.m-bearbeitet { background: color-mix(in srgb, var(--ok) 22%, var(--card)); color: #d5e9e4; }
+
+/* Dunkles Design: Überschrift „So geht’s“ und Rand der Tipps in hellem Petrol */
+html.dunkel .tipp-kopf { color: #8fd3c6; }
+html.dunkel .tipp { border-left-color: #3f8f84; }
