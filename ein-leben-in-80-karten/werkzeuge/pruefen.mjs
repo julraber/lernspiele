@@ -84,7 +84,7 @@ const leer = () => PHASEN.map((p) => Array(p.frei).fill('arbeit'));
   f[3][0] = 'freunde';
   const u = bewerte(f, 'freunde');
   pruefe(u.art === 'luecken', '2 Karten: mit Lücken');
-  pruefe(u.text.includes('In den Phasen Aufbruch und Aufbau lag keine'), `Lücken nennen die leeren Phasen („${u.text}“)`);
+  pruefe(u.text.includes('In den Phasen Aufbruch ins Leben und Aufbau des Lebens lag keine'), `Lücken nennen die leeren Phasen („${u.text}“)`);
   pruefe(bewerte(leer(), 'freunde').text.includes('keine freie Karte'), '0 Karten: eigener Satz');
 }
 {

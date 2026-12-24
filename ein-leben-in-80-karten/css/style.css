@@ -87,9 +87,8 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 32px; height: 64px; padding: 0 32px; background: var(--card); border-bottom: 1px solid var(--line); }
 .embedded .hub-link, .embedded .legal-link { display: none; }
 .embedded .totals { margin-left: auto; }
-/* Leerer Zähler (Start, Stapel, Leitsätze): ausblenden und „Alle Lernspiele“ direkt an die Knöpfe der Plattform rücken */
+/* Leerer Zähler (Start, Stapel, Leitsätze) nimmt keinen Platz weg */
 .totals:empty { display: none; }
-.embedded .topbar:has(> .totals:empty) > .hub-link + button { margin-right: -32px; }
 
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 16px; white-space: nowrap; min-width: 0; }
 .brand span { overflow: hidden; text-overflow: ellipsis; }

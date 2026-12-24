@@ -21,7 +21,7 @@ Lehrplanbezug: Thüringer Ethiklehrplan Gymnasium, Klasse 9, „Zeit als Chance,
 1. **Start**: „Ich spiele mich selbst“ oder „Ich spiele Noa“ (eine erfundene Figur). Beide Wege sind gleichwertig.
 2. **Der Stapel schrumpft** in sechs Schritten von 80 auf 24 Karten. Danach der Regler „Was kostet eine Gewohnheit?“ (Stunden pro Tag × 65 ÷ 24).
 3. **Drei von sieben Leitsätzen** wählen. Sie bleiben am Rand sichtbar.
-4. **Vier Lebensphasen**: Aufbruch (15–24), Aufbau (25–39), Mitte (40–59), Ernte (60–79). Pflichtkarten liegen schon, die freien Karten werden verteilt. Erst wenn alle liegen, wird „So lebe ich“ aktiv. Dann kommen ein oder zwei Ereignisse mit den Antworten Umlegen, Bleiben und ab Phase 2 Rückenwind. Danach wird die Phase gesperrt.
+4. **Vier Lebensphasen**: Aufbruch ins Leben (15–24), Aufbau des Lebens (25–39), Lebensmitte (40–59), Freiraum des Lebens (60–79). Pflichtkarten liegen schon, die freien Karten werden verteilt. Erst wenn alle liegen, wird „So lebe ich“ aktiv. Dann kommen ein oder zwei Ereignisse mit den Antworten Umlegen, Bleiben und ab Phase 2 Rückenwind. Danach wird die Phase gesperrt.
 5. **Der 80. Geburtstag** in vier Teilen: Lebensbild, Leitsätze und Wirklichkeit, zwei Gäste, Tauschrunde (bis zu drei Karten innerhalb ihrer Phase). Danach der Schlusstext, ein Gedanke von Seneca und der Satz fürs Ethikheft.
 6. **Zweites Leben** (für Schnelle): einer von drei Aufträgen, danach liegen beide Lebensbilder nebeneinander.
 

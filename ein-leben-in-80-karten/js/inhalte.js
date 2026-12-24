@@ -17,22 +17,22 @@ export const BEREICH_IDS = BEREICHE.map((b) => b.id);
 // Pflichtkarten liegen fest: Arbeit bei „Arbeit & Lernen“, Haushalt bei „Familie & Zuhause“
 export const PHASEN = [
   {
-    nr: 1, name: 'Aufbruch', von: 15, bis: 24, jahre: 10, karten: 6, arbeit: 2, haushalt: 1, frei: 3, ereignisse: 1,
+    nr: 1, name: 'Aufbruch ins Leben', von: 15, bis: 24, jahre: 10, karten: 6, arbeit: 2, haushalt: 1, frei: 3, ereignisse: 1,
     licht: 'morgen',
     text: 'Du bist 15. Schule, ein erster Abschluss, vielleicht eine Ausbildung oder ein Studium. Vieles machst du zum ersten Mal.',
   },
   {
-    nr: 2, name: 'Aufbau', von: 25, bis: 39, jahre: 15, karten: 8, arbeit: 2, haushalt: 1, frei: 5, ereignisse: 2,
+    nr: 2, name: 'Aufbau des Lebens', von: 25, bis: 39, jahre: 15, karten: 8, arbeit: 2, haushalt: 1, frei: 5, ereignisse: 2,
     licht: 'vormittag',
     text: 'Du stehst auf eigenen Füßen. Eine Arbeit, eine eigene Wohnung, Menschen, die bleiben. Die Tage füllen sich schneller als früher.',
   },
   {
-    nr: 3, name: 'Mitte', von: 40, bis: 59, jahre: 20, karten: 11, arbeit: 3, haushalt: 1, frei: 7, ereignisse: 2,
+    nr: 3, name: 'Lebensmitte', von: 40, bis: 59, jahre: 20, karten: 11, arbeit: 3, haushalt: 1, frei: 7, ereignisse: 2,
     licht: 'nachmittag',
     text: 'Du weißt, was du kannst. Andere verlassen sich auf dich, bei der Arbeit und zu Hause. Die Jahre vergehen gleichmäßig.',
   },
   {
-    nr: 4, name: 'Ernte', von: 60, bis: 79, jahre: 20, karten: 11, arbeit: 1, haushalt: 1, frei: 9, ereignisse: 2,
+    nr: 4, name: 'Freiraum des Lebens', von: 60, bis: 79, jahre: 20, karten: 11, arbeit: 1, haushalt: 1, frei: 9, ereignisse: 2,
     licht: 'spaet',
     text: 'Das Arbeitsleben geht zu Ende. Zum ersten Mal seit langer Zeit gehört dir ein großer Teil des Tages.',
   },
@@ -58,7 +58,7 @@ export const NOA = 'Noa ist 15 und wohnt in einer kleinen Stadt. Was Noa im Lebe
 
 // Die 16 Ereignisse. ziel: Bereich, für den das Ereignis wirbt. rw: Rückenwind (Bereich aus früheren Phasen und Text)
 export const EREIGNISSE = {
-  // Phase 1: Aufbruch (noch kein Rückenwind)
+  // Phase 1: Aufbruch ins Leben (noch kein Rückenwind)
   'p1-umzug': {
     phase: 1, titel: 'Der Umzug', text: 'Deine beste Freundin zieht 300 Kilometer weg.', ziel: 'freunde',
     umlegen: 'Ihr telefoniert jeden Sonntag. Aus dem Ritual wird eine Freundschaft fürs Leben.',
@@ -80,7 +80,7 @@ export const EREIGNISSE = {
     bleiben: 'Du löschst sie nach einer Woche. Bei manchen Witzen kannst du nicht mitreden.',
   },
 
-  // Phase 2: Aufbau
+  // Phase 2: Aufbau des Lebens
   'p2-angebot': {
     phase: 2, titel: 'Das Angebot', text: 'Du sollst ein Team leiten. Mehr Geld, mehr Verantwortung.', ziel: 'arbeit',
     umlegen: 'Du wächst an der Aufgabe. Zu Hause steht oft kaltes Essen für dich bereit.',
@@ -106,7 +106,7 @@ export const EREIGNISSE = {
     rw: { bereich: 'arbeit', text: 'Du bist geschätzt. Dein Betrieb hält dir die Stelle frei.' },
   },
 
-  // Phase 3: Mitte
+  // Phase 3: Lebensmitte
   'p3-anruf': {
     phase: 3, titel: 'Der Anruf', text: 'Ein älterer Mensch aus deiner Familie kommt allein nicht mehr zurecht.', ziel: 'familie',
     umlegen: 'Ihr redet mehr als in den zwanzig Jahren davor.',
@@ -132,7 +132,7 @@ export const EREIGNISSE = {
     rw: { bereich: 'musse', text: 'Dein Donnerstagabend ist ohnehin frei.' },
   },
 
-  // Phase 4: Ernte
+  // Phase 4: Freiraum des Lebens
   'p4-arbeitstag': {
     phase: 4, titel: 'Der letzte Arbeitstag', text: 'Blumen, eine Rede, dann ist es still.', ziel: 'traeume',
     umlegen: 'Du fängst etwas an, das du immer verschoben hast.',
