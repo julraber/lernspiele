@@ -237,6 +237,10 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 @keyframes kleben { from { opacity: 0; } to { opacity: 1; } }
 .nur-schmal { display: none; }
 
+/* Wolken vor dem Fenster: ziehen sehr langsam von links nach rechts, ohne Bewegung stehen sie still im Fenster */
+.zimmer .wolke { transform: translateX(var(--ruhe)); animation: wolke-zieht var(--dauer) linear var(--start) infinite; }
+@keyframes wolke-zieht { from { transform: translateX(var(--von)); } to { transform: translateX(var(--bis)); } }
+
 /* ---------- Das Handy ---------- */
 
 .handy-spalte { display: flex; justify-content: center; min-width: 0; }
@@ -669,7 +673,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-inhalt > *, .fund-sticker { animation: none; }
+  .app-inhalt > *, .fund-sticker, .zimmer .wolke { animation: none; }
   .knopf, .option, .stufe, .figur-wahl { transition: none; }
 }
 

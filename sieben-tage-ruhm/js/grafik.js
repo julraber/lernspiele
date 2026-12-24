@@ -307,21 +307,128 @@ function fundSticker(x, y) {
 
 // ---------- Das Zimmer
 
-/* Gegenstände im Suchbild: Trefferfläche und Mitte für den Sticker. Die Kennungen stehen auch in inhalte.js. */
+/* Schreibtisch und Kommode stehen im Raum, nicht an der Fußleiste: Ihre Teile werden um so viel nach unten verschoben. */
+const TISCH_DY = 44;
+const KOMMODE_DY = 36;
+
+/* Gegenstände im Suchbild: Trefferfläche und Mitte für den Sticker, in Bildkoordinaten.
+   dy sagt, um wie viel die Gruppe des Gegenstands verschoben ist. Die Kennungen stehen auch in inhalte.js. */
 export const SUCH_FLAECHEN = {
   paket: { x: 708, y: 590, w: 156, h: 122, sx: 760, sy: 640 },
-  ausweis: { x: 404, y: 420, w: 122, h: 60, sx: 470, sy: 446 },
+  ausweis: { x: 404, y: 420 + TISCH_DY, w: 122, h: 60, sx: 470, sy: 446 + TISCH_DY, dy: TISCH_DY },
   stundenplan: { x: 480, y: 104, w: 130, h: 136, sx: 546, sy: 170 },
   wlan: { x: 610, y: 108, w: 104, h: 74, sx: 660, sy: 144 },
-  nummer: { x: 324, y: 384, w: 84, h: 72, sx: 364, sy: 418 },
+  nummer: { x: 324, y: 384 + TISCH_DY, w: 84, h: 72, sx: 364, sy: 418 + TISCH_DY, dy: TISCH_DY },
   kalender: { x: 742, y: 92, w: 128, h: 216, sx: 806, sy: 196 },
-  lampe: { x: 168, y: 316, w: 136, h: 138 },
+  lampe: { x: 160, y: 326 + TISCH_DY, w: 124, h: 128, dy: TISCH_DY },
   pflanze: { x: 98, y: 296, w: 74, h: 92 },
   poster: { x: 894, y: 64, w: 192, h: 240 },
-  wecker: { x: 580, y: 384, w: 64, h: 66 },
-  teddy: { x: 886, y: 370, w: 76, h: 84 },
-  ball: { x: 328, y: 652, w: 72, h: 72 },
+  wecker: { x: 580, y: 384 + TISCH_DY, w: 64, h: 66, dy: TISCH_DY },
+  teddy: { x: 886, y: 370 + KOMMODE_DY, w: 76, h: 84, dy: KOMMODE_DY },
+  ball: { x: 330, y: 654, w: 68, h: 68 },
 };
+
+const zahl = (n) => n.toFixed(1);
+const grad = (g) => (g * Math.PI) / 180;
+
+/* Fußball: schwarzes Fünfeck in der Mitte, fünf angeschnittene Fünfecke am Rand, dazwischen die Nähte der Sechsecke */
+function fussball(cx, cy, r, id) {
+  const punkt = (winkel, abstand, mx = 0, my = 0) => [mx + Math.cos(grad(winkel)) * abstand, my + Math.sin(grad(winkel)) * abstand];
+  const fuenfeck = (mx, my, rr, dreh) => Array.from({ length: 5 }, (_, i) => punkt(dreh + i * 72, rr, mx, my));
+  const pfad = (pts) => 'M' + pts.map(([x, y]) => `${zahl(cx + x)} ${zahl(cy + y)}`).join('L') + 'z';
+  const linie = ([x1, y1], [x2, y2]) => `M${zahl(cx + x1)} ${zahl(cy + y1)}L${zahl(cx + x2)} ${zahl(cy + y2)}`;
+  const dreh = 12;
+  const ri = r * 0.34;
+  const mitte = fuenfeck(0, 0, ri, dreh - 90);
+  const rand = [];
+  const naehte = [];
+  for (let k = 0; k < 5; k++) {
+    const w = dreh - 90 + k * 72;
+    const [mx, my] = punkt(w, r * 0.98);
+    rand.push(fuenfeck(mx, my, ri, w + 180)); // Ecke 0 zeigt zur Mitte
+  }
+  for (let k = 0; k < 5; k++) {
+    naehte.push(linie(mitte[k], rand[k][0]));
+    naehte.push(linie(rand[k][4], rand[(k + 1) % 5][1]));
+  }
+  return `<defs>
+      <clipPath id="${id}bc"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+      <radialGradient id="${id}bs" cx="0.38" cy="0.34" r="0.72"><stop offset="0.55" stop-color="#2e245c" stop-opacity="0"/><stop offset="1" stop-color="#2e245c" stop-opacity="0.34"/></radialGradient>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#f7f5f1"/>
+    <g clip-path="url(#${id}bc)">
+      <path d="${naehte.join('')}" stroke="#a49d93" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="${pfad(mitte)}${rand.map(pfad).join('')}" fill="#2b2b2e" stroke="#2b2b2e" stroke-width="1.2" stroke-linejoin="round"/>
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}bs)"/>
+    <ellipse cx="${zahl(cx - r * 0.42)}" cy="${zahl(cy - r * 0.5)}" rx="${zahl(r * 0.22)}" ry="${zahl(r * 0.12)}" fill="#ffffff" opacity="0.75" transform="rotate(-35 ${zahl(cx - r * 0.42)} ${zahl(cy - r * 0.5)})"/>
+    <circle cx="${cx}" cy="${cy}" r="${r - 0.6}" fill="none" stroke="#8f887e" stroke-width="1.2" opacity="0.7"/>`;
+}
+
+/* Baum vor dem Fenster: Stamm mit Ästen und eine zusammenhängende Krone mit gelapptem Rand. Darin liegen ein Schattenbereich
+   unten auf der lichtabgewandten Seite, helle Laubflecken auf der Lichtseite (morgens links oben, abends vom Mond rechts oben)
+   und kleine Lücken oben, durch die der Himmel scheint. Die Zufallszahlen sind fest, damit der Baum immer gleich aussieht. */
+function baum(abend, id) {
+  const [dunkel, mittel, hell, hellste, stamm, luecke] = abend
+    ? ['#151b2e', '#1d253d', '#28324f', '#313d5e', '#121726', '#2d3260']
+    : ['#3f6139', '#557a4a', '#729b5f', '#8fb877', '#5a4636', '#c4dcec'];
+  let saat = 7;
+  const zufall = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; };
+  const mx = 322;
+  const my = 258;
+  const lx = abend ? 1 : -1;
+  const k = (x, y, r) => `<circle cx="${zahl(x)}" cy="${zahl(y)}" r="${zahl(r)}"/>`;
+  // Umriss der Krone: viele Kreise am Rand einer unregelmäßigen Ellipse und ein Kern
+  const umriss = [`<ellipse cx="${mx}" cy="${my + 2}" rx="40" ry="36"/>`];
+  for (let i = 0; i < 30; i++) {
+    const w = (i / 30) * Math.PI * 2;
+    const f = 1 + 0.08 * Math.sin(3 * w) + 0.05 * Math.sin(5 * w + 1);
+    umriss.push(k(mx + Math.cos(w) * 46 * f, my + Math.sin(w) * 40 * f, 8 + zufall() * 5));
+  }
+  const krone = umriss.join('');
+  // Laubfleck: kleine Kreise um einen Punkt, ergeben einen gewellten Fleck
+  const fleck = (x, y, gross, n = 7) => Array.from({ length: n }, () => {
+    const w = zufall() * Math.PI * 2;
+    const d = zufall() * gross;
+    return k(mx + x + Math.cos(w) * d, my + y + Math.sin(w) * d * 0.8, gross * (0.45 + zufall() * 0.3));
+  }).join('');
+  const lichtFlecken = [[-22, -24, 12], [-2, -32, 10], [-36, -2, 10], [8, -12, 9], [-14, 2, 8]].map(([x, y, g]) => fleck(x * -lx, y, g)).join('');
+  const glanz = [[-26, -28, 6], [-6, -36, 5], [-38, -6, 5]].map(([x, y, g]) => fleck(x * -lx, y, g, 5)).join('');
+  const schatten = [[18, 18, 14], [-6, 26, 12], [34, 4, 10], [-28, 22, 9]].map(([x, y, g]) => fleck(x * -lx, y, g)).join('');
+  return `<defs><clipPath id="${id}krone">${krone}</clipPath></defs>
+  <g>
+    <path d="M314 366c3-20 4-38 2-54l-4-14h14l-2 14c-1 16 2 34 8 54z" fill="${stamm}"/>
+    <path d="M316 310c-8-6-16-14-20-26M324 302c6-6 14-12 22-16M320 298c0-10 2-18 6-26" stroke="${stamm}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <g fill="${dunkel}">${krone}</g>
+    <g clip-path="url(#${id}krone)">
+      <g fill="${mittel}" transform="translate(${-3 * -lx} -4)">${krone}</g>
+      <g fill="${dunkel}" opacity="0.55">${schatten}</g>
+      <g fill="${hell}">${lichtFlecken}</g>
+      <g fill="${hellste}" opacity="0.8">${glanz}</g>
+      <g fill="${luecke}">${k(mx + 20 * -lx, my - 24, 2.6)}${k(mx + 24 * -lx, my - 21, 1.8)}${k(mx - 10 * -lx, my - 30, 1.8)}</g>
+    </g>
+  </g>`;
+}
+
+/* Haufenwolke: flache Unterseite, Wölbungen oben, unten etwas dunkler. Gezeichnet ab x = 0, Breite etwa 96. */
+const WOLKEN_FORMEN = [
+  [[14, -2, 13], [32, -14, 18], [54, -18, 15], [70, -6, 13], [84, 0, 9], [44, -4, 16]],
+  [[12, -1, 11], [28, -10, 14], [48, -20, 19], [68, -10, 14], [84, -2, 10], [40, -2, 14]],
+  [[12, 0, 10], [26, -8, 13], [42, -12, 14], [60, -16, 16], [78, -4, 12], [52, -2, 14]],
+];
+function wolke(id, abend, form = 0) {
+  const buckel = WOLKEN_FORMEN[form];
+  const umriss = (dy, schrumpf) => buckel.map(([x, y, r]) => `<circle cx="${x}" cy="${y + dy}" r="${r - schrumpf}"/>`).join('') + `<rect x="2" y="${-6 + dy}" width="90" height="${14 - schrumpf}" rx="${7 - schrumpf / 2}"/>`;
+  return `<g fill="${abend ? '#3a406b' : '#d3dde8'}">${umriss(0, 0)}</g>
+    <g fill="url(#${id}wolke)">${umriss(-3, 2)}</g>`;
+}
+
+/* Drei Wolken ziehen langsam von links nach rechts über das Fenster (von/bis: Verschiebung, ruhe: Lage ohne Bewegung). */
+const WOLKEN = [
+  { y: 128, s: 1, von: 12, bis: 392, ruhe: 196, dauer: 150, start: 66 },
+  { y: 176, s: 0.62, von: 48, bis: 392, ruhe: 270, dauer: 120, start: 100 },
+  { y: 208, s: 0.8, von: 30, bis: 392, ruhe: 124, dauer: 190, start: 40 },
+];
 
 export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, gefunden = [], algoAuge = 0.3, titel = '' } = {}) {
   const id = neueId('z');
@@ -329,7 +436,7 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
   const such = (key, name, inhalt) => {
     if (!suchbild) return inhalt;
     const f = SUCH_FLAECHEN[key];
-    const hit = f ? `<rect class="such-flaeche" fill="transparent" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="10"/>` : '';
+    const hit = f ? `<rect class="such-flaeche" fill="transparent" x="${f.x}" y="${f.y - (f.dy || 0)}" width="${f.w}" height="${f.h}" rx="10"/>` : '';
     return `<g class="such" data-id="${key}" role="button" tabindex="0" aria-label="${name}">${inhalt}${hit}</g>`;
   };
   const stickerFuer = (key) => {
@@ -398,6 +505,8 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
     <radialGradient id="${id}bl" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd98a" stop-opacity="0.7"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
     <radialGradient id="${id}lampe" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#ffe3a6" stop-opacity="0.75"/><stop offset="0.6" stop-color="#ffd58a" stop-opacity="0.25"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
     <radialGradient id="${id}pool" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffdca0" stop-opacity="0.55"/><stop offset="1" stop-color="#ffdca0" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}glas"><rect x="112" y="86" width="276" height="280"/></clipPath>
+    <linearGradient id="${id}wolke" gradientUnits="userSpaceOnUse" x1="0" y1="-34" x2="0" y2="8">${abend ? '<stop offset="0" stop-color="#6b6f9c"/><stop offset="1" stop-color="#474c7a"/>' : '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2f6"/>'}</linearGradient>
     <filter id="${id}weich" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
     <pattern id="${id}kork" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#c79a66"/><circle cx="2" cy="3" r="1" fill="#a97c4c"/><circle cx="7" cy="7" r="1.2" fill="#d8ad7a"/><circle cx="8" cy="2" r="0.7" fill="#a97c4c"/></pattern>
   </defs>
@@ -423,14 +532,17 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
 
   <!-- Fenster -->
   <rect x="96" y="70" width="308" height="312" rx="6" fill="#f6f1ea"/>
+  <g clip-path="url(#${id}glas)">
   <rect x="112" y="86" width="276" height="280" fill="url(#${id}himmel)"/>
   ${abend
     ? `<g fill="#fff">${[[140, 110], [200, 130], [300, 104], [350, 150], [176, 170], [260, 160], [330, 210]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" opacity="0.8"/>`).join('')}</g><circle cx="320" cy="132" r="16" fill="#f4ecd2"/><circle cx="327" cy="126" r="14" fill="#2a3155"/>`
-    : '<circle cx="168" cy="140" r="26" fill="#fff6dc" opacity="0.9"/><path d="M220 120q20-14 44-4q18-8 30 6q-40 6-74-2z" fill="#ffffff" opacity="0.85"/>'}
+    : '<circle cx="168" cy="140" r="34" fill="#fff6dc" opacity="0.35"/><circle cx="168" cy="140" r="24" fill="#fff6dc"/>'}
+  ${WOLKEN.map((w, i) => `<g class="wolke" style="--von:${w.von}px;--bis:${w.bis}px;--ruhe:${w.ruhe}px;--dauer:${w.dauer}s;--start:-${w.start}s"><g transform="translate(0 ${w.y}) scale(${w.s})"${abend ? ' opacity="0.7"' : ''}>${wolke(id, abend, i)}</g></g>`).join('')}
   <path d="M112 300l30-24 30 24h20v-40l24-18 24 18v40h30l26-22 26 22h22v66H112z" fill="${abend ? '#2b2f4a' : '#9fb1c2'}"/>
   <path d="M112 330h60v36h-60zM230 320h70v46h-70zM320 326h68v40h-68z" fill="${abend ? '#353a58' : '#8399ad'}"/>
   ${abend ? '<g fill="#f3c77a"><rect x="130" y="306" width="10" height="12"/><rect x="246" y="290" width="10" height="12"/><rect x="340" y="336" width="10" height="12"/><rect x="262" y="334" width="10" height="12"/></g>' : ''}
-  <circle cx="356" cy="284" r="36" fill="${abend ? '#26304a' : '#7fa07a'}"/><circle cx="332" cy="300" r="26" fill="${abend ? '#222a42' : '#6e9269'}"/><rect x="350" y="300" width="8" height="66" fill="${abend ? '#1c2236' : '#6b5745'}"/>
+  ${baum(abend, id)}
+  </g>
   <rect x="244" y="86" width="12" height="280" fill="#f6f1ea"/><rect x="112" y="220" width="276" height="12" fill="#f6f1ea"/>
   <path d="M112 86h276" stroke="#d8cfc3" stroke-width="4"/><path d="M112 86v280" stroke="#d8cfc3" stroke-width="4"/>
   <path d="M120 96l60 0-60 70z" fill="#ffffff" opacity="0.16"/><path d="M262 96l40 0-40 46z" fill="#ffffff" opacity="0.12"/>
@@ -516,8 +628,8 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
     ${suchbild ? `<path class="such-linie" d="${draht}" stroke="transparent" stroke-width="30" fill="none" pointer-events="stroke"/>` : ''}
   </g>
 
+  <g transform="translate(0 ${TISCH_DY})">
   <!-- Schreibtisch -->
-  <path d="M640 430l14 40h40l-14-40z" fill="${SCH}" opacity="0.6"/>
   <ellipse cx="400" cy="598" rx="300" ry="12" fill="${SCH}" filter="url(#${id}weich)"/>
   <rect x="116" y="488" width="186" height="98" fill="#a26f42"/><rect x="116" y="488" width="186" height="8" fill="#8c5d35"/>
   <rect x="126" y="502" width="166" height="36" rx="3" fill="#b47c4b"/><rect x="126" y="546" width="166" height="34" rx="3" fill="#b47c4b"/>
@@ -567,20 +679,26 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
     <circle cx="614" cy="420" r="18" fill="#fbf8f2"/><path d="M614 420v-11M614 420l8 4" stroke="#2f2f2f" stroke-width="2" stroke-linecap="round"/>
     <path d="M598 408a20 20 0 0 1 10-8" stroke="#fff" stroke-width="2.5" opacity="0.7" fill="none" stroke-linecap="round"/>
   </g>`)}
-  <!-- Lampe -->
+  <!-- Lampe: Fuß, zwei Arme, kegelförmiger Schirm; die Öffnung sitzt am Ende des Schirms und zeigt auf den Tisch -->
   ${such('lampe', 'Lampe', `<g>
-    ${abend ? `<path d="M266 368l-90 80h190z" fill="url(#${id}lampe)"/><ellipse cx="284" cy="448" rx="110" ry="22" fill="url(#${id}pool)"/>` : ''}
-    <ellipse cx="200" cy="448" rx="34" ry="6" fill="${SCH_KONTAKT}"/>
-    <ellipse cx="198" cy="444" rx="30" ry="7" fill="#2a5f5a"/><ellipse cx="196" cy="442" rx="26" ry="5" fill="#3f7f78"/>
-    <path d="M198 440l-12-74 66-20" stroke="#2f6f6a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M196 438l-12-72" stroke="#7fbab2" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <circle cx="186" cy="366" r="7" fill="#24524e"/>
-    <path d="M240 336l48 14-14 34-46-12z" fill="#2f6f6a"/><path d="M240 336l48 14-4 8-46-12z" fill="#5aa29a"/>
-    <ellipse cx="258" cy="380" rx="22" ry="7" fill="${abend ? '#fff3c4' : '#d8e6e3'}" transform="rotate(20 258 380)"/>
+    ${abend ? `<path d="M238.7 383L273.3 363L392 448H204z" fill="url(#${id}lampe)"/><ellipse cx="300" cy="448" rx="104" ry="20" fill="url(#${id}pool)"/>` : ''}
+    <ellipse cx="202" cy="448" rx="34" ry="6" fill="${SCH_KONTAKT}"/>
+    <ellipse cx="200" cy="444" rx="30" ry="7" fill="#2a5f5a"/><ellipse cx="198" cy="442" rx="26" ry="5" fill="#3f7f78"/>
+    <path d="M200 440L178 372L236 342" stroke="#2f6f6a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M197 436L177 376M183 368L232 343" stroke="#7fbab2" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="178" cy="372" r="7" fill="#24524e"/>
+    <path d="M231.9 345.5L244.1 338.5L273.3 363L238.7 383z" fill="#2f6f6a"/>
+    <path d="M244.1 338.5L273.3 363L268 366.1L240.6 340.5z" fill="#5aa29a"/>
+    <path d="M231.9 345.5L238.7 383L243 380.5L236.5 343z" fill="#24524e" opacity="0.6"/>
+    <ellipse cx="256" cy="373" rx="20" ry="6" transform="rotate(-30 256 373)" fill="${abend ? '#fff3c4' : '#cfe0dc'}" stroke="#24524e" stroke-width="2"/>
+    <ellipse cx="257" cy="374.5" rx="9" ry="3.6" transform="rotate(-30 257 374.5)" fill="${abend ? '#fffbea' : '#f4f1ea'}"/>
+    <circle cx="238" cy="342" r="5.5" fill="#24524e"/>
   </g>`)}
 
+  </g>
+
+  <g transform="translate(0 ${KOMMODE_DY})">
   <!-- Kommode mit Algo -->
-  <path d="M1150 444l40 20v128l-40 -2z" fill="${SCH}" opacity="0.7"/>
   <ellipse cx="1018" cy="596" rx="150" ry="10" fill="${SCH}" filter="url(#${id}weich)"/>
   <rect x="886" y="470" width="264" height="118" fill="url(#${id}kommode)"/>
   <path d="M880 444h276l-6 26H886z" fill="#c0d0b9"/><path d="M880 444h276" stroke="#dfe9da" stroke-width="2"/>
@@ -605,6 +723,7 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
     <path d="M914 384q6-6 14-6" stroke="#fff" stroke-width="2" opacity="0.3" fill="none"/>
   </g>`)}
   <g transform="translate(964 300) scale(0.78)">${algoInnen(algoAuge, id + 'a')}</g>
+  </g>
 
   <!-- Boden -->
   <g>
@@ -638,11 +757,8 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
     <path d="M956 704l14 4M1002 712l14 4" stroke="#9aa3ad" stroke-width="2"/>
   </g>
   ${such('ball', 'Ball', `<g>
-    <ellipse cx="372" cy="718" rx="30" ry="5" fill="${SCH_KONTAKT}"/>
-    <circle cx="364" cy="690" r="27" fill="#f4f1ec"/>
-    <path d="M364 670l12 9-5 14h-14l-5-14z" fill="#2f2f2f"/><path d="M340 680l10 6M388 680l-12 0M354 712l4-12M376 712l-4-12" stroke="#2f2f2f" stroke-width="3"/>
-    <path d="M382 674a27 27 0 0 1 4 34" stroke="#b9b3aa" stroke-width="6" fill="none" opacity="0.6"/>
-    <path d="M346 676a20 20 0 0 1 10-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="370" cy="716" rx="30" ry="5" fill="${SCH_KONTAKT}"/>
+    ${fussball(364, 690, 27, id)}
   </g>`)}
   ${such('paket', 'Paket', `<g>
     <path d="M864 708l60-8-40-60z" fill="${SCH}" opacity="0.8"/>
@@ -658,7 +774,7 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
   </g>`)}
 
   ${abend ? `<rect width="1200" height="760" fill="#2a3470" opacity="0.42" style="mix-blend-mode:multiply" pointer-events="none"/>
-  <ellipse cx="290" cy="450" rx="250" ry="140" fill="url(#${id}pool)" style="mix-blend-mode:screen" pointer-events="none"/><ellipse cx="290" cy="440" rx="120" ry="50" fill="url(#${id}pool)" style="mix-blend-mode:screen" pointer-events="none"/>` : ''}
+  <ellipse cx="296" cy="${450 + TISCH_DY}" rx="250" ry="140" fill="url(#${id}pool)" style="mix-blend-mode:screen" pointer-events="none"/><ellipse cx="296" cy="${440 + TISCH_DY}" rx="120" ry="50" fill="url(#${id}pool)" style="mix-blend-mode:screen" pointer-events="none"/>` : ''}
 
   ${suchbild ? Object.keys(SUCH_FLAECHEN).map(stickerFuer).join('') : ''}
 </svg>`;
