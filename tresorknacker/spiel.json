@@ -1,0 +1,11 @@
+{
+  "titel": "Tresorknacker",
+  "beschreibung": "Mit Waschbärin Frieda die Tresore im alten Bankhaus Primus öffnen: Teilbarkeitsregeln für 2, 3, 5, 9 und 10, Primzahlen und Primfaktorzerlegung. Am Ende wartet das Codebuch im Haupttresor.",
+  "fach": "Mathe",
+  "klassen": [5, 6],
+  "dauer": "45 Min",
+  "bild": "vorschau.svg",
+  "symbol": "rechnen",
+  "reihenfolge": 110,
+  "sichtbar": true
+}
