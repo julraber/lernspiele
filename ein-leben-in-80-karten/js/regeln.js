@@ -120,7 +120,7 @@ export function bewerte(frei, bereich) {
     art = 'luecken';
     const leer = proPhase.map((x, p) => (x ? null : p)).filter((p) => p !== null);
     text = leer.length
-      ? `${n} ${karten(n)}. In ${PHASEN_NAMEN(leer)} lag keine. War das so gewollt, oder ist es passiert?`
+      ? `${n} ${karten(n)}. In ${PHASEN_NAMEN(leer)} lag keine. Hast du das so entschieden, oder kam etwas dazwischen?`
       : `${n} ${karten(n)}. In jeder Phase war etwas Zeit dafür da, aber nie viel. Hat dir das gereicht?`;
   }
   return { bereich, art, label: URTEIL[art], text, n, phasen, proPhase };

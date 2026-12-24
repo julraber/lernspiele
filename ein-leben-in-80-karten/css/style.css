@@ -38,6 +38,7 @@
   --holz-linie-stark: rgba(255, 240, 220, 0.5);
   --papier: #f7efe0;
   --papier-rand: rgba(70, 50, 30, 0.22);
+  --pflicht-rand: #f7efe0;
   --papier-struktur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --holz-struktur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .05 0 0 0 .5 -.1'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23h)'/%3E%3C/svg%3E");
 
@@ -190,9 +191,16 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--
 .karte.leer { color: #6f5a40; }
 .karte.gelegt::before, .karte.pflicht::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--farbe); border-radius: 3px; opacity: 0.85; }
 .karte.pflicht {
-  cursor: default;
-  background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--farbe) 32%, transparent) 0 3px, transparent 3px 7px), var(--papier-struktur);
+  cursor: default; border: 2px solid var(--pflicht-rand); background-color: var(--farbe); background-image: none; color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(0, 0, 0, 0.22);
 }
+.karte.pflicht::before { inset: 3px; border-color: rgba(255, 255, 255, 0.5); }
+/* Schloss-Schild oben rechts, ragt etwas über die Karte hinaus */
+.schild {
+  position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--pflicht-rand); color: #3a2a1c; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.schild .ic { width: 10px; height: 10px; }
 .k-ecke { position: absolute; display: block; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .k-ecke .ic { display: block; }
 .k-oben { top: 6px; left: 7px; }
@@ -246,10 +254,10 @@ html.zieht, html.zieht * { cursor: grabbing !important; user-select: none; }
 }
 .sk.weg { box-shadow: none; border-color: rgba(255, 240, 220, 0.16); background-image: none; }
 .weg-gelebt { background-color: rgba(20, 10, 2, 0.32); }
-.weg-schlaf { background-color: rgba(30, 38, 62, 0.62); }
+.weg-schlaf { background-color: rgba(22, 22, 34, 0.6); }
 .weg-essen { background-color: rgba(150, 110, 50, 0.55); }
-.weg-arbeit { background-color: transparent; background-image: repeating-linear-gradient(135deg, rgba(150, 180, 210, 0.55) 0 2px, transparent 2px 5px) !important; }
-.weg-haushalt { background-color: transparent; background-image: repeating-linear-gradient(135deg, rgba(230, 150, 120, 0.6) 0 2px, transparent 2px 5px) !important; }
+.weg-arbeit { background-color: var(--c-arbeit); }
+.weg-haushalt { background-color: var(--c-familie); }
 .weg-gewohnheit { background-color: rgba(20, 10, 2, 0.32); border-style: dashed; }
 .sk.neu { animation: wegnehmen 420ms var(--kurve) both; animation-delay: calc(var(--i) * 14ms); }
 @keyframes wegnehmen { from { background-color: var(--papier); transform: translateY(0); } 40% { transform: translateY(-3px); } }
@@ -265,10 +273,10 @@ html.zieht, html.zieht * { cursor: grabbing !important; user-select: none; }
 .stapel-liste .zahl { margin-left: auto; color: var(--muted); }
 .sk-muster { flex: none; width: 12px; height: 16px; border-radius: 2px; background-color: #8a6a4a; }
 .sk-muster.weg-gelebt { background-color: #6f5a46; }
-.sk-muster.weg-schlaf { background-color: #3b4566; }
+.sk-muster.weg-schlaf { background-color: #35343f; }
 .sk-muster.weg-essen { background-color: #a07a3e; }
-.sk-muster.weg-arbeit { background-image: repeating-linear-gradient(135deg, var(--c-arbeit) 0 2px, transparent 2px 4px) !important; box-shadow: inset 0 0 0 1px var(--c-arbeit); }
-.sk-muster.weg-haushalt { background-image: repeating-linear-gradient(135deg, var(--c-familie) 0 2px, transparent 2px 4px) !important; box-shadow: inset 0 0 0 1px var(--c-familie); }
+.sk-muster.weg-arbeit { background-color: var(--c-arbeit); }
+.sk-muster.weg-haushalt { background-color: var(--c-familie); }
 
 .regler-feld { margin: 16px 0 8px; }
 .regler-label { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; color: var(--text-2); }
@@ -414,18 +422,21 @@ html.zieht, html.zieht * { cursor: grabbing !important; user-select: none; }
 .lebensbild figcaption { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: var(--holz-text); }
 .lb-spalten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .lb-spalte { min-width: 0; }
-.lb-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--holz-linie); font-size: 14px; font-weight: 500; }
+.lb-kopf { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--holz-linie); font-size: 14px; }
+.lb-name { font-weight: 600; }
 .lb-alter { font-weight: 400; color: var(--holz-text-2); font-variant-numeric: tabular-nums; }
 .lb-karten { display: grid; grid-template-columns: repeat(3, var(--mw)); gap: 6px; }
 .lebensbild.klein { --mw: 22px; --mh: 30px; }
 .lebensbild.klein .lb-karten { gap: 4px; }
-.lebensbild.klein .lb-kopf { flex-direction: column; gap: 0; }
 
 .mini {
   display: grid; place-items: center; width: var(--mw, 24px); height: var(--mh, 32px); padding: 0; border: 0; border-radius: 4px;
   background: var(--farbe); color: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-.mini.pflicht { background-color: var(--papier); color: var(--farbe); background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--farbe) 55%, transparent) 0 2px, transparent 2px 5px); }
+.mini.pflicht { position: relative; box-shadow: 0 0 0 2px var(--pflicht-rand), 0 0 0 3px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.45); }
+.mini .schild { top: -6px; right: -6px; width: 13px; height: 13px; }
+.mini .schild .ic { width: 8px; height: 8px; }
+.lebensbild.klein .mini .schild .ic, .legende .mini .schild .ic, .lebensbild .mini .schild .ic { width: 8px; height: 8px; }
 .mini.getauscht { outline: 2px solid var(--holz-text); outline-offset: 1px; }
 .lebensbild.klein .mini .ic { width: 10px; height: 10px; }
 
@@ -562,7 +573,7 @@ html.zieht, html.zieht * { cursor: grabbing !important; user-select: none; }
   .lebensbild .mini .ic { width: 10px; height: 10px; }
   .lb-spalten { gap: 8px; }
   .lb-karten { gap: 3px; }
-  .lb-kopf { font-size: 12px; flex-direction: column; gap: 0; }
+  .lb-kopf { font-size: 12px; }
   .lebensbild.klein { --mw: 18px; --mh: 26px; }
   .vorher-nachher, .gaeste { grid-template-columns: minmax(0, 1fr); }
   .urteil { grid-template-columns: 24px minmax(0, 1fr); }
@@ -636,9 +647,7 @@ html.dunkel .leitsatz-karte[aria-pressed="true"] .lk-haken { color: var(--akzent
 html.dunkel .u-getragen .marke { border-color: var(--akzent-line); background: var(--akzent-bg); color: var(--akzent-text); }
 html.dunkel .pip.voll { background: #34302c; }
 html.dunkel .sk-muster.weg-gelebt { background-color: #8a7560; }
-html.dunkel .sk-muster.weg-schlaf { background-color: #5a6690; }
-html.dunkel .sk-muster.weg-arbeit { background-image: repeating-linear-gradient(135deg, #8fb0d0 0 2px, transparent 2px 4px) !important; box-shadow: inset 0 0 0 1px #8fb0d0; }
-html.dunkel .sk-muster.weg-haushalt { background-image: repeating-linear-gradient(135deg, #e09a80 0 2px, transparent 2px 4px) !important; box-shadow: inset 0 0 0 1px #e09a80; }
+html.dunkel .sk-muster.weg-schlaf { background-color: #5c5a68; }
 html.dunkel .auftrag-ergebnis.erfuellt .ic { color: var(--akzent-text); }
 html.dunkel .papier .knopf.primaer:hover:not(:disabled) { background: #46362a; border-color: #46362a; }
 html.dunkel .papier .antwort:disabled .antwort-titel { color: #6e5e4b; }

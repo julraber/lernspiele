@@ -12,6 +12,9 @@ import {
 import { icon, esc, karteInnen, drehung, titelbild } from './grafik.js';
 import { BILDER, BILD_TEXT } from './bilder.js';
 
+// Schloss-Schild für Pflichtkarten: liegen fest, lassen sich nicht wegnehmen
+const SCHILD = `<span class="schild" aria-hidden="true">${icon('schloss', 10)}</span>`;
+
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
 const totals = document.getElementById('totals');
@@ -54,14 +57,14 @@ function leitsatzZeile(b, extra = '') {
   return `<li class="leitsatz-zeile">${badge(b)}<div><span class="leitsatz-bereich">${esc(BEREICH[b].name)}</span><span class="leitsatz-text">„${esc(BEREICH[b].leitsatz)}“</span>${extra}</div></li>`;
 }
 
-// Lebensbild: alle 36 Karten in vier Spalten, Pflichtkarten schraffiert
+// Lebensbild: alle 36 Karten in vier Spalten, Pflichtkarten mit hellem Rand und Schloss
 function lebensbild(frei, { titel = '', klein = false, markiert = null } = {}) {
   const spalten = PHASEN.map((ph, p) => {
     let kacheln = '';
     for (const b of BEREICHE) {
       const pflicht = b.id === 'arbeit' ? ph.arbeit : b.id === 'familie' ? ph.haushalt : 0;
       for (let k = 0; k < pflicht; k++) {
-        kacheln += `<span class="mini b-${b.id} pflicht" title="Pflichtkarte: ${b.id === 'arbeit' ? 'Arbeit und Lernen' : 'Haushalt'}">${icon(b.id, 12)}</span>`;
+        kacheln += `<span class="mini b-${b.id} pflicht" title="Pflichtkarte: ${b.id === 'arbeit' ? 'Arbeit und Lernen' : 'Haushalt'}">${icon(b.id, 12)}${SCHILD}</span>`;
       }
       frei[p].forEach((x, i) => {
         if (x !== b.id) return;
@@ -69,13 +72,13 @@ function lebensbild(frei, { titel = '', klein = false, markiert = null } = {}) {
         kacheln += `<span class="mini b-${b.id}${neu ? ' getauscht' : ''}" title="Freie Karte: ${esc(b.name)}">${icon(b.id, 12)}</span>`;
       });
     }
-    return `<div class="lb-spalte"><div class="lb-kopf"><span>${ph.name}</span><span class="lb-alter">${ph.von}–${ph.bis}</span></div><div class="lb-karten">${kacheln}</div></div>`;
+    return `<div class="lb-spalte"><div class="lb-kopf"><span class="lb-name">${ph.name}</span> <span class="lb-alter">(${ph.von}–${ph.bis})</span></div><div class="lb-karten">${kacheln}</div></div>`;
   }).join('');
   return `<figure class="lebensbild${klein ? ' klein' : ''}">${titel ? `<figcaption>${titel}</figcaption>` : ''}<div class="lb-spalten">${spalten}</div></figure>`;
 }
 
 function legende() {
-  return `<ul class="legende">${BEREICHE.map((b) => `<li><span class="mini b-${b.id}">${icon(b.id, 12)}</span>${esc(b.kurz)}</li>`).join('')}<li><span class="mini b-arbeit pflicht">${icon('arbeit', 12)}</span>Pflicht</li></ul>`;
+  return `<ul class="legende">${BEREICHE.map((b) => `<li><span class="mini b-${b.id}">${icon(b.id, 12)}</span>${esc(b.kurz)}</li>`).join('')}<li><span class="mini b-arbeit pflicht">${icon('arbeit', 12)}${SCHILD}</span>Pflicht</li></ul>`;
 }
 
 // ---------- Startseite
@@ -111,7 +114,7 @@ function startAnsicht() {
     <div class="start-text">
       <p class="ueberzeile">Ethik · Klasse 9 · etwa 30 Minuten</p>
       <h1 class="titel-gross" tabindex="-1">Ein Leben in 80 Karten</h1>
-      <p class="lead">Von 80 Lebensjahren sind im Modell nur 24 wirklich frei. Du verteilst sie auf sieben Lebensbereiche und prüfst an deinem 80. Geburtstag, ob dein Leben zu dem passt, was dir wichtig war.</p>
+      <p class="lead">Rechnet man Kindheit, Schlaf, Essen und Pflichten heraus, bleiben von 80 Lebensjahren nur 24 Jahre freie Zeit. Du verteilst sie auf sieben Lebensbereiche und prüfst an deinem 80. Geburtstag, ob dein Leben zu dem passt, was dir wichtig war.</p>
       ${aktionen}
       ${lehrkraft}
     </div>
@@ -309,7 +312,7 @@ function ablage(L, b) {
   let karten = '';
   for (let k = 0; k < pflicht; k++) {
     const id = `pf-${p}-${b.id}-${k}`;
-    karten += `<span class="karte pflicht b-${b.id}" data-karte="${id}" style="--dreh:${drehung(id)}deg" title="Pflichtkarte: ${b.id === 'arbeit' ? 'Arbeit und Lernen' : 'Haushalt'}" role="img" aria-label="Pflichtkarte ${b.id === 'arbeit' ? 'Arbeit und Lernen' : 'Haushalt'}">${karteInnen(b.id)}</span>`;
+    karten += `<span class="karte pflicht b-${b.id}" data-karte="${id}" style="--dreh:${drehung(id)}deg; z-index:${pflicht - k + 1}" title="Pflichtkarte: ${b.id === 'arbeit' ? 'Arbeit und Lernen' : 'Haushalt'}" role="img" aria-label="Pflichtkarte ${b.id === 'arbeit' ? 'Arbeit und Lernen' : 'Haushalt'}">${karteInnen(b.id)}${SCHILD}</span>`;
   }
   L.frei[p].forEach((x, i) => {
     if (x !== b.id) return;
@@ -489,7 +492,7 @@ function geburtstagAnsicht(L) {
   teile.push(`
     <section class="teil">
       <h2 class="teil-titel"><span class="teil-nr">1</span>${dir('Dein Lebensbild', 'Noas Lebensbild')}</h2>
-      <p>Alle 36 Karten von 15 bis 79. Pflichtkarten sind schraffiert. Welche Farbe verschwindet wann?</p>
+      <p>Alle 36 Karten von 15 bis 79. Pflichtkarten tragen ein Schloss. Welche Farbe verschwindet wann?</p>
       <div class="tisch" data-licht="abend">${lebensbild(L.frei)}</div>
       ${legende()}
     </section>`);
