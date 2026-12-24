@@ -59,9 +59,10 @@
 .ls-zurueck { margin-left: auto; }
 .ls-leiste.ls-mit-zurueck { margin-left: auto; }
 .ls-mit-zurueck .ls-zurueck { margin: 0 4px 0 0; }
-/* Die Spiele schieben ihre Zähler mit margin-left: auto nach rechts. Steht „Alle Lernspiele“ davor, darf es nicht auch noch schieben. */
-.ls-eingebettet .topbar .ls-zurueck ~ .totals,
-.ls-eingebettet .topbar .ls-zurueck ~ .star-total { margin-left: 0; }
+/* Zähler der Spiele (Punkte, Sterne) stehen links neben der Knopfgruppe: der Zähler schiebt nach rechts, die Gruppe folgt ihm.
+   Ein leerer Zähler zählt nicht, dann schiebt die Gruppe selbst. */
+.ls-eingebettet .topbar :is(.totals, .star-total):not(:empty) { margin-left: auto; }
+.ls-eingebettet .topbar :is(.totals, .star-total):not(:empty) ~ .ls-leiste { margin-left: 0; }
 
 .ls-menue {
   position: fixed; z-index: 2147483000; width: 296px; max-height: calc(100vh - 80px); overflow-y: auto;
@@ -131,8 +132,6 @@
   .ls-spieler-feld { display: none; }
   .ls-nur-klein { display: grid; }
   .ls-leiste { margin-left: 2px; }
-  .ls-eingebettet .topbar .ls-zurueck ~ .totals,
-  .ls-eingebettet .topbar .ls-zurueck ~ .star-total { margin-left: auto; }
 }
 @media print {
   .ls-leiste, .ls-zurueck, .ls-menue, .ls-spieler { display: none !important; }

@@ -30,7 +30,8 @@ function hubFinden() {
   }
 }
 
-// In einem Spiel: „Alle Lernspiele“ ersetzt den alten Link, Musik und Konto kommen ans Ende der Leiste
+// In einem Spiel: „Alle Lernspiele“ ersetzt den alten Link und steht mit Musik, Design und Konto in einer Gruppe am Ende der Leiste.
+// Was zum Spiel gehört (Punkte, Sterne), steht links davon.
 export function inSpiel(doc = document) {
   const hub = hubFinden();
   if (!hub || doc.querySelector('.ls-leiste')) return;
@@ -47,17 +48,11 @@ export function inSpiel(doc = document) {
   zurueck.title = 'Zur Übersicht aller Lernspiele';
   zurueck.innerHTML = `${icon('zurueck')}<span>Alle Lernspiele</span>`;
   zurueck.addEventListener('click', () => hub.zurUebersicht());
-  if (alt) alt.after(zurueck);
-  else ort.prepend(zurueck);
 
   const box = einbauen(doc, hub);
-  box.classList.add('ls-im-spiel');
+  box.classList.add('ls-im-spiel', 'ls-mit-zurueck');
+  box.prepend(zurueck);
   ort.append(box);
-  // Steht nichts dazwischen, rückt „Alle Lernspiele“ direkt an den Musik-Knopf statt mit dem großen Abstand der Leiste
-  if (zurueck.nextElementSibling === box) {
-    box.prepend(zurueck);
-    box.classList.add('ls-mit-zurueck');
-  }
 }
 
 // Musik-Knopf und Konto-Menü bauen
