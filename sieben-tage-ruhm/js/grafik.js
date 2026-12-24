@@ -537,7 +537,7 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
   ${abend
     ? `<g fill="#fff">${[[140, 110], [200, 130], [300, 104], [350, 150], [176, 170], [260, 160], [330, 210]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" opacity="0.8"/>`).join('')}</g><circle cx="320" cy="132" r="16" fill="#f4ecd2"/><circle cx="327" cy="126" r="14" fill="#2a3155"/>`
     : '<circle cx="168" cy="140" r="34" fill="#fff6dc" opacity="0.35"/><circle cx="168" cy="140" r="24" fill="#fff6dc"/>'}
-  ${WOLKEN.map((w, i) => `<g class="wolke" style="--von:${w.von}px;--bis:${w.bis}px;--ruhe:${w.ruhe}px;--dauer:${w.dauer}s;--start:-${w.start}s"><g transform="translate(0 ${w.y}) scale(${w.s})"${abend ? ' opacity="0.7"' : ''}>${wolke(id, abend, i)}</g></g>`).join('')}
+  ${WOLKEN.map((w, i) => `<g class="wolke" transform="translate(${w.ruhe} 0)" style="--von:${w.von}px;--bis:${w.bis}px;--ruhe:${w.ruhe}px;--dauer:${w.dauer}s;--start:-${w.start}s"><g transform="translate(0 ${w.y}) scale(${w.s})"${abend ? ' opacity="0.7"' : ''}>${wolke(id, abend, i)}</g></g>`).join('')}
   <path d="M112 300l30-24 30 24h20v-40l24-18 24 18v40h30l26-22 26 22h22v66H112z" fill="${abend ? '#2b2f4a' : '#9fb1c2'}"/>
   <path d="M112 330h60v36h-60zM230 320h70v46h-70zM320 326h68v40h-68z" fill="${abend ? '#353a58' : '#8399ad'}"/>
   ${abend ? '<g fill="#f3c77a"><rect x="130" y="306" width="10" height="12"/><rect x="246" y="290" width="10" height="12"/><rect x="340" y="336" width="10" height="12"/><rect x="262" y="334" width="10" height="12"/></g>' : ''}
@@ -731,7 +731,7 @@ export function zimmer({ zeit = 'morgen', thema = 'backen', suchbild = false, ge
     <path d="M300 690c-4-40 6-80 36-90h36c24 10 30 50 26 90z" fill="#33496b"/>
     <path d="M372 600c24 10 30 50 26 90h-20c2-40-2-74-16-90z" fill="#26385a"/>
     <rect x="316" y="640" width="64" height="34" rx="8" fill="#3d5880"/><path d="M322 646h52" stroke="#5f7ea8" stroke-width="2"/>
-    <path d="M330 600c0-14 30-14 30 0" stroke="#26385a" stroke-width="6" fill="none"/>
+    <path d="M340 603c0-15 28-15 28 0" stroke="#26385a" stroke-width="6" fill="none" stroke-linecap="round"/>
   </g>
 
   <!-- Schreibtischstuhl mit Kapuzenpulli -->
