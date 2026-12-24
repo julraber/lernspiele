@@ -2,6 +2,15 @@
 // Metall hat einen Verlauf von hell (oben links) nach dunkel, eine Glanzkante und einen weichen Schatten.
 // Die Verläufe liegen einmal im Dokument (defs) und werden von allen Grafiken benutzt.
 
+// Umrisse von Friedas Kopf, Schwanz und Overall: einmal als Pfad, einmal als Beschneidung
+const KOPF = 'M930 488C930 425 975 402 1030 402S1130 425 1130 488C1130 545 1080 582 1030 582S930 545 930 488z';
+const SCHWANZ = 'M1092 704C1150 718 1194 690 1196 628C1198 580 1176 542 1150 530C1132 524 1116 538 1124 554C1142 588 1150 624 1126 646C1114 656 1102 660 1094 658z';
+const ANZUG = 'M964 598Q1030 568 1096 598L1108 698L1104 732L1054 732L1048 710Q1030 716 1012 710L1006 732L956 732L952 698z';
+const FRIEDA_CLIPS = `<clipPath id="tk-kopf" clipPathUnits="userSpaceOnUse"><path d="${KOPF}"/></clipPath>
+<clipPath id="tk-schwanz" clipPathUnits="userSpaceOnUse"><path d="${SCHWANZ}"/></clipPath>
+<clipPath id="tk-anzug" clipPathUnits="userSpaceOnUse"><path d="${ANZUG}"/></clipPath>`;
+
+
 export const DEFS = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
@@ -30,6 +39,7 @@ export const DEFS = `
 <radialGradient id="tk-glas" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4b6970"/><stop offset="1" stop-color="#0d2126"/></radialGradient>
 <radialGradient id="tk-lampe-an" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff7de"/><stop offset=".45" stop-color="#ffcf6a"/><stop offset="1" stop-color="#b06d1b"/></radialGradient>
 <radialGradient id="tk-lampe-ok" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#effff6"/><stop offset=".45" stop-color="#7dffb8"/><stop offset="1" stop-color="#1f8a5c"/></radialGradient>
+${FRIEDA_CLIPS}
 <filter id="tk-sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="5" dy="8" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
 <filter id="tk-sh-k" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".45"/></filter>
 <filter id="tk-nebel" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
@@ -142,33 +152,69 @@ export function zahnradSvg(wert, { groesse, material } = {}) {
 // Frieda Falz, Waschbärin und Tresortechnikerin. Fünf Haltungen aus denselben Bauteilen:
 // wartet, denkt, zeigt, freut, erschrickt
 
-const ARM = {
-  untenL: { d: 'M962 600c-26 20-28 60-4 80l20-16c-12-14-10-30 4-42z', pfote: [970, 676] },
-  untenR: { d: 'M1098 600c26 20 28 60 4 80l-20-16c12-14 10-30-4-42z', pfote: [1090, 676] },
-  zeigtL: { d: 'M962 598C934 592 906 582 880 568l12-24c24 12 48 22 74 28z', pfote: [880, 556], finger: true },
-  hochL: { d: 'M962 598C936 580 922 552 918 516l26-2c4 28 16 46 36 60z', pfote: [930, 506] },
-  hochR: { d: 'M1098 598c26-18 40-46 44-82l-26-2c-4 28-16 46-36 60z', pfote: [1130, 506] },
-  kinnL: { d: 'M962 604c6-24 16-38 32-44l10 22c-12 4-18 12-22 28z', pfote: [998, 566] },
-  wangeL: { d: 'M962 600c-12-22-16-42-10-60l24 6c-4 14-2 30 6 46z', pfote: [956, 534] },
-  wangeR: { d: 'M1098 600c12-22 16-42 10-60l-24 6c4 14 2 30-6 46z', pfote: [1104, 534] },
-  werkzeugL: { d: 'M960 600C920 600 905 570 896 535l26-10c10 32 24 44 52 46z', pfote: [906, 526] },
-};
+// Bauplan: Schwanz hinter dem Körper, Overall mit Ärmeln, Kopf darüber.
+// Jeder Arm hat Schulter (s), Ellbogen (e) und Pfote (h). Der Unterarm kommt aus dem Ärmel,
+// die Pfote liegt immer obenauf. Streifen, Stirnband und Schattierungen sind auf ihre Form beschnitten.
+
+const UMRISS = '#2a2020';
+const SL = [972, 616];
+const SR = [1088, 616];
+const HAENGT_L = { s: SL, e: [948, 662], h: [958, 702] };
+const HAENGT_R = { s: SR, e: [1112, 662], h: [1102, 702] };
 
 const HALTUNG = {
-  wartet: { arme: ['werkzeugL', 'untenR'], augen: 'offen', mund: 'laecheln', rad: true },
-  denkt: { arme: ['untenR'], vorne: ['kinnL'], augen: 'oben', mund: 'flach' },
-  zeigt: { arme: ['zeigtL', 'untenR'], augen: 'links', mund: 'laecheln' },
-  freut: { arme: ['hochL', 'hochR'], augen: 'froh', mund: 'offen' },
-  erschrickt: { arme: [], vorne: ['wangeL', 'wangeR'], augen: 'gross', mund: 'o', ohren: 'flach' },
-  kopf: { arme: [], augen: 'offen', mund: 'laecheln' },
+  wartet: { hinten: [{ s: SL, e: [930, 642], h: [906, 604], rad: true }, HAENGT_R], augen: 'offen', mund: 'laecheln' },
+  denkt: { hinten: [HAENGT_R], vorne: [{ s: SL, e: [956, 670], h: [1002, 594] }], augen: 'oben', mund: 'flach' },
+  zeigt: { hinten: [{ s: SL, e: [928, 614], h: [886, 600], finger: true }, HAENGT_R], augen: 'links', mund: 'laecheln' },
+  freut: { hinten: [{ s: SL, e: [926, 592], h: [904, 542] }, { s: SR, e: [1134, 592], h: [1156, 542] }], augen: 'froh', mund: 'offen' },
+  erschrickt: { vorne: [{ s: SL, e: [928, 604], h: [950, 548] }, { s: SR, e: [1132, 604], h: [1110, 548] }], augen: 'gross', mund: 'o', ohren: 'flach' },
+  kopf: { hinten: [HAENGT_L, HAENGT_R], augen: 'offen', mund: 'laecheln' },
 };
 
-function armSvg(name) {
-  const a = ARM[name];
-  const [px, py] = a.pfote;
-  let s = `<path d="${a.d}" fill="url(#tk-fur)"/><circle cx="${px}" cy="${py}" r="17" fill="url(#tk-fur-d)"/><path d="M${px - 10} ${py - 8}q6-6 14-6" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none"/>`;
-  if (a.finger) s += `<ellipse cx="${px - 18}" cy="${py - 2}" rx="12" ry="6.5" fill="url(#tk-fur-d)"/>`;
-  return s;
+const p = (a, b, t) => [f1(a[0] + (b[0] - a[0]) * t), f1(a[1] + (b[1] - a[1]) * t)];
+const linie = (a, b, farbe, breite, extra = '') => `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${farbe}" stroke-width="${breite}" stroke-linecap="round" fill="none"${extra}/>`;
+
+function armSvg({ s, e, h, finger, rad }, links) {
+  const dx = e[0] - s[0];
+  const dy = e[1] - s[1];
+  const len = Math.hypot(dx, dy) || 1;
+  // Normale zur Seite oben links (Licht), für Glanz und Schatten auf dem Ärmel
+  let nx = -dy / len;
+  let ny = dx / len;
+  if (nx + ny > 0) { nx = -nx; ny = -ny; }
+  const off = (pt, k) => [f1(pt[0] + nx * k), f1(pt[1] + ny * k)];
+  const aermel = links ? '#e8913a' : '#cf6f2a';
+  let o = '';
+  // Unterarm (Fell)
+  o += linie(e, h, UMRISS, 27) + linie(e, h, '#8d837e', 20);
+  const ex = h[0] - e[0];
+  const ey = h[1] - e[1];
+  const ul = Math.hypot(ex, ey) || 1;
+  let ux = -ey / ul;
+  let uy = ex / ul;
+  if (ux + uy > 0) { ux = -ux; uy = -uy; }
+  o += linie([f1(e[0] + ux * 5), f1(e[1] + uy * 5)], [f1(h[0] + ux * 5 - ex * 0.25), f1(h[1] + uy * 5 - ey * 0.25)], '#c2b8b0', 4, ' stroke-opacity=".7"');
+  if (rad) o += zahnradG({ cx: h[0] - 4, cy: h[1] - 30, r: 24, wert: 5, zaehne: 11, material: 'messing' });
+  // Ärmel bis zum Ellbogen, mit dunklerem Aufschlag
+  o += linie(s, e, UMRISS, 37) + linie(s, e, aermel, 30);
+  o += linie(off(s, -7), off(e, -7), '#8a3a12', 7, ' stroke-opacity=".35"');
+  o += linie(off(p(s, e, 0.12), 8), off(p(s, e, 0.62), 8), '#ffd8a0', 4, ' stroke-opacity=".6"');
+  o += linie(p(s, e, 0.86), e, '#a9501b', 30);
+  o += linie(off(p(s, e, 0.86), 15), off(p(s, e, 0.86), -15), UMRISS, 2.5, ' stroke-opacity=".55"');
+  // Zeigefinger
+  if (finger) {
+    const w = Math.atan2(ey, ex) * 180 / Math.PI;
+    const fx = f1(h[0] + (ex / ul) * 17);
+    const fy = f1(h[1] + (ey / ul) * 17);
+    o += `<ellipse cx="${fx}" cy="${fy}" rx="12" ry="6.5" transform="rotate(${f1(w)} ${fx} ${fy})" fill="#3b3031" stroke="${UMRISS}" stroke-width="3"/>`;
+  }
+  // Pfote
+  o += `<circle cx="${h[0]}" cy="${h[1]}" r="14" fill="#3b3031" stroke="${UMRISS}" stroke-width="3.5"/><path d="M${h[0] - 8} ${h[1] - 5}q4-5 10-5" stroke="#fff" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return o;
+}
+
+function arme(liste = []) {
+  return liste.map((a) => armSvg(a, a.s === SL)).join('');
 }
 
 function augenSvg(art) {
@@ -200,41 +246,63 @@ export function frieda(haltung = 'wartet', { titel } = {}) {
   const ohren = h.ohren === 'flach'
     ? '<path d="M948 452l-34-46 52 14zM1112 452l34-46-52 14z" fill="url(#tk-fur)"/><path d="M944 436l-14-20 22 7zM1116 436l14-20-22 7z" fill="#f0c9b4" stroke="none"/>'
     : '<path d="M955 446l-14-60 50 28zM1105 446l14-60-50 28z" fill="url(#tk-fur)"/><path d="M956 424l-5-24 22 13zM1104 424l5-24-22 13z" fill="#f0c9b4" stroke="none"/>';
-  const rad = h.rad ? zahnradG({ cx: 890, cy: 500, r: 24, wert: 5, zaehne: 11, material: 'messing' }) : '';
   return `<svg class="frieda" viewBox="846 364 360 396" role="img" aria-label="${titel || 'Frieda Falz'}" focusable="false">
-<ellipse cx="1030" cy="744" rx="125" ry="16" fill="#000" fill-opacity=".45"/>
-<g stroke="#2a2020" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
-<g filter="url(#tk-sh)"><path d="M1090 690C1190 700 1200 590 1150 540C1135 525 1112 540 1122 560C1150 610 1130 650 1080 640z" fill="url(#tk-fur)"/></g>
-<path d="M1146 590l32-14M1144 626l36 2M1122 660l22 30" stroke="#352c2d" stroke-width="15"/>
-<path d="M975 700q-6 40-22 44h58l6-44zM1040 700l6 44h58q-18-6-22-44z" fill="#3b3031"/>
-<path d="M962 738h44M1052 738h44" stroke="#5a4b4c" stroke-width="3" stroke-opacity=".8"/>
-<g filter="url(#tk-sh-k)"><path d="M955 590q75-52 150 0l8 118q-83 28-166 0z" fill="url(#tk-suit)"/></g>
-<path d="M1062 584q30 4 43 12l8 112q-30 10-60 14z" fill="#6d2a0c" fill-opacity=".28" stroke="none"/>
-<path d="M964 594q34-24 70-28" stroke="#ffe0b0" stroke-opacity=".55" stroke-width="4" fill="none"/>
-<path d="M992 566v60h76v-60" fill="none" stroke="#ffd08a" stroke-width="7"/>
-<rect x="988" y="622" width="84" height="54" rx="10" fill="#cf7428"/>
-<path d="M1000 636h60" stroke="#ffd08a" stroke-width="3" stroke-dasharray="6 6"/>
-<circle cx="992" cy="600" r="5" fill="url(#tk-brass)" stroke-width="2"/><circle cx="1068" cy="600" r="5" fill="url(#tk-brass)" stroke-width="2"/>
-<path d="M1050 640l12-42" stroke="#cfdcdc" stroke-width="9"/><path d="M1022 642l-6-30" stroke="#e25b45" stroke-width="10"/>
-${h.arme.map(armSvg).join('')}
-${ohren}
-<path d="M930 488C930 425 975 402 1030 402S1130 425 1130 488C1130 545 1080 582 1030 582S930 545 930 488z" fill="url(#tk-fur)"/>
+<ellipse cx="1030" cy="746" rx="128" ry="14" fill="#000" fill-opacity=".45"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<g filter="url(#tk-sh)"><path d="${SCHWANZ}" fill="url(#tk-fur)"/></g>
+<g clip-path="url(#tk-schwanz)" fill="#352c2d">
+<path d="M1100 500H1210V552L1100 570z"/>
+<path d="M1100 592L1210 574V594L1100 612z"/>
+<path d="M1100 634L1210 628V648L1100 654z"/>
+<path d="M1100 676L1210 688V708L1100 698z"/>
+<path d="M1140 560C1154 590 1156 620 1140 644" stroke="#fff" stroke-opacity=".1" stroke-width="5" fill="none"/>
+<path d="M1196 560V720H1150C1178 690 1186 640 1176 590z" fill="#000" fill-opacity=".14"/>
+</g>
+<path d="${SCHWANZ}" fill="none" stroke="${UMRISS}" stroke-width="3.5"/>
+<g filter="url(#tk-sh-k)"><path d="${ANZUG}" fill="url(#tk-suit)"/></g>
+<g clip-path="url(#tk-anzug)">
+<path d="M1066 560H1130V760H1050Q1072 660 1066 560z" fill="#6d2a0c" fill-opacity=".28"/>
+<path d="M966 606Q996 590 1026 586" stroke="#ffe0b0" stroke-opacity=".55" stroke-width="5" fill="none"/>
+<path d="M1030 596V664" stroke="#9c4418" stroke-width="2.5" stroke-dasharray="3 4"/>
+<rect x="940" y="664" width="180" height="13" fill="#8a3d14"/>
+<path d="M940 666H1120" stroke="#e0965a" stroke-opacity=".5" stroke-width="2"/>
+<path d="M956 720H1008M1052 720H1106" stroke="#9c4418" stroke-width="3"/>
+<path d="M1030 712V732" stroke="#7a3410" stroke-width="3"/>
+</g>
+<rect x="1018" y="661" width="24" height="19" rx="3" fill="url(#tk-brass)" stroke="${UMRISS}" stroke-width="2.5"/><rect x="1025" y="667" width="10" height="7" rx="1.5" fill="#8a3d14"/>
+<g transform="rotate(-9 1014 600)"><rect x="1006" y="584" width="15" height="40" rx="5" fill="#e25b45" stroke="${UMRISS}" stroke-width="3"/><path d="M1010 590v26" stroke="#ffb3a5" stroke-opacity=".7" stroke-width="2.5"/></g>
+<g transform="rotate(10 1046 600)"><path d="M1040 590l6-14 6 14z" fill="#f2d7a4" stroke="${UMRISS}" stroke-width="2.5"/><path d="M1044.5 580l1.5-4 1.5 4z" fill="#33292b"/><rect x="1040" y="590" width="12" height="36" fill="#f2c14e" stroke="${UMRISS}" stroke-width="2.5"/><path d="M1046 592v30" stroke="#c9952b" stroke-width="2"/></g>
+<g filter="url(#tk-sh-k)"><rect x="994" y="610" width="72" height="46" rx="8" fill="#d77a2c" stroke="${UMRISS}" stroke-width="3"/></g>
+<path d="M997 622H1063" stroke="#9c4418" stroke-width="3"/>
+<path d="M998 613H1062" stroke="#ffd29a" stroke-opacity=".6" stroke-width="2"/>
+<rect x="1001" y="627" width="58" height="23" rx="5" fill="none" stroke="#ffd08a" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M${ANZUG.slice(1)}" fill="none" stroke="${UMRISS}" stroke-width="3.5"/>
+<path d="M950 742C950 728 1006 728 1008 742C1006 750 952 750 950 742zM1052 742C1054 728 1110 728 1110 742C1108 750 1054 750 1052 742z" fill="#3b3031" stroke="${UMRISS}" stroke-width="3.5"/>
+<path d="M968 735v8M984 733v10M1076 733v10M1092 735v8" stroke="#5a4b4c" stroke-width="2.5"/>
+${arme(h.hinten)}
+<g stroke="${UMRISS}" stroke-width="3.5">${ohren}</g>
+<path d="${KOPF}" fill="url(#tk-fur)"/>
+<g clip-path="url(#tk-kopf)">
 <path d="M948 452q30-44 82-46" stroke="#fff" stroke-opacity=".3" stroke-width="6" fill="none"/>
-<path d="M1030 412C1018 445 1006 470 948 470c-10 0-14 14-10 26 20-6 50-8 76 4l16 10 16-10c26-12 56-10 76-4 4-12 0-26-10-26-58 0-70-25-82-58z" fill="#f4ebe0" stroke="none"/>
-<path d="M940 500c14-28 62-30 82-6 2 26-20 44-48 42-20-2-34-16-34-36zM1120 500c-14-28-62-30-82-6-2 26 20 44 48 42 20-2 34-16 34-36z" fill="#33292b" stroke="none"/>
-<path d="M985 545q45-34 90 0-8 34-45 36-37-2-45-36z" fill="#f4ebe0" stroke="none"/>
-<path d="M1100 470q22 30 6 70" stroke="#000" stroke-opacity=".12" stroke-width="10" fill="none"/>
+<path d="M1030 412C1018 445 1006 470 948 470c-10 0-14 14-10 26 20-6 50-8 76 4l16 10 16-10c26-12 56-10 76-4 4-12 0-26-10-26-58 0-70-25-82-58z" fill="#f4ebe0"/>
+<path d="M940 500c14-28 62-30 82-6 2 26-20 44-48 42-20-2-34-16-34-36zM1120 500c-14-28-62-30-82-6-2 26 20 44 48 42 20-2 34-16 34-36z" fill="#33292b"/>
+<path d="M985 545q45-34 90 0-8 34-45 36-37-2-45-36z" fill="#f4ebe0"/>
+<path d="M900 380H1160V600H900ZM922 478C922 415 967 392 1022 392S1122 415 1122 478C1122 535 1072 572 1022 572S922 535 922 478z" fill="#000" fill-opacity=".13" fill-rule="evenodd"/>
+<path d="M900 450Q1030 384 1160 450L1160 476Q1030 410 900 476z" fill="#1c5a5f"/>
+<path d="M900 450Q1030 384 1160 450" stroke="#7fc2c4" stroke-opacity=".5" stroke-width="3" fill="none"/>
+<path d="M900 476Q1030 410 1160 476" stroke="#0e2d31" stroke-width="3" fill="none"/>
+<path d="M1096 430Q1122 440 1140 458L1140 470Q1120 452 1096 446z" fill="#000" fill-opacity=".18"/>
+</g>
+<path d="${KOPF}" fill="none" stroke="${UMRISS}" stroke-width="3.5"/>
 </g>
 ${augenSvg(h.augen)}
 <path d="M1016 532q14-9 28 0-3 15-14 16-11-1-14-16z" fill="#1d1517"/><path d="M1022 534q6-3 10-1" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" fill="none"/>
 ${mundSvg(h.mund)}
 <g stroke="#e9e0d4" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"><path d="M990 552l-30 4M990 558l-28 10M1070 552l30 4M1070 558l28 10"/></g>
-<path d="M940 446Q1030 392 1120 446l-4 16Q1030 412 944 462z" fill="#1c5a5f" stroke="#0e2d31" stroke-width="3"/>
-<path d="M952 440q40-22 70-26" stroke="#7fc2c4" stroke-opacity=".5" stroke-width="2.5" fill="none"/>
-<circle cx="1030" cy="425" r="42" fill="url(#tk-glow)"/>
-<circle cx="1030" cy="425" r="21" fill="url(#tk-brass)" stroke="#3a2412" stroke-width="3"/><circle cx="1030" cy="425" r="13" fill="#fffbe6"/><circle cx="1026" cy="421" r="4" fill="#fff"/>
-<g stroke="#2a2020" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">${(h.vorne || []).map(armSvg).join('')}</g>
-${rad}
+<circle cx="1030" cy="430" r="42" fill="url(#tk-glow)"/>
+<rect x="1012" y="416" width="36" height="24" rx="6" fill="url(#tk-steel-d)" stroke="${UMRISS}" stroke-width="2.5"/>
+<circle cx="1030" cy="428" r="19" fill="url(#tk-brass)" stroke="#3a2412" stroke-width="3"/><circle cx="1030" cy="428" r="12" fill="#fffbe6"/><circle cx="1026" cy="424" r="4" fill="#fff"/>
+<g stroke-linejoin="round">${arme(h.vorne)}</g>
 </svg>`;
 }
 
