@@ -345,15 +345,19 @@ function ereignisKarte(L) {
   if (!o.wahl) {
     const rw = rueckenwind(L, o.id);
     const optionen = [
-      `<button type="button" class="antwort" data-aktion="wahl" data-wert="umlegen" data-fokus="wahl-umlegen"><span class="antwort-titel">${icon('tausch')}Umlegen</span><span class="antwort-sub">Nimm eine freie Karte aus einem anderen Bereich und lege sie zu ${esc(zielName)}.</span></button>`,
-      `<button type="button" class="antwort" data-aktion="wahl" data-wert="bleiben" data-fokus="wahl-bleiben"><span class="antwort-titel">${icon('schloss')}Bleiben</span><span class="antwort-sub">Nichts ändert sich an deinen Karten.</span></button>`,
+      `<button type="button" class="antwort" data-aktion="wahl" data-wert="umlegen" data-fokus="wahl-umlegen"><span class="antwort-titel">${icon('tausch')}Umlegen</span><span class="antwort-sub">Mehr Zeit für ${esc(zielName)}. Dafür wandert eine freie Karte aus einem anderen Bereich dorthin.</span></button>`,
+      `<button type="button" class="antwort" data-aktion="wahl" data-wert="bleiben" data-fokus="wahl-bleiben"><span class="antwort-titel">${icon('anker')}Bleiben</span><span class="antwort-sub">Nichts ändert sich an deinen Karten.</span></button>`,
     ];
     if (rw.gibt) {
       optionen.push(rw.frei
         ? `<button type="button" class="antwort rw" data-aktion="wahl" data-wert="rueckenwind" data-fokus="wahl-rw"><span class="antwort-titel">${icon('wind')}Rückenwind</span><span class="antwort-sub">Frühere Zeit bei ${esc(BEREICH[rw.bereich].kurz)} zahlt sich aus. Keine Karte geht verloren.</span></button>`
         : `<button type="button" class="antwort rw" disabled aria-describedby="rw-grund"><span class="antwort-titel">${icon('wind')}Rückenwind</span><span class="antwort-sub" id="rw-grund">Dafür hätten früher zwei Karten bei ${esc(BEREICH[rw.bereich].kurz)} liegen müssen. Bisher: ${rw.n}.</span></button>`);
     }
-    inhalt = `<div class="antworten">${optionen.join('')}</div>`;
+    const schon = zahlInPhase(L.frei, p, e.ziel);
+    const stand = schon === 0
+      ? `Bei ${esc(zielName)} liegt in dieser Phase noch keine freie Karte.`
+      : `Bei ${esc(zielName)} ${schon === 1 ? 'liegt' : 'liegen'} in dieser Phase schon <strong>${schon} freie ${schon === 1 ? 'Karte' : 'Karten'}</strong>.`;
+    inhalt = `<p class="ereignis-stand">${badge(e.ziel, 12)}<span>${stand}</span></p><div class="antworten">${optionen.join('')}</div>`;
   } else if (o.wahl === 'umlegen' && !o.fertig) {
     inhalt = `<p class="auftrag-zeile">${icon('tausch')}<span>Tippe eine hervorgehobene Karte an. Sie wandert zu ${esc(zielName)}.</span></p>
       <div class="knopf-reihe">${knopf('Andere Antwort wählen', 'wahl-zurueck', { ic: 'zurueck', art: 'zweit klein' })}</div>`;
