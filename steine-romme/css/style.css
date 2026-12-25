@@ -22,13 +22,14 @@
   --schleier: rgba(18, 26, 22, 0.5);
 
   /* Spielwelt */
-  --filz: #084321;
+  --filz: #06361a;
+  --filz-dunkler: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)); /* liegt über dem Filz in der Mitte */
   --bild-filz: url(../bilder/filz.webp);
   --bild-brett: url(../bilder/brett.webp);
   --bild-leiste: url(../bilder/leiste.webp);
   /* Rand: derselbe Filz, mit dieser Farbe aufgehellt. Darauf hebt sich die dunkle Rückseite der Steine ab */
-  --rand-hell: #21332a;
-  --feld: rgba(3, 32, 16, 0.3); /* vertiefte Felder im Rand */
+  --rand-hell: #0f2018;
+  --feld: rgba(3, 32, 16, 0.12); /* vertiefte Felder im Rand */
   --feld-kante: inset 0 1px 2px rgba(2, 20, 10, 0.4), 0 1px 0 rgba(238, 244, 239, 0.1);
   --f-text: #eef4ef;
   --f-text-2: #dfe9e2;
@@ -170,7 +171,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 .rand-knoepfe { display: flex; flex: none; }
 .spiel .rand-knoepfe .knopf { width: 40px; min-height: 40px; border-color: transparent; background: none; color: var(--f-text-2); }
 
-.tisch { grid-area: tisch; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--filz) var(--bild-filz) center / cover; box-shadow: inset 0 6px 12px -6px rgba(0, 0, 0, 0.5); }
+.tisch { grid-area: tisch; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--filz-dunkler), var(--filz) var(--bild-filz) center / cover; box-shadow: inset 0 6px 12px -6px rgba(0, 0, 0, 0.5); }
 .frist { height: 3px; overflow: hidden; }
 .frist i { display: block; height: 100%; background: var(--messing); transform-origin: left; transition: transform 250ms linear; }
 .ansage { display: flex; flex: none; align-items: center; min-height: 36px; margin: 0; padding: 4px 12px; color: var(--f-text-2); font-size: 14px; line-height: 1.3; }
@@ -199,10 +200,14 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 .geist { position: fixed; z-index: 30; top: 0; left: 0; display: flex; gap: 1px; pointer-events: none; will-change: transform; }
 .geist .stein { box-shadow: 0 10px 16px var(--schatten); }
 
+/* Die helle Linie oben liegt innen, damit sie mit der Holzkante des Knopffelds auf einer Höhe läuft */
 /* Das Brett: zwei Reihen, die Rille im Bild liegt genau dazwischen. Die Steine stehen hinter der Leiste. */
-.brett { --leiste: 12px; --unter: 6px; grid-area: brett; position: relative; height: clamp(148px, 28dvh, 208px); background: var(--holz) var(--bild-brett) center / cover; box-shadow: 0 -1px 0 var(--holz-licht), 0 -6px 12px rgba(0, 0, 0, 0.36); }
+.brett { --leiste: 12px; grid-area: brett; position: relative; height: clamp(148px, 28dvh, 208px); background: linear-gradient(var(--holz-licht), var(--holz-licht)) top / 100% 1px no-repeat, var(--holz) var(--bild-brett) center / cover; box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.36); }
 .steine { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); height: 100%; }
 .reihe { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-width: 0; padding: 8px 12px calc(var(--unter) + var(--leiste) * 0.4); transition: background-color 150ms var(--kurve); }
+/* Die obere Leiste sitzt auf der dunklen Fuge zwischen den Planken, die untere auf dem Rand */
+.reihe { --unter: 1px; }
+.reihe:last-child { --unter: 0px; }
 .reihe::after { content: ""; position: absolute; z-index: 2; right: 0; bottom: var(--unter); left: 0; height: var(--leiste); background: var(--bild-leiste) center / 100% 100%; box-shadow: 0 -2px 3px rgba(0, 0, 0, 0.3), 0 3px 4px rgba(0, 0, 0, 0.5); pointer-events: none; }
 .reihe.ziel { background: rgba(231, 189, 108, 0.16); }
 .brett .stein { box-shadow: 0 0 5px rgba(0, 0, 0, 0.55); }
@@ -232,8 +237,12 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
   .leute { flex: none; flex-direction: column; }
   .platz { flex: none; max-width: none; }
   .rand-knoepfe { margin-top: auto; }
-  .brett { --leiste: 10px; --unter: 5px; height: clamp(120px, 36dvh, 208px); }
-  .aktionen { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 8px; --quer: 0 0 / 100% 6px; --seite: 0 0 / 6px 100%; border-width: 6px 0 0 6px; box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.36); }
+  .brett { --leiste: 10px; height: clamp(120px, 36dvh, 208px); }
+  .aktionen { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 8px; --kante: 8px; position: relative; --quer: 0 0 / 100% var(--kante); border-width: var(--kante) 0 0 var(--kante); box-shadow: 0 -6px 12px rgba(0, 0, 0, 0.36); }
+  /* Die beiden Holzkanten treffen sich auf Gehrung: Die linke ist oben schräg geschnitten, darüber liegt die feine Fuge */
+  .aktionen::before, .aktionen::after { content: ""; position: absolute; top: calc(var(--kante) * -1); left: calc(var(--kante) * -1); width: var(--kante); pointer-events: none; }
+  .aktionen::before { bottom: 0; background: var(--kante-seite); clip-path: polygon(0 0, 100% var(--kante), 100% 100%, 0 100%); }
+  .aktionen::after { height: var(--kante); background: linear-gradient(45deg, transparent calc(50% - 0.8px), rgba(10, 4, 1, 0.8) 50%, transparent calc(50% + 0.8px)); }
   .aktionen .fertig { flex: none; min-height: 48px; }
   .werkzeug { gap: 4px; }
   .werkzeug .segment { flex: 1; }
@@ -243,8 +252,8 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 }
 @media (orientation: landscape) and (min-width: 1000px) and (min-height: 560px) {
   .spiel { grid-template-columns: 216px minmax(0, 1fr) 248px; }
-  .brett { --leiste: 16px; --unter: 9px; height: clamp(160px, 28dvh, 232px); }
-  .rand { gap: 12px; padding: 16px; }
+  .brett { --leiste: 16px; height: clamp(160px, 28dvh, 232px); }
+  .rand { --seite: 100% 0 / 12px 100%; gap: 12px; padding: 16px; border-right-width: 12px; }
   .uhr { gap: 8px; padding: 8px 12px; font-size: 24px; }
   .uhr .ic { width: 20px; height: 20px; }
   .pot { --b: 44px; gap: 16px; padding: 12px 12px 16px; font-size: 24px; }
@@ -256,7 +265,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
   .ansage { min-height: 44px; padding: 8px 20px; font-size: 16px; }
   .flaeche { padding: 4px 20px 20px; }
   .reihe { padding-inline: 20px; }
-  .aktionen { gap: 12px; padding: 16px; }
+  .aktionen { --kante: 12px; gap: 12px; padding: 16px; }
   .werkzeug { flex-wrap: wrap; gap: 8px; }
   .werkzeug .segment { flex: 1 0 100%; }
   .werkzeug .nur-icon { flex: 1; }
@@ -267,7 +276,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 /* ---------- Startseite */
 .laden { padding: 48px 16px; color: var(--muted); text-align: center; }
 .start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1120px; margin: 0 auto; padding: 32px; }
-.szene { display: flex; grid-row: 1 / 3; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 240px; padding: 24px; overflow: hidden; border-radius: 16px; background: var(--filz) var(--bild-filz) center / cover; box-shadow: inset 0 -12px 0 var(--holz), inset 0 -13px 0 var(--holz-licht); --b: 52px; }
+.szene { display: flex; grid-row: 1 / 3; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 240px; padding: 24px; overflow: hidden; border-radius: 16px; background: var(--filz-dunkler), var(--filz) var(--bild-filz) center / cover; box-shadow: inset 0 -12px 0 var(--holz), inset 0 -13px 0 var(--holz-licht); --b: 52px; }
 .szene-reihe { display: flex; justify-content: center; gap: 24px; }
 .start-kopf { align-self: end; }
 .start-kopf h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
@@ -289,7 +298,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 
 /* ---------- Lobby */
 .lobby { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1040px; margin: 0 auto; padding: 32px; }
-.einladung { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px 40px; border-radius: 16px; background: var(--filz) var(--bild-filz) center / cover; color: var(--f-text); box-shadow: inset 0 -12px 0 var(--holz), inset 0 -13px 0 var(--holz-licht); }
+.einladung { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px 40px; border-radius: 16px; background: var(--filz-dunkler), var(--filz) var(--bild-filz) center / cover; color: var(--f-text); box-shadow: inset 0 -12px 0 var(--holz), inset 0 -13px 0 var(--holz-licht); }
 .einladung h1 { margin: 0; font-size: 20px; font-weight: 600; }
 .code-steine { display: flex; gap: 8px; margin: 20px 0 24px; --b: 72px; }
 .weg { max-width: 36ch; margin: 0; padding: 0 0 0 20px; color: var(--f-text-2); }
