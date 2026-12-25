@@ -409,10 +409,52 @@ function einstellungenLesen(text) {
     return {};
   }
 }
+// Fun Games: eine Abteilung für zwischendurch. Lehrkräfte schalten sie je Klasse an und vergeben ein Codewort.
+// Gespeichert wie ein Spiel in klasse_spiele, aber immer getrennt behandelt: Geräte der Kinder erfahren weder,
+// ob die Fun Games an sind, noch das Codewort. Nach dem richtigen Wort bekommen sie einen Schein. Er verfällt,
+// sobald eine Lehrkraft ausschaltet, neu einschaltet oder das Codewort ändert.
+const FUN = 'fun-games';
+const funWort = (w) => (typeof w === 'string' ? w.normalize('NFC').replace(/\s+/g, ' ').trim() : '');
+const funGleich = (a, b) => funWort(a).toLowerCase() === funWort(b).toLowerCase();
+async function funDerKlasse(env, klasseId) {
+  const r = await env.DB.prepare(
+    'SELECT ks.*, l.anzeigename AS von_name FROM klasse_spiele ks LEFT JOIN lehrkraefte l ON l.id = ks.von WHERE ks.klasse_id = ? AND ks.spiel = ?',
+  ).bind(klasseId, FUN).first();
+  return { an: !!r?.freigeschaltet, codewort: funWort(einstellungenLesen(r?.einstellungen).codewort), von: r?.von_name || '', am: r?.am || 0 };
+}
+const funSchein = (env, klasseId, f) => hmac(env.GEHEIMNIS, `fun|${klasseId}|${f.am}|${f.codewort}`);
+async function funFuerKind(env, kind, d) {
+  const f = await funDerKlasse(env, kind.klasse_id);
+  const offen = f.an && !!f.codewort;
+  if (typeof d.schein === 'string') return json({ ok: offen && d.schein === await funSchein(env, kind.klasse_id, f) });
+  // Die Bremse zählt pro Kind, damit eine Klasse hinter einer gemeinsamen Adresse sich nicht gegenseitig aussperrt
+  const bremse = [env, `fun:${kind.id}`, 40, 10 * 60 * 1000];
+  if (await istGedrosselt(...bremse)) fehler(429, 'Zu viele Versuche. Bitte warte ein paar Minuten.');
+  if (offen && funGleich(d.wort, f.codewort)) return json({ ok: true, schein: await funSchein(env, kind.klasse_id, f) });
+  await drossel(...bremse);
+  return json({ ok: false });
+}
+async function funSchalten(env, klasseId, ich, d) {
+  const alt = await funDerKlasse(env, klasseId);
+  const an = d.an !== undefined ? !!d.an : alt.an;
+  const codewort = d.codewort !== undefined ? funWort(d.codewort) : alt.codewort;
+  if (an || d.codewort !== undefined) {
+    if (!codewort) fehler(400, 'Bitte ein Codewort eingeben.');
+    if (codewort.length < 3 || codewort.length > 24) fehler(400, 'Das Codewort braucht 3 bis 24 Zeichen.');
+    if (!/^[\p{L}\p{N} -]+$/u.test(codewort)) fehler(400, 'Im Codewort gehen nur Buchstaben, Ziffern, Leerzeichen und Bindestriche.');
+    if (funGleich(codewort, 'schabernack')) fehler(400, '„Schabernack“ ist das Wort für Lehrkräfte. Bitte nimm ein anderes.');
+  }
+  await env.DB.prepare(
+    `INSERT INTO klasse_spiele (klasse_id, spiel, freigeschaltet, von, am, einstellungen) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(klasse_id, spiel) DO UPDATE SET freigeschaltet = excluded.freigeschaltet, von = excluded.von, am = excluded.am, einstellungen = excluded.einstellungen`,
+  ).bind(klasseId, FUN, an ? 1 : 0, ich.id, Math.max(Date.now(), alt.am + 1), JSON.stringify({ codewort })).run();
+  return json({ fun: await funDerKlasse(env, klasseId) });
+}
+
 async function spieleDerKlasse(env, klasseId) {
   const { results } = await env.DB.prepare(
-    `SELECT ks.*, l.anzeigename AS von_name FROM klasse_spiele ks LEFT JOIN lehrkraefte l ON l.id = ks.von WHERE ks.klasse_id = ?`,
-  ).bind(klasseId).all();
+    `SELECT ks.*, l.anzeigename AS von_name FROM klasse_spiele ks LEFT JOIN lehrkraefte l ON l.id = ks.von WHERE ks.klasse_id = ? AND ks.spiel <> ?`,
+  ).bind(klasseId, FUN).all();
   const spiele = {};
   for (const r of results) spiele[r.spiel] = { frei: !!r.freigeschaltet, von: r.von_name || '', am: r.am, einstellungen: einstellungenLesen(r.einstellungen) };
   return spiele;
@@ -669,7 +711,7 @@ async function klasseGanz(env, klasse, ich) {
   const schule = await schuleLaden(env, klasse.schule_id);
   const jetzt = Date.now();
   return {
-    klasse: { ...klasseKurz(klasse, lk.get(klasse.id) || [], ich.id), schule, spiele, einmaleins: einmaleinsEinstellungen(spiele) },
+    klasse: { ...klasseKurz(klasse, lk.get(klasse.id) || [], ich.id), schule, spiele, fun: await funDerKlasse(env, klasse.id), einmaleins: einmaleinsEinstellungen(spiele) },
     schueler: results.map((s) => ({ id: s.id, name: s.name, klein: s.etagen_klein, gross: s.etagen_gross, gesperrt: s.gesperrt_bis > jetzt, aufgaben: s.aufgaben, fehler: s.fehler })),
   };
 }
@@ -682,7 +724,7 @@ const sitzungenDerKlasseLoeschen = (env, klasseId) => env.DB.prepare(
 async function klassenDerSchule(env, ich, schuleId) {
   const { results } = await env.DB.prepare(
     `SELECT k.*, (SELECT COUNT(*) FROM schueler s WHERE s.klasse_id = k.id) AS anzahl,
-            (SELECT COUNT(*) FROM klasse_spiele ks WHERE ks.klasse_id = k.id AND ks.freigeschaltet = 1) AS spiele
+            (SELECT COUNT(*) FROM klasse_spiele ks WHERE ks.klasse_id = k.id AND ks.freigeschaltet = 1 AND ks.spiel <> '${FUN}') AS spiele
      FROM klassen k WHERE k.schule_id = ? ORDER BY k.abi_jahr DESC, k.art, k.zug, k.kursname`,
   ).bind(schuleId).all();
   const lk = await lehrkraefteDerKlassen(env, results.map((k) => k.id));
@@ -770,6 +812,10 @@ async function verteilen(request, env, teile) {
     }
     const { ich } = await lehrkraftAusSitzung(request, env, { auchMitStartpasswort: true });
     return json({ konto: kontoLehrkraft(ich), ablauf: s.laeuft_ab });
+  }
+  if (a === 'konto' && b === 'fun' && m === 'POST') {
+    const { kind } = await kindAusSitzung(request, env);
+    return funFuerKind(env, kind, d);
   }
   if (a === 'konto' && b === 'abmelden' && m === 'POST') {
     const s = await sitzungLesenBeliebig(request, env).catch(() => null);
@@ -960,9 +1006,11 @@ async function verteilen(request, env, teile) {
           return json({ ok: true });
         }
       }
+      if (e === FUN && m === 'PUT') return funSchalten(env, id, ich, d);
       // Spiel freischalten, sperren oder einstellen
       if (e === 'spiele' && f && m === 'PUT') {
         const spiel = spielName(f);
+        if (spiel === FUN) fehler(400, 'Unbekanntes Spiel.');
         const alt = await env.DB.prepare('SELECT * FROM klasse_spiele WHERE klasse_id = ? AND spiel = ?').bind(id, spiel).first();
         const frei = d.frei !== undefined ? (d.frei ? 1 : 0) : (alt ? alt.freigeschaltet : 0);
         let einst = einstellungenLesen(alt?.einstellungen);

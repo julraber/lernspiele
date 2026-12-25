@@ -142,6 +142,20 @@ a.class-row:hover { background: var(--raised); }
 .code-box b { color: #fff; font: 500 28px/1 var(--mono); letter-spacing: 0.06em; }
 .card-form { margin-top: 24px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .card-form.form { gap: 12px; }
+/* Fun Games: eigener Schalter mit Codewort über der Spieleliste */
+.fun { display: grid; gap: 12px; margin-bottom: 20px; padding: 16px; border-radius: 12px; background: var(--raised); }
+.fun-kopf { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 16px; }
+.game-thumb.fun-bild { display: grid; place-items: center; background: var(--card); color: var(--text-2); }
+.fun-innen { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 8px; background: var(--card); }
+.fun-wort { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.fun-wort b { overflow-wrap: anywhere; font: 500 24px/1.2 var(--mono); }
+.fun-feld { display: grid; flex: 1 1 200px; gap: 4px; font-weight: 500; }
+.fun-feld input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: 400 16px/1.4 var(--sans); }
+.fun-feld input:focus { outline: none; border-color: #2a5bd7; box-shadow: 0 0 0 3px rgba(42, 91, 215, 0.16); }
+.fun-innen .form-error { flex: 1 0 100%; min-height: 0; margin: 0; }
+.fun-innen .form-error:empty { display: none; }
+.fun-hilfe { margin: 0; font-size: 13px; }
+.fun .muted { color: var(--text-2); }
 .game-list { display: grid; }
 .game-row { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 .game-row:first-child { border-top: 0; padding-top: 0; }
@@ -260,6 +274,8 @@ a.class-row:hover { background: var(--raised); }
   .steps, .form-row { grid-template-columns: 1fr; }
   .game-row { grid-template-columns: 64px 1fr auto; gap: 12px; }
   .game-row img, .game-thumb { width: 64px; height: 32px; }
+  .fun-kopf { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  .game-thumb.fun-bild { display: none; }
   .row-actions { flex-direction: column; align-items: flex-end; gap: 2px; }
   .table td { height: auto; }
   .table th, .table td { padding-left: 10px; padding-right: 10px; }

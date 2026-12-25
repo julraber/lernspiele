@@ -58,6 +58,7 @@ Das war alles: Die `index.html` der Startseite bleibt, wie sie ist. Bei jeder Ve
 - `bild` ist der Name des Vorschaubilds im Spielordner. Ohne Bild zeigt die Karte das `symbol`: roboter, rechnen, buch, sprache, globus, karte, labor, atom, code, musik, kunst, geschichte, idee oder spiel.
 - `reihenfolge` legt die Position auf der Startseite fest, kleine Zahlen zuerst. Die vorhandenen Spiele haben 10, 20, … 70.
 - Ausblenden: `"sichtbar": false`.
+- Fun Games: `"fach": "Fun Games"`. Solche Spiele für zwischendurch stehen nicht in der Übersicht. Lehrkräfte finden sie mit „Schabernack“ in der Spielesuche. Kinder brauchen das Codewort, das eine Lehrkraft in der Klasse unter „Fun Games“ vergibt.
 - In JSON stehen alle Texte in doppelten Anführungszeichen und nach dem letzten Eintrag kommt kein Komma. Ist die Datei fehlerhaft, fehlt nur dieses eine Spiel, die übrige Seite läuft weiter.
 - Lokal ausprobieren: `node werkzeuge/spieleliste.mjs` erzeugt `spiele.js` auf dem eigenen Rechner.
 

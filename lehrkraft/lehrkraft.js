@@ -16,6 +16,7 @@ const hub = (() => {
   }
 })();
 const SPIELE = hub?.spiele?.() || [];
+const FUN_GAMES = hub?.funGames?.() || [];
 const STARTSEITE = `${location.origin}/`;
 
 const PFADE = {
@@ -23,6 +24,7 @@ const PFADE = {
   pfeil: '<path d="m9 18 6-6-6-6"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   drucker: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  spiel: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
 };
 const icon = (n, g = 16) => `<svg class="ic" width="${g}" height="${g}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PFADE[n] || ''}</svg>`;
@@ -402,6 +404,7 @@ async function klassenSeite(id) {
           <h2>Freigeschaltete Spiele</h2>
           <p class="muted">Die Kinder sehen nur, was hier eingeschaltet ist. Das gilt für alle Lehrkräfte der Klasse.</p>
         </div>
+        ${FUN_GAMES.length ? '<div class="fun" id="fun"></div>' : ''}
         <div class="game-list">
           ${SPIELE.map((s) => {
             const z = klasse.spiele[s.name];
@@ -499,6 +502,87 @@ async function klassenSeite(id) {
         </div>
       </div>
     </section>`;
+
+  // Fun Games: erst mit einem Codewort an, danach finden die Kinder sie nur über dieses Wort
+  const funKasten = $('#fun');
+  let fun = klasse.fun || { an: false, codewort: '' };
+  function funZeichnen(eingabe = false, fokus = '') {
+    const offen = fun.an || eingabe;
+    funKasten.innerHTML = `
+      <div class="fun-kopf">
+        <span class="game-thumb fun-bild">${icon('spiel', 18)}</span>
+        <div class="game-text">
+          <b>Fun Games</b>
+          <span class="muted">Spiele für zwischendurch: ${esc(FUN_GAMES.join(', '))}${fun.von ? `<br>${fun.an ? 'eingeschaltet' : 'ausgeschaltet'} von ${esc(fun.von)} am ${datum(fun.am)}` : ''}</span>
+        </div>
+        <label class="switch"><span class="sr">Fun Games einschalten</span><input type="checkbox" role="switch" ${offen ? 'checked' : ''}></label>
+      </div>
+      ${offen && !eingabe ? `
+      <div class="fun-innen">
+        <div class="fun-wort"><span class="muted">Codewort für die Kinder</span><b>${esc(fun.codewort)}</b></div>
+        <button type="button" class="btn" id="fun-aendern">Codewort ändern</button>
+      </div>` : ''}
+      ${eingabe ? `
+      <form class="fun-innen">
+        <label class="fun-feld">Codewort für die Kinder<input name="codewort" value="${esc(fun.codewort)}" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+        <button type="submit" class="btn btn-primary">${fun.an ? 'Speichern' : 'Einschalten'}</button>
+        ${fun.an ? '<button type="button" class="btn btn-quiet" id="fun-abbruch">Abbrechen</button>' : ''}
+        <p class="form-error" role="alert"></p>
+      </form>` : ''}
+      ${offen ? `<p class="muted fun-hilfe">${eingabe && fun.an
+    ? 'Mit einem neuen Codewort schließen sich laufende Spiele. Die Kinder brauchen dann das neue Wort.'
+    : 'Die Kinder sehen die Fun Games nicht. Sie geben das Codewort in der Spielesuche ein. Beim Ausschalten schließen sich laufende Spiele.'}</p>` : ''}
+      <p class="muted fun-hilfe">Als Lehrkraft gibst du in der Spielesuche einfach „Schabernack“ ein, auch wenn hier ausgeschaltet ist.</p>`;
+    if (fokus) $(fokus, funKasten)?.focus();
+  }
+  async function funSpeichern(daten) {
+    ({ fun } = await api(`/lehrkraft/klassen/${id}/fun-games`, 'PUT', daten));
+  }
+  if (funKasten) {
+    funZeichnen();
+    funKasten.addEventListener('change', async (e) => {
+      const schalter = e.target.closest('[role="switch"]');
+      if (!schalter) return;
+      if (schalter.checked) {
+        funZeichnen(true, '[name="codewort"]');
+        $('[name="codewort"]', funKasten).select();
+        return;
+      }
+      if (fun.an) {
+        schalter.disabled = true;
+        try {
+          await funSpeichern({ an: false });
+          toast(`Die Fun Games sind für die ${klasse.anzeige} ausgeschaltet`);
+        } catch (err) {
+          toast(err.message);
+        }
+      }
+      funZeichnen(false, '[role="switch"]');
+    });
+    funKasten.addEventListener('click', (e) => {
+      if (e.target.closest('#fun-aendern')) {
+        funZeichnen(true, '[name="codewort"]');
+        $('[name="codewort"]', funKasten).select();
+      } else if (e.target.closest('#fun-abbruch')) funZeichnen(false, '#fun-aendern');
+    });
+    funKasten.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const knopf = $('[type="submit"]', f);
+      // Unverändert gespeichert: niemanden abmelden
+      if (fun.an && f.codewort.value.trim() === fun.codewort) return funZeichnen(false, '#fun-aendern');
+      knopf.disabled = true;
+      const warAn = fun.an;
+      try {
+        await funSpeichern({ an: true, codewort: f.codewort.value });
+        funZeichnen(false, '#fun-aendern');
+        toast(warAn ? 'Neues Codewort gespeichert' : `Die Fun Games sind für die ${klasse.anzeige} eingeschaltet`);
+      } catch (err) {
+        knopf.disabled = false;
+        $('.form-error', f).textContent = err.message;
+      }
+    });
+  }
 
   // Spiele frei- oder umschalten
   $('#spiele').addEventListener('change', async (e) => {

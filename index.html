@@ -49,6 +49,7 @@ const FAECHER = {
   Ethik: '#916b03',
   Musik: '#be185d',
   Kunst: '#b45309',
+  'Fun Games': '#2f5a48',
 };
 
 /* ===================== Ab hier nichts mehr ändern nötig ===================== */
@@ -427,10 +428,69 @@ function farbe(fach) {
 }
 
 const ordnerName = (o) => String(o || '').replace(/\/+$/, '').split('/')[0];
-const alleSpiele = SPIELE.filter((s) => s && s.sichtbar !== false).map((s, i) => {
+const jedesSpiel = SPIELE.filter(Boolean).map((s, i) => {
   const k = Array.isArray(s.klassen) ? s.klassen : [s.klassen ?? 5, s.klassen ?? 12];
   return { ...s, i, von: Number(k[0]) || 5, bis: Number(k[k.length - 1]) || Number(k[0]) || 12, fach: s.fach || 'Sonstiges', name: ordnerName(s.ordner) };
 });
+// Fun Games (Fach „Fun Games“ in der spiel.json) stehen nicht in der Übersicht und nicht bei den einzelnen Freischaltungen.
+// Lehrkräfte finden sie immer mit dem Wort „Schabernack“ in der Suche. Kinder brauchen das Codewort, das ihre Lehrkraft für die
+// Klasse vergeben hat. Ob es stimmt und ob die Fun Games gerade an sind, weiß nur der Server.
+const FUN_FACH = 'Fun Games';
+const FUN_WORT = 'schabernack';
+const FUN_KEY = 'lernspiele-fun'; // Schein vom Server, gilt in diesem Tab bis zum Abmelden oder Ausschalten
+const istFun = (s) => s.fach === FUN_FACH;
+const alleSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && !istFun(s));
+const funSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && istFun(s));
+const fun = { schein: sessionStorage.getItem(FUN_KEY) || '', wort: '' };
+const istKind = () => S.konto()?.art === 'schueler';
+const suchwort = () => state.q.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+function gefundeneFunSpiele() {
+  const wort = suchwort();
+  if (!wort || !S.konto()) return [];
+  return wort === (istKind() ? fun.schein && fun.wort : FUN_WORT) ? funSpiele : [];
+}
+function funVergessen() {
+  fun.schein = fun.wort = '';
+  sessionStorage.removeItem(FUN_KEY);
+  state.q = '';
+  $('#q').value = '';
+}
+// Kind sucht: Ist es das Codewort der Klasse?
+async function funVersuchen() {
+  const wort = suchwort();
+  if (!istKind() || wort.length < 3 || wort === fun.wort || !funSpiele.length) return;
+  try {
+    const r = await S.anfrage('/konto/fun', { methode: 'POST', daten: { wort } });
+    if (!r.ok || !istKind()) return;
+    Object.assign(fun, { schein: r.schein, wort });
+    sessionStorage.setItem(FUN_KEY, r.schein);
+    if (!current) render();
+  } catch (err) {
+    if (err.status === 401) abgelaufen();
+    else if (err.status === 429) toast(err.message);
+  }
+}
+// Gilt der Schein noch? Hat die Lehrkraft ausgeschaltet, schließt sich das Spiel sofort.
+async function funPruefen() {
+  if (!istKind()) return true;
+  const { schein } = fun;
+  if (!schein) return false;
+  try {
+    if ((await S.anfrage('/konto/fun', { methode: 'POST', daten: { schein } })).ok) return true;
+  } catch (err) {
+    if (err.status === 401) abgelaufen();
+    return err.status !== 401; // eine kurze Störung wirft niemanden aus dem Spiel
+  }
+  if (fun.schein !== schein) return !!fun.schein;
+  funVergessen();
+  if (current?.spiel && istFun(current.spiel)) closeGame();
+  else if (!current) render();
+  toast('Die Fun Games sind gerade ausgeschaltet.');
+  return false;
+}
+setInterval(() => {
+  if (!document.hidden && istKind() && current?.spiel && istFun(current.spiel)) funPruefen();
+}, 10000);
 const extern = (s) => /^[a-z]+:/i.test(s.ordner || '');
 
 // Kinder sehen nur die freigeschalteten Spiele, Lehrkräfte alle
@@ -441,7 +501,7 @@ function sichtbareSpiele() {
   const frei = new Set(k.spiele || []);
   return alleSpiele.filter((s) => extern(s) || frei.has(s.name));
 }
-const darfSpielen = (s) => sichtbareSpiele().includes(s);
+const darfSpielen = (s) => (istFun(s) ? !istKind() || !!fun.schein : sichtbareSpiele().includes(s));
 
 // Filter aus der Adresse lesen: ?klasse=6&fach=MBI (so kann man einen fertigen Link weitergeben)
 const params = new URLSearchParams(location.search);
@@ -462,8 +522,9 @@ function kopf() {
   const faecher = [...new Set(liste.map((s) => s.fach))];
   if (state.fach && !faecher.includes(state.fach)) state.fach = '';
   $('#subject-group').hidden = faecher.length < 2;
-  // Kinder mit wenigen Spielen brauchen keine Filter
-  $('#filters').hidden = !lk && liste.length < 5;
+  // Kinder mit wenigen Spielen brauchen keine Filter, nur die Suche
+  $('#class-group').hidden = !lk && liste.length < 5;
+  if (!lk && liste.length < 5) $('#subject-group').hidden = true;
   subjects.innerHTML = `<button type="button" class="chip fach" data-f="" style="--c:#55657a">Alle</button>` + faecher.map((f) => `<button type="button" class="chip fach" data-f="${esc(f)}" style="--c:${farbe(f)}">${esc(f)}</button>`).join('');
 }
 
@@ -493,7 +554,8 @@ function card(s, n) {
 function render() {
   const alle = sichtbareSpiele();
   const q = state.q.trim().toLowerCase();
-  const list = alle.filter(
+  const funListe = gefundeneFunSpiele();
+  const list = funListe.length ? funListe : alle.filter(
     (s) =>
       (!state.klasse || (state.klasse >= s.von && state.klasse <= s.bis)) &&
       (!state.fach || s.fach === state.fach) &&
@@ -503,7 +565,7 @@ function render() {
   subjects.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === state.fach));
   const kind = S.konto()?.art === 'schueler';
   const grid = $('#grid');
-  if (!alle.length) {
+  if (!alle.length && !funListe.length) {
     grid.innerHTML = kind
       ? '<div class="empty"><b>Noch keine Spiele freigeschaltet</b>Deine Lehrkraft schaltet die Spiele für deine Klasse frei. Danach erscheinen sie hier.</div>'
       : '<div class="empty"><b>Noch keine Spiele eingetragen</b>Lege in einem Spielordner eine Datei spiel.json an. Die Anleitung steht in der README.</div>';
@@ -543,9 +605,17 @@ subjects.addEventListener('click', (e) => {
   state.fach = b.dataset.f;
   update();
 });
+let funZeit = 0;
 $('#q').addEventListener('input', (e) => {
   state.q = e.target.value;
   render();
+  clearTimeout(funZeit);
+  funZeit = setTimeout(funVersuchen, 600);
+});
+$('#q').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  clearTimeout(funZeit);
+  funVersuchen();
 });
 
 // Prüfen, ob die eingetragenen Ordner wirklich da sind (nur online, nur einmal pro Ordner)
@@ -553,7 +623,7 @@ const checked = new Map();
 function checkFolders() {
   if (location.protocol === 'file:') return;
   document.querySelectorAll('.game').forEach((a) => {
-    const s = alleSpiele.find((x) => x.i === Number(a.dataset.i));
+    const s = jedesSpiel.find((x) => x.i === Number(a.dataset.i));
     if (!s.ordner || extern(s)) return;
     if (!checked.has(s.ordner)) checked.set(s.ordner, fetch(s.ordner, { method: 'HEAD' }).then((r) => r.ok).catch(() => true));
     checked.get(s.ordner).then((ok) => {
@@ -626,13 +696,15 @@ async function oeffnePfad(pfad) {
     showInPlayer('Lehrkraft-Bereich', '/' + pfad, '?spiel=' + encodeURIComponent(pfad), false);
     return;
   }
-  const s = alleSpiele.find((x) => x.name === name && !extern(x));
-  if (!s) return;
+  const s = jedesSpiel.find((x) => x.name === name && !extern(x));
+  // Ausgeblendete Spiele und Fun Games ohne Codewort: nichts verraten
+  if (!s || s.sichtbar === false || (istFun(s) && !darfSpielen(s))) return;
   if (!darfSpielen(s)) {
     toast('Dieses Spiel ist für deine Klasse gerade nicht freigeschaltet.');
     return;
   }
   current = { spiel: s, pfad };
+  if (istFun(s) && !(await funPruefen())) return;
   await spielstandHolen(name);
   if (current?.pfad !== pfad) return;
   showInPlayer(s.titel, '/' + pfad, '?spiel=' + encodeURIComponent(pfad), false);
@@ -671,7 +743,7 @@ function closeGame() {
 $('#grid').addEventListener('click', (e) => {
   const a = e.target.closest('.game');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  const s = alleSpiele.find((x) => x.i === Number(a.dataset.i));
+  const s = jedesSpiel.find((x) => x.i === Number(a.dataset.i));
   if (!s || !s.ordner || extern(s)) return;
   e.preventDefault();
   oeffnePfad(s.ordner);
@@ -827,6 +899,9 @@ window.Lernspiele = {
   konto: () => S.konto(),
   // Für den Lehrkraft-Bereich: alle Spiele zum Freischalten
   spiele: () => alleSpiele.filter((s) => !extern(s)).map(({ titel, name, fach, von, bis, bild }) => ({ titel, name, fach, von, bis, bild })),
+  // Fun Games: Namen für den Lehrkraft-Bereich, Prüfung für Spiele, denen der Server den Zugang verweigert
+  funGames: () => funSpiele.map((s) => s.titel),
+  funPruefen,
   musik: {
     vorhanden: () => musikDa,
     an: musikAn,
@@ -1252,6 +1327,7 @@ function passwortNeuAnsicht(start = '') {
 }
 
 async function abmeldenJetzt() {
+  funVergessen();
   // Den Spielstand vorher noch sichern
   try {
     frame.contentWindow?.Lernspiele?.jetztSpeichern?.();
@@ -1268,6 +1344,7 @@ async function abmeldenJetzt() {
 }
 
 function abgelaufen() {
+  funVergessen();
   S.sitzungSpeichern(null);
   if (current && !current.seite) closeGame();
   leisteNeu();
@@ -1290,7 +1367,9 @@ async function kontoPruefen() {
   }
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') kontoPruefen();
+  if (document.visibilityState !== 'visible') return;
+  kontoPruefen();
+  if (fun.schein) funPruefen();
 });
 
 // Der Roboter im Logo zwinkert ab und zu
@@ -1341,6 +1420,7 @@ if (S.sitzung() && !startCode) {
   if (startCode && S.sitzung()) {
     // Ein anderes Kind scannt seine Karte auf diesem Gerät
     await S.abmelden();
+    funVergessen();
   }
   kopf();
   render();
