@@ -86,14 +86,22 @@ export function beginnSuchen(tisch, eigene, bisher, jokerBeginn = true) {
 
 // ---------- Größe der Steine
 export const HOEHE = 4 / 3; // Verhältnis Höhe zu Breite
-// Größte Steinbreite, bei der n Steine auf das Brett passen
-export function brettBreite(n, breite, hoehe, max, abstand = 3, min = 20) {
-  for (let b = max; b > min; b--) {
-    const proZeile = Math.floor((breite + abstand) / (b + abstand));
-    const zeilen = Math.ceil(n / proZeile);
-    if (zeilen * (b * HOEHE + abstand + 4) <= hoehe) return b;
+// Das Brett hat zwei Reihen. Größte Steinbreite b, bei der n Steine darauf stehen können, und platz: so viele je Reihe
+export function brettMass(n, breite, hoehe, max, abstand = 3) {
+  for (let b = max; b > 10; b--) {
+    const platz = Math.floor((breite + abstand) / (b + abstand));
+    if (b * HOEHE <= hoehe && platz * 2 >= n) return { b, platz };
   }
-  return min;
+  return { b: 10, platz: Math.max(1, Math.ceil(n / 2)) };
+}
+// Verteilt die Steine auf die beiden Reihen. unten: Steine, die schon in der unteren Reihe stehen.
+// Ohne unten füllt sich erst die obere Reihe. Was in einer Reihe keinen Platz hat, rückt in die andere.
+export function aufstellen(hand, platz, unten = null) {
+  if (!unten) return [hand.slice(0, platz), hand.slice(platz)];
+  const reihen = [hand.filter((id) => !unten.has(id)), hand.filter((id) => unten.has(id))];
+  while (reihen[0].length > platz) reihen[1].unshift(reihen[0].pop());
+  while (reihen[1].length > platz && reihen[0].length < platz) reihen[0].push(reihen[1].shift());
+  return reihen;
 }
 
 // ---------- Gruppen auf dem Tisch verteilen

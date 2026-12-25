@@ -1,6 +1,6 @@
 // Das Spielfeld: Tisch, Brett, Uhr und Bedienung mit Maus, Finger und Tastatur
 import { deute, pruefeZug, zahl, farbe, istJoker, ERSTE_PUNKTE, ZUGZEIT_MS } from './regeln.js';
-import { einfuegen, passt, herausnehmen, beginnSuchen, brettBreite, verteilen } from './legehilfe.js';
+import { einfuegen, passt, herausnehmen, beginnSuchen, brettMass, aufstellen, verteilen } from './legehilfe.js';
 import { stein, rueckseite, icon, esc } from './steine.js';
 import { lesen, merken, ORDNUNG } from './quellen.js';
 
@@ -20,7 +20,9 @@ export class Spielfeld {
     this.beiWertung = beiWertung;
     this.s = null;
     this.tisch = [];
-    this.hand = [];
+    this.hand = [];     // erst die obere, dann die untere Reihe
+    this.unten = null;  // Steine der unteren Reihe. null: neu aufstellen, oben zuerst
+    this.platz = 14;    // so viele Steine passen in eine Reihe
     this.wahl = new Set();
     this.verlauf = [];
     this.beginn = null;
@@ -45,7 +47,7 @@ export class Spielfeld {
           <p class="ansage" role="status"></p>
           <div class="flaeche"></div>
         </section>
-        <section class="brett" aria-label="Dein Brett"><div class="steine"></div></section>
+        <section class="brett" aria-label="Dein Brett"><div class="steine"><div class="reihe"></div><div class="reihe"></div></div></section>
         <div class="aktionen">
           <button type="button" class="knopf haupt fertig"></button>
           <div class="werkzeug">
@@ -85,7 +87,7 @@ export class Spielfeld {
       this.abbrechen();
       if (this.wahl.size) { this.wahl.clear(); this.zeichnen(); }
     });
-    this.beobachter = new ResizeObserver(() => { this.enge = null; this.masse(); });
+    this.beobachter = new ResizeObserver(() => this.neuVermessen());
     this.beobachter.observe(this.el.flaeche);
     this.beobachter.observe(this.el.brett);
     this.takt = setInterval(() => this.ticken(), 250);
@@ -125,6 +127,7 @@ export class Spielfeld {
     const dazu = s.hand.filter((id) => !kannte.has(id));
     this.hand = neueRunde ? [...s.hand] : [...this.hand.filter((id) => da.has(id)), ...dazu];
     if (dazu.length) this.gezogen = new Set(neueRunde ? [] : dazu);
+    if (neueRunde || ORDNEN[this.ordnung]) this.unten = null;
     if (ORDNEN[this.ordnung]) this.hand.sort(ORDNEN[this.ordnung]);
     this.wahl = new Set([...this.wahl].filter((id) => da.has(id)));
     this.handGross = this.hand.length;
@@ -158,15 +161,15 @@ export class Spielfeld {
 
   // ---------- Züge auf dem Tisch
   sichern() {
-    this.verlauf.push({ tisch: this.tisch.map((g) => [...g]), hand: [...this.hand], beginn: this.beginn, punkte: this.beginnPunkte });
+    this.verlauf.push({ tisch: this.tisch.map((g) => [...g]), hand: [...this.hand], unten: this.unten, beginn: this.beginn, punkte: this.beginnPunkte });
   }
-  // ziel: { art: 'gruppe', gruppe, stelle } | { art: 'neu' } | { art: 'hand', stelle }
+  // ziel: { art: 'gruppe', gruppe, stelle } | { art: 'neu' } | { art: 'hand', reihe, stelle }
   verschieben(ids, ziel) {
     const eigene = this.eigene;
     const aufTisch = ids.filter((id) => !this.hand.includes(id));
     this.hinweisBis = 0;
     if (ziel.art === 'hand') {
-      if (!aufTisch.length) return this.umstecken(ids, ziel.stelle);
+      if (!aufTisch.length) return this.umstecken(ids, ziel);
       if (aufTisch.some((id) => !eigene.has(id))) return this.hinweis('Steine vom Tisch bleiben auf dem Tisch.');
     }
     if (!this.dran) return this.zeichnen();
@@ -191,9 +194,8 @@ export class Spielfeld {
     }
     let hand = this.hand.filter((id) => !weg.has(id));
     if (ziel.art === 'hand') {
-      const stelle = ziel.stelle == null ? hand.length : this.hand.slice(0, ziel.stelle).filter((id) => !weg.has(id)).length;
-      hand.splice(stelle, 0, ...ids);
-      if (ORDNEN[this.ordnung]) hand.sort(ORDNEN[this.ordnung]);
+      this.hand = hand;
+      hand = this.einreihen(ids, ziel);
     } else if (!gelandet) neu.push(...einfuegen([], ids));
     this.tisch = neu;
     this.hand = hand;
@@ -210,15 +212,33 @@ export class Spielfeld {
     this.beginnPunkte = r.punkte;
     if (!war && r.beginn) this.hinweis(`${r.punkte} Punkte, geschafft. Du darfst jetzt überall anlegen.`);
   }
+  // Stellt Steine in eine Reihe des Bretts und liefert die neue Reihenfolge. Beim Ordnen nach Farbe oder Zahl
+  // bestimmt die Ordnung den Platz, sonst die Stelle, an der man loslässt.
+  einreihen(ids, { reihe, stelle }, ordnung = ORDNEN[this.ordnung]) {
+    const weg = new Set(ids);
+    const unten = new Set([...(this.unten || [])].filter((id) => !weg.has(id)));
+    if (ordnung) {
+      const hand = [...this.hand.filter((id) => !weg.has(id)), ...ids].sort(ordnung);
+      ids.forEach((id) => hand.slice(0, hand.indexOf(id)).some((x) => unten.has(x)) && unten.add(id));
+      this.unten = unten;
+      return hand;
+    }
+    const reihen = [this.hand.filter((id) => !this.unten?.has(id)), this.hand.filter((id) => this.unten?.has(id))];
+    const r = reihe ?? (reihen[0].length + ids.length > this.platz ? 1 : 0);
+    const vor = reihen[r].slice(0, stelle ?? reihen[r].length).filter((id) => !weg.has(id)).length;
+    const neu = reihen.map((x) => x.filter((id) => !weg.has(id)));
+    neu[r].splice(vor, 0, ...ids);
+    if (r) ids.forEach((id) => unten.add(id));
+    this.unten = unten;
+    return neu.flat();
+  }
   // Steine auf dem Brett anders anordnen, geht jederzeit
-  umstecken(ids, stelle) {
-    if (stelle != null) {
-      const weg = new Set(ids);
-      const vor = this.hand.slice(0, stelle).filter((id) => !weg.has(id));
-      const nach = this.hand.slice(stelle).filter((id) => !weg.has(id));
-      const neu = [...vor, ...ids, ...nach];
-      if (neu.join() !== this.hand.join()) {
-        this.hand = neu;
+  umstecken(ids, ziel) {
+    if (ziel.reihe != null) {
+      const bild = () => this.hand.map((id) => (this.unten?.has(id) ? -1 - id : id)).join();
+      const vorher = bild();
+      this.hand = this.einreihen(ids, ziel, null);
+      if (bild() !== vorher) {
         this.ordnung = 'eigen';
         merken(ORDNUNG, 'eigen');
       }
@@ -228,6 +248,7 @@ export class Spielfeld {
   }
   ordnen(art) {
     this.ordnung = art;
+    this.unten = null;
     merken(ORDNUNG, art);
     this.hand.sort(ORDNEN[art]);
     this.zeichnen();
@@ -240,7 +261,12 @@ export class Spielfeld {
     this.beginnPunkte = v.punkte;
     // Umgesteckte Reihenfolge auf dem Brett behalten
     const kommt = v.hand.filter((id) => !this.hand.includes(id));
-    this.hand = this.verlauf.length || kommt.length ? [...this.hand.filter((id) => v.hand.includes(id)), ...kommt] : this.hand;
+    const bleibt = this.hand.filter((id) => v.hand.includes(id));
+    const warDa = new Set(bleibt);
+    const unberuehrt = v.hand.filter((id) => warDa.has(id)).join() === bleibt.join() && bleibt.every((id) => !!v.unten?.has(id) === !!this.unten?.has(id));
+    // Zurückgenommene Steine kommen an ihre alte Stelle. Wurde inzwischen umgesteckt, ans Ende ihrer alten Reihe
+    this.hand = unberuehrt ? [...v.hand] : [...bleibt, ...kommt];
+    this.unten = new Set([...bleibt.filter((id) => this.unten?.has(id)), ...kommt.filter((id) => v.unten?.has(id))]);
     if (ORDNEN[this.ordnung]) this.hand.sort(ORDNEN[this.ordnung]);
     this.wahl.clear();
     this.hinweisBis = 0;
@@ -363,7 +389,17 @@ export class Spielfeld {
       });
       return k < 0 ? liste.length : k;
     };
-    if (im(this.el.brett.getBoundingClientRect())) return { art: 'hand', el: this.el.brett, stelle: vor(this.el.brett, this.hand) };
+    if (im(this.el.brett.getBoundingClientRect())) {
+      const [oben, unten] = this.el.steine.children;
+      const reihe = y > unten.getBoundingClientRect().top ? 1 : 0;
+      const el = reihe ? unten : oben;
+      const teile = [...el.children];
+      const k = teile.findIndex((t) => {
+        const r = t.getBoundingClientRect();
+        return x < (r.left + r.right) / 2;
+      });
+      return { art: 'hand', el, reihe, stelle: k < 0 ? teile.length : k };
+    }
     if (!im(this.el.tisch.getBoundingClientRect())) return null;
     if (!this.dran) return null;
     let naechste = null;
@@ -417,21 +453,46 @@ export class Spielfeld {
   }
 
   // ---------- Zeichnen
+  get breit() { return innerWidth >= 1000 && innerHeight >= 640; }
+  neuVermessen() {
+    if (!this.s || !this.el.flaeche.clientWidth) return;
+    this.enge = null;
+    const vorher = this.platz;
+    this.brettMasse();
+    if (this.platz !== vorher) {
+      if (ORDNEN[this.ordnung]) this.unten = null;
+      this.brettZeichnen();
+    }
+    this.masse();
+  }
+  brettMasse() {
+    const reihe = this.el.steine.firstElementChild;
+    if (!reihe.clientWidth) return;
+    const stil = getComputedStyle(reihe);
+    const w = reihe.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight);
+    const h = reihe.clientHeight - parseFloat(stil.paddingTop) - parseFloat(stil.paddingBottom);
+    const { b, platz } = brettMass(Math.max(this.handGross || 0, this.hand.length, 1), w, h, this.breit ? 60 : 48, parseFloat(stil.columnGap));
+    this.platz = platz;
+    this.el.steine.style.setProperty('--b', `${b}px`);
+  }
+  brettZeichnen() {
+    const reihen = aufstellen(this.hand, this.platz, this.unten);
+    this.hand = reihen.flat();
+    this.unten = new Set(reihen[1]);
+    reihen.forEach((r, k) => {
+      this.el.steine.children[k].innerHTML = r.map((id) => stein(id, { klassen: this.gezogen.has(id) ? 'gezogen' : '', zusatz: this.gezogen.has(id) ? ', neu' : '', gewaehlt: this.wahl.has(id) })).join('');
+    });
+  }
   masse() {
-    const { flaeche, brett } = this.el;
+    const { flaeche } = this.el;
     if (!this.s || !flaeche.clientWidth) return;
-    const breit = innerWidth >= 1000 && innerHeight >= 640;
-    const stil = getComputedStyle(this.el.steine);
-    const platzB = this.el.steine.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight);
-    const platzH = brett.clientHeight - parseFloat(stil.paddingTop) - parseFloat(stil.paddingBottom);
-    this.el.steine.style.setProperty('--b', `${brettBreite(Math.max(this.handGross || 0, this.hand.length, 1), platzB, platzH, breit ? 60 : 48)}px`);
     const fs = getComputedStyle(flaeche);
     const w = flaeche.clientWidth - parseFloat(fs.paddingLeft) - parseFloat(fs.paddingRight);
     const h = flaeche.clientHeight - parseFloat(fs.paddingTop) - parseFloat(fs.paddingBottom);
     const laengen = this.tisch.map((g) => g.length);
     if (this.s.phase === 'laeuft') laengen.push(3);
     // Innerhalb eines Zuges rücken die Gruppen nur zusammen, nie auseinander, sonst springt der Tisch
-    const plan = verteilen(laengen, w, h, breit ? 56 : 42, w < 520 ? 26 : 28, this.enge);
+    const plan = verteilen(laengen, w, h, this.breit ? 56 : 42, w < 520 ? 26 : 28, this.enge);
     this.enge = { stufe: plan.stufe, b: plan.b };
     flaeche.style.setProperty('--b', `${plan.b}px`);
     const matte = flaeche.firstElementChild;
@@ -470,7 +531,8 @@ export class Spielfeld {
       })).join('')}</div>`;
     }).join('')}${this.dran ? '<button type="button" class="neu-gruppe">Neue Gruppe</button>' : ''}</div>`
       + (!laeuft || this.tisch.length || this.dran ? '' : '<p class="leer">Noch liegt nichts auf dem Tisch</p>');
-    el.steine.innerHTML = this.hand.map((id) => stein(id, { klassen: this.gezogen.has(id) ? 'gezogen' : '', zusatz: this.gezogen.has(id) ? ', neu' : '', gewaehlt: this.wahl.has(id) })).join('');
+    this.brettMasse();
+    this.brettZeichnen();
     el.spiel.classList.toggle('hat-wahl', this.wahl.size > 0);
     this.masse();
     this.randZeichnen();
@@ -492,7 +554,9 @@ export class Spielfeld {
       const dy = vom.top + vom.height / 2 - r.top - r.height / 2;
       if (Math.abs(dx) + Math.abs(dy) < 1) continue;
       const m = alt.has(id) ? vom.width / r.width : 0.6;
-      el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${m})`, zIndex: 3 }, { transform: 'none', zIndex: 3 }], { duration: alt.has(id) ? 200 : 380, easing: KURVE });
+      // Wer nur in seiner Reihe rutscht, bleibt dabei hinter der Leiste
+      const zIndex = el.closest('.reihe') && Math.abs(dy) < r.height / 3 ? 1 : 3;
+      el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${m})`, zIndex }, { transform: 'none', zIndex }], { duration: alt.has(id) ? 200 : 380, easing: KURVE });
     }
   }
   randZeichnen() {

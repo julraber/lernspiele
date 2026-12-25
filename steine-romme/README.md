@@ -11,6 +11,7 @@ Das Spiel gehört zu den Fun Games (`"fach": "Fun Games"` in der `spiel.json`) u
 - Beginnserie mit mindestens 30 Punkten. Beim Start der Partie wird festgelegt, ob Joker dabei mitzählen (Voreinstellung: nein). Danach darf der ganze Tisch umgebaut werden
 - 2 Minuten je Zug. Danach bleibt der Umbau liegen, alle Steine ohne vollständige Gruppe kommen aufs Brett, dazu 3 Strafsteine
 - Wertung über mehrere Runden, ein Joker auf dem Brett zählt 25 Punkte
+- Das Brett hat zwei Reihen, die Steine stehen hinter einer Leiste. Erst füllt sich die obere, dann die untere Reihe, umstecken geht jederzeit
 - Seit dem eigenen letzten Zug neu gelegte Steine leuchten schwach, umgelegte haben einen feinen Rand
 - Die obere Leiste lässt sich im Spiel aus- und einblenden, am Handy ist sie dort von Anfang an ausgeblendet
 - Gegen 1 bis 3 Computer in zwei Spielstärken. Die Partie wird auf dem Gerät gespeichert, die Uhr hält im Hintergrund an
@@ -45,6 +46,7 @@ Der Server benutzt dieselben Regeln aus `js/`. Er prüft jeden Zug selbst und ve
 
 - **Zahlen der Regeln** (Zeit, Beginnserie, Strafsteine, Plätze): Konstanten oben in `js/regeln.js` und `js/partie.js`
 - **Aussehen der Steine:** `bilder/stein-vorn.webp` und `bilder/stein-hinten.webp` ersetzen, Seitenverhältnis 3:4, Hintergrund durchsichtig. Die eingeprägten Ziffern und den Joker-Stern zeichnet `js/steine.js`, Farben und Rillenbreite stehen in `css/style.css`
+- **Tisch und Brett:** `bilder/filz.webp`, `bilder/brett.webp` (die Rille muss genau in der Mitte liegen) und `bilder/leiste.webp` (ohne Rand zugeschnitten). Wie hell der Filz am Rand ist, bestimmt `--rand-hell` in `css/style.css`
 - **Rückmeldungen:** Das Spiel meldet absichtlich nichts an die Auswertung für Lehrkräfte, es ist kein Lernspiel
 
 ## Tests

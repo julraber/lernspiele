@@ -1,6 +1,6 @@
 // Prüft das Anlegen, Teilen und Herausnehmen auf dem Tisch. Aufruf: node steine-romme/tests/legehilfe.test.mjs
 import assert from 'node:assert/strict';
-import { einfuegen, passt, herausnehmen, beginnSuchen, brettBreite, verteilen, HOEHE, RAND } from '../js/legehilfe.js';
+import { einfuegen, passt, herausnehmen, beginnSuchen, brettMass, aufstellen, verteilen, HOEHE, RAND } from '../js/legehilfe.js';
 
 const F = { s: 0, r: 1, b: 2, g: 3 };
 const st = (t) => (t[0] === 'J' ? 200 + (t[1] ? 1 : 0) : F[t[0]] * 13 + parseInt(t.slice(1), 10) - 1 + (t.endsWith('*') ? 52 : 0));
@@ -36,12 +36,17 @@ assert.equal(beginnSuchen([G('r10 r11 J')], mit, null, false).punkte, 0);
 assert.equal(beginnSuchen([G('r10 r11 J')], mit, null, true).punkte, 33);
 assert.deepEqual(beginnSuchen([G('r9 r10 r11 J r13')], mit, null, false).beginn, [G('r9 r10 r11')]);
 assert.equal(beginnSuchen([G('s13 b13 g13 J')], mit, null, false).punkte, 39);
-// Jede übliche Handgröße passt auf ein kleines Handy
-for (let n = 1; n <= 40; n++) for (const [w, h] of [[351, 144], [330, 120], [600, 104]]) {
-  const b = brettBreite(n, w, h, 48);
-  const zeilen = Math.ceil(n / Math.floor((w + 3) / (b + 3)));
-  assert.ok(zeilen * (b * HOEHE + 3) <= h, `${n} Steine in ${w}x${h}`);
+// Jede übliche Handgröße steht auf einem kleinen Handy in zwei Reihen
+for (let n = 1; n <= 40; n++) for (const [w, h] of [[351, 72], [296, 60], [303, 52]]) {
+  const { b, platz } = brettMass(n, w, h, 48);
+  assert.ok(platz * 2 >= n && platz * (b + 3) - 3 <= w && b * HOEHE <= h, `${n} Steine in ${w}x${h}`);
 }
+// Erst oben, dann unten. Danach bleibt jeder Stein in seiner Reihe, solange Platz ist
+assert.deepEqual(aufstellen([1, 2, 3, 4, 5], 3), [[1, 2, 3], [4, 5]]);
+assert.deepEqual(aufstellen([1, 2], 3), [[1, 2], []]);
+assert.deepEqual(aufstellen([1, 3, 4, 5], 3, new Set([4, 5])), [[1, 3], [4, 5]]);
+assert.deepEqual(aufstellen([1, 2, 3, 4, 5], 3, new Set([5])), [[1, 2, 3], [4, 5]]);
+assert.deepEqual(aufstellen([1, 2, 3, 4], 3, new Set([1, 2, 3, 4])), [[1], [2, 3, 4]]);
 assert.ok(verteilen([13], 351, 300, 48, 24).b * 13 + 13 + RAND <= 351);
 
 // Gruppen auf dem Tisch: nichts überlappt, nichts ragt hinaus, erst eine Gruppe je Zeile, enger erst bei Bedarf
