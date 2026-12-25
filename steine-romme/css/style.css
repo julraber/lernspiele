@@ -1,0 +1,396 @@
+/* SteineRommé
+   Ein Steinspiel auf Filz und Nussholz. Die Oberfläche ist ruhig und grünlich grau mit einer Akzentfarbe (Marmorgrün).
+   Die Steine sind aus Ahorn mit eingefrästen, farbig ausgemalten Zahlen. Tisch, Brett und Steine sind Gegenstände der Spielwelt und sehen in beiden Designs fast gleich aus.
+   Andere Steinbilder: bilder/stein-vorn.webp und bilder/stein-hinten.webp ersetzen (Verhältnis 3 : 4). */
+
+:root {
+  color-scheme: light;
+  --bg: #f1f2ef;
+  --card: #ffffff;
+  --raised: #e9ebe6;
+  --line: rgba(28, 38, 33, 0.1);
+  --line-strong: rgba(28, 38, 33, 0.2);
+  --text: #1c2320;
+  --text-2: #46504b;
+  --muted: #5f6a64;
+  --accent: #245745;
+  --accent-hover: #1c4838;
+  --on-accent: #ffffff;
+  --focus: #245745;
+  --bad-text: #a8352b;
+  --bad-bg: rgba(168, 53, 43, 0.09);
+  --schleier: rgba(18, 26, 22, 0.5);
+
+  /* Spielwelt */
+  --filz: #2f5044;
+  --filz-tief: #284539;
+  --f-text: #eef4ef;
+  --f-text-2: #c6d6cc;
+  --f-line: rgba(238, 244, 239, 0.2);
+  --f-knopf: rgba(238, 244, 239, 0.1);
+  --f-warnung: #ffb9a6;
+  --holz: #6a4a33;
+  --holz-hell: #7c593f;
+  --holz-dunkel: #4c3322;
+  --messing: #e7bd6c;
+  --rahmen: #ffd45e; /* ausgewählte und frisch gelegte Steine, durch eine dunkle Fuge vom Holz getrennt */
+  --fuge: #2a1a0c;
+  --auf-messing: #2a1d08;
+  /* Farbe in der Rille und dunkle Rillenwand */
+  --st-schwarz: #443d37; --st-schwarz-wand: #0f0c0a;
+  --st-rot: #c4241b; --st-rot-wand: #650d08;
+  --st-blau: #1c5cc0; --st-blau-wand: #0c2a60;
+  --st-gelb: #dc9200; --st-gelb-wand: #5a3400;
+  --st-joker: #1d7a4d; --st-joker-wand: #0a3622;
+  --st-licht: rgba(255, 243, 222, 0.85);
+  --schatten: rgba(12, 22, 17, 0.42);
+  --bild-vorn: url(../bilder/stein-vorn.webp);
+  --bild-hinten: url(../bilder/stein-hinten.webp);
+
+  --r-klein: 8px;
+  --r: 12px;
+  --kurve: cubic-bezier(0.22, 1, 0.36, 1);
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Nur eigene Bereiche, damit das Konto-Menü der Plattform unberührt bleibt */
+.app, .app *, .app *::before, .app *::after, .app-teil, .app-teil *, .topbar .brand, .topbar .nav-link, .topbar .totals { box-sizing: border-box; }
+button, input { font: inherit; color: inherit; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body { display: flex; flex-direction: column; min-height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--schrift); font-size: 15px; line-height: 1.5; }
+.app { flex: 1; min-height: 0; outline: none; }
+body.spielt { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.ic { display: block; flex: none; }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Leiste */
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; flex: none; align-items: center; gap: 32px; height: 64px; padding: 0 32px; background: var(--card); border-bottom: 1px solid var(--line); box-sizing: border-box; }
+.embedded .hub-link, .embedded .legal-link { display: none; }
+.embedded .totals { margin-left: auto; }
+.totals:empty { display: none; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--text); font-size: 17px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.brand-mark { display: block; flex: none; }
+.nav { display: flex; }
+.nav-link { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-radius: var(--r-klein); background: none; color: var(--text-2); font-weight: 500; cursor: pointer; transition: background-color 150ms var(--kurve), color 150ms var(--kurve); }
+.nav-link:hover { background: var(--raised); color: var(--text); }
+.totals { color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.totals b { color: var(--text); font-weight: 600; }
+
+/* Knöpfe */
+.knopf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--r-klein); background: var(--card); color: var(--text); font-weight: 500; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve), color 150ms var(--kurve), transform 100ms var(--kurve); }
+.knopf:hover { background: var(--raised); }
+.knopf:active { transform: scale(0.98); }
+.knopf.haupt { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.knopf.haupt:hover { background: var(--accent-hover); }
+.knopf:disabled { opacity: 0.5; cursor: default; transform: none; }
+.knopf.nur-icon { width: 44px; padding: 0; }
+.knopf:focus-visible, .nav-link:focus-visible, .brand:focus-visible, .code-feld:focus-visible, .segment button:focus-visible, .segment input:focus-visible + span, .neu-gruppe:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.knopfzeile { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.segment { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--raised); }
+.segment label { position: relative; flex: 1; }
+.segment label > span, .segment button { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-weight: 500; line-height: 1.2; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: background-color 150ms var(--kurve), color 150ms var(--kurve); }
+.segment label > span:hover, .segment button:hover { color: var(--text); }
+.segment input:checked + span, .segment button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(20, 28, 24, 0.14); }
+.auswahl { margin: 16px 0 0; padding: 0; border: 0; }
+.auswahl legend, .auswahl-titel { display: block; margin-bottom: 4px; padding: 0; color: var(--text-2); font-size: 14px; }
+
+/* ---------- Steine. --b ist die Breite, alles andere richtet sich danach */
+.stein {
+  position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--b) * 0.03);
+  width: var(--b); height: calc(var(--b) * 4 / 3); margin: 0; padding: 0 0 calc(var(--b) * 0.09); border: 0; border-radius: calc(var(--b) * 0.21) calc(var(--b) * 0.21) calc(var(--b) * 0.24) calc(var(--b) * 0.24);
+  background: var(--bild-vorn) center / 100% 100% no-repeat;
+  box-shadow: 0 2px 3px var(--schatten);
+  color: var(--st-schwarz); line-height: 1; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+button.stein { cursor: grab; touch-action: none; transition: transform 140ms var(--kurve), box-shadow 140ms var(--kurve), opacity 140ms var(--kurve); }
+/* Prägung: farbig ausgemalte Rille mit Schatten an der oberen und Licht an der unteren Kante */
+.gravur { display: block; flex: none; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.gravur .licht { stroke: var(--st-licht); stroke-width: 5.7; }
+.gravur .wand { stroke: var(--wand); stroke-width: 5.7; }
+.gravur .mitte { stroke: var(--farbe); stroke-width: 4.6; opacity: 0.55; }
+.gravur .grund { stroke: var(--farbe); stroke-width: 3.2; }
+/* Gelb ist dem Holz am ähnlichsten und braucht einen breiteren dunklen Rand */
+.f-gelb .mitte { stroke-width: 3.9; }
+.f-gelb .grund { stroke-width: 2.6; }
+.ziffer { height: calc(var(--b) * 0.7); }
+.stern { width: calc(var(--b) * 0.8); height: calc(var(--b) * 0.8); }
+.stern :is(.licht, .wand) { stroke-width: 3.4; }
+.stern .mitte { stroke-width: 1.9; }
+.stern .grund { stroke-width: 0.4; }
+.stern .wand { fill: var(--wand); }
+.stern :is(.mitte, .grund) { fill: var(--farbe); }
+.steht { height: max(11px, calc(var(--b) * 0.3)); }
+.stein:has(.steht) .stern { width: calc(var(--b) * 0.66); height: calc(var(--b) * 0.66); }
+.f-schwarz { --farbe: var(--st-schwarz); --wand: var(--st-schwarz-wand); }
+.f-rot { --farbe: var(--st-rot); --wand: var(--st-rot-wand); }
+.f-blau { --farbe: var(--st-blau); --wand: var(--st-blau-wand); }
+.f-gelb { --farbe: var(--st-gelb); --wand: var(--st-gelb-wand); }
+.f-joker { --farbe: var(--st-joker); --wand: var(--st-joker-wand); }
+.stein.rueck { background-image: var(--bild-hinten); }
+.stein.klein { --b: 14px; box-shadow: 0 1px 2px var(--schatten); }
+.gruppe { display: inline-flex; gap: 1px; }
+
+/* ---------- Spielfeld */
+.spiel { display: grid; grid-template: "rand" auto "tisch" minmax(0, 1fr) "brett" auto "aktionen" auto / minmax(0, 1fr); height: 100%; background: var(--filz); color: var(--f-text); }
+.spiel :is(.knopf, .segment button, .neu-gruppe, .stein):focus-visible { outline: 3px solid var(--messing); outline-offset: 1px; z-index: 2; }
+
+.rand { grid-area: rand; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; background: var(--filz-tief); }
+.uhr { display: flex; flex: none; align-items: center; gap: 4px; min-width: 60px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.uhr .ic { width: 16px; height: 16px; color: var(--f-text-2); }
+.uhr.steht { visibility: hidden; }
+.uhr.knapp, .uhr.knapp .ic { color: var(--f-warnung); }
+.pot { --b: 24px; display: flex; flex: none; align-items: center; gap: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pot .stein { box-shadow: 2px 3px 4px var(--schatten); }
+.pot.ist-leer .stein { opacity: 0.35; }
+.leute { display: flex; flex: 1; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.platz { position: relative; flex: 1; min-width: 0; max-width: 200px; padding: 4px 8px; border: 1px solid transparent; border-radius: var(--r-klein); transition: background-color 200ms var(--kurve), border-color 200ms var(--kurve); }
+.platz.dran { border-color: var(--messing); background: rgba(231, 189, 108, 0.12); }
+.platz-name { display: block; overflow: hidden; font-size: 13px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.platz-info { display: flex; align-items: center; gap: 4px; height: 20px; color: var(--f-text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.platz-info b { color: var(--f-text); font-weight: 600; }
+.platz-art { display: flex; }
+.spiel .knopf { border-color: var(--f-line); background: var(--f-knopf); color: var(--f-text); }
+.spiel .knopf:hover:not(:disabled) { background: rgba(238, 244, 239, 0.18); }
+.spiel .raus { width: 40px; min-height: 40px; border-color: transparent; background: none; color: var(--f-text-2); }
+
+.tisch { grid-area: tisch; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.frist { height: 3px; overflow: hidden; }
+.frist i { display: block; height: 100%; background: var(--messing); transform-origin: left; transition: transform 250ms linear; }
+.ansage { display: flex; flex: none; align-items: center; min-height: 36px; margin: 0; padding: 4px 12px; color: var(--f-text-2); font-size: 14px; line-height: 1.3; }
+.spiel.dran .ansage { color: var(--f-text); font-weight: 500; }
+.flaeche { display: flex; flex: 1; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 0; padding: 4px 12px 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--f-line) transparent; }
+.flaeche .gruppe { align-items: flex-start; padding: 3px; border: 1px solid transparent; border-radius: calc(var(--b) * 0.15 + 4px); transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve); }
+.flaeche .gruppe.unfertig { border: 1px dashed var(--f-text-2); }
+.flaeche.zeig-fehler .gruppe.unfertig { border-color: var(--f-warnung); background: rgba(255, 185, 166, 0.14); }
+.flaeche .gruppe.gesperrt { opacity: 0.72; }
+.hat-wahl.dran .flaeche .gruppe:not(.gesperrt):hover, .flaeche .gruppe.ziel { border-color: var(--messing); background: rgba(231, 189, 108, 0.16); }
+.neu-gruppe { display: grid; flex: none; place-items: center; width: calc(var(--b) * 3 + 11px); height: calc(var(--b) * 4 / 3 + 8px); padding: 4px; border: 1px dashed var(--f-line); border-radius: calc(var(--b) * 0.15 + 4px); background: none; color: var(--f-text-2); font-size: 13px; line-height: 1.2; cursor: pointer; touch-action: manipulation; transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve), color 150ms var(--kurve); }
+.hat-wahl .neu-gruppe, .zieht .neu-gruppe, .neu-gruppe:hover { border-color: var(--messing); color: var(--f-text); }
+.flaeche.ziel .neu-gruppe { background: rgba(231, 189, 108, 0.16); }
+.leer { margin: auto; color: var(--f-text-2); font-size: 14px; }
+
+.stein.fest { cursor: default; }
+.flaeche.rollt .stein:not([aria-pressed="true"]) { touch-action: pan-y; }
+.flaeche .stein.frisch { box-shadow: 0 0 0 1px var(--fuge), 0 0 0 3px var(--rahmen), 0 2px 3px var(--schatten); }
+.stein[aria-pressed="true"] { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--fuge), 0 0 0 5px var(--rahmen), 0 6px 8px var(--schatten); z-index: 1; }
+.stein.unterwegs { opacity: 0.25; }
+.geist { position: fixed; z-index: 30; top: 0; left: 0; display: flex; gap: 1px; pointer-events: none; will-change: transform; }
+.geist .stein { box-shadow: 0 10px 16px var(--schatten); }
+
+.brett { grid-area: brett; height: clamp(140px, 27dvh, 208px); padding: 6px 0 10px; background: linear-gradient(var(--holz-hell), var(--holz)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -8px 0 var(--holz-dunkel); }
+.brett.ziel { background: linear-gradient(#8a6549, #755339); }
+.steine { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 7px 3px; height: 100%; padding: 4px 12px; }
+.brett .stein.gezogen::after { content: ""; position: absolute; top: calc(var(--b) * -0.06); right: calc(var(--b) * -0.06); width: 10px; height: 10px; border: 2px solid var(--holz-dunkel); border-radius: 50%; background: var(--messing); }
+
+.aktionen { grid-area: aktionen; display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--filz-tief); }
+.aktionen .fertig { flex: 1; min-width: 104px; padding: 0 8px; }
+.werkzeug { display: flex; gap: 8px; }
+.spiel .fertig.haupt { border-color: transparent; background: var(--f-text); color: #1d322a; }
+.spiel .fertig.haupt:hover:not(:disabled) { background: #ffffff; }
+.spiel .fertig.haupt.bereit { background: var(--messing); color: var(--auf-messing); }
+.spiel .fertig.haupt.bereit:hover:not(:disabled) { background: #f1cc82; }
+.spiel .fertig.haupt:disabled { background: var(--f-knopf); color: var(--f-text-2); opacity: 1; }
+.spiel .segment { padding: 2px; border: 1px solid var(--f-line); border-radius: var(--r-klein); background: none; }
+.spiel .segment button { min-height: 40px; padding: 0 8px; color: var(--f-text-2); font-size: 14px; }
+.spiel .segment button:hover { color: var(--f-text); }
+.spiel .segment button[aria-pressed="true"] { background: rgba(238, 244, 239, 0.18); color: var(--f-text); box-shadow: none; }
+
+/* Querformat und große Bildschirme: Mitspielende links, Knöpfe rechts neben dem Brett */
+@media (orientation: landscape) and (min-width: 560px) {
+  .spiel { grid-template: "rand tisch tisch" minmax(0, 1fr) "rand brett aktionen" auto / 128px minmax(0, 1fr) 200px; }
+  .rand { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; overflow-y: auto; scrollbar-width: none; }
+  .uhr { padding: 0 8px; }
+  .pot { padding: 0 8px; }
+  .leute { flex: none; flex-direction: column; }
+  .platz { flex: none; max-width: none; }
+  .rand .raus { margin-top: auto; }
+  .brett { height: clamp(112px, 35dvh, 208px); }
+  .aktionen { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 8px; }
+  .aktionen .fertig { flex: none; min-height: 48px; }
+  .werkzeug { gap: 4px; }
+  .werkzeug .segment { flex: 1; }
+  .spiel .segment { gap: 0; }
+  .spiel .segment button { padding: 0 4px; font-size: 13px; }
+  .werkzeug .nur-icon { flex: none; width: 40px; }
+}
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 560px) {
+  .spiel { grid-template-columns: 200px minmax(0, 1fr) 240px; }
+  .rand { gap: 16px; padding: 16px; }
+  .uhr { font-size: 24px; }
+  .uhr .ic { width: 20px; height: 20px; }
+  .pot { --b: 36px; gap: 12px; font-size: 18px; }
+  .leute { gap: 8px; }
+  .platz { padding: 8px 12px; }
+  .platz-name { font-size: 15px; line-height: 20px; }
+  .platz-info { font-size: 14px; }
+  .ansage { min-height: 44px; padding: 8px 20px; font-size: 16px; }
+  .flaeche { padding: 4px 20px 20px; }
+  .steine { padding: 8px 20px; }
+  .aktionen { gap: 12px; padding: 16px; }
+  .werkzeug { flex-wrap: wrap; gap: 8px; }
+  .werkzeug .segment { flex: 1 0 100%; }
+  .werkzeug .nur-icon { flex: 1; }
+  .spiel .segment { gap: 4px; }
+  .spiel .segment button { font-size: 14px; }
+}
+
+/* ---------- Startseite */
+.laden { padding: 48px 16px; color: var(--muted); text-align: center; }
+.start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1120px; margin: 0 auto; padding: 32px; }
+.szene { display: flex; grid-row: 1 / 3; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: 240px; padding: 24px; overflow: hidden; border-radius: 16px; background: var(--filz); box-shadow: inset 0 -12px 0 var(--holz); --b: 52px; }
+.szene-reihe { display: flex; justify-content: center; gap: 24px; }
+.start-kopf { align-self: end; }
+.start-kopf h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
+.start-kopf p { max-width: 52ch; margin: 12px 0 0; color: var(--text-2); font-size: 17px; }
+.meldung { grid-column: 1 / -1; order: -1; margin: 0; padding: 12px 16px; border-radius: var(--r); background: var(--bad-bg); color: var(--bad-text); font-weight: 500; }
+.wege { display: contents; }
+.karte { padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.karte h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; }
+.karte-text { margin: 8px 0 0; color: var(--text-2); }
+.szene { grid-column: 1; }
+.start-kopf { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+#code { display: flex; align-items: flex-end; gap: 8px; margin-top: 16px; }
+.code-zeile { flex: 1; min-width: 0; }
+.code-zeile > span { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 14px; }
+.code-feld { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-klein); background: var(--card); color: var(--text); font-size: 18px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+.code-feld::placeholder { color: var(--muted); font-weight: 400; opacity: 0.8; }
+.fehlertext { margin: 12px 0 0; color: var(--bad-text); font-weight: 500; }
+.fehlertext:empty { display: none; }
+
+/* ---------- Lobby */
+.lobby { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1040px; margin: 0 auto; padding: 32px; }
+.einladung { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px 40px; border-radius: 16px; background: var(--filz); color: var(--f-text); box-shadow: inset 0 -12px 0 var(--holz); }
+.einladung h1 { margin: 0; font-size: 20px; font-weight: 600; }
+.code-steine { display: flex; gap: 8px; margin: 20px 0 24px; --b: 72px; }
+.weg { max-width: 36ch; margin: 0; padding: 0 0 0 20px; color: var(--f-text-2); }
+.weg li + li { margin-top: 4px; }
+.plaetze ul { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.sitz { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 8px 0 12px; border: 1px solid var(--line); border-radius: var(--r); }
+.sitz-bild { display: grid; flex: none; place-items: center; width: 24px; color: var(--text-2); }
+.sitz-name { display: grid; flex: 1; min-width: 0; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.sitz-name small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.sitz .knopf { min-height: 40px; padding: 0 12px; }
+.sitz .nur-icon { width: 40px; padding: 0; border-color: transparent; color: var(--text-2); }
+.leer-platz { border-style: dashed; border-color: var(--line-strong); }
+.leer-platz .sitz-name { color: var(--muted); font-weight: 400; }
+.fort .sitz-bild, .fort .sitz-name { opacity: 0.7; }
+.plaetze .knopfzeile .haupt { flex: 1; }
+.lobby-info { margin: 12px 0 0; color: var(--text-2); font-size: 14px; }
+.lobby-info:empty { display: none; }
+
+/* ---------- Fenster */
+.fenster { width: min(720px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 24px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 16px 40px rgba(10, 18, 14, 0.28); }
+.fenster[open] { display: flex; flex-direction: column; animation: auf 180ms var(--kurve); }
+.fenster::backdrop { background: var(--schleier); }
+@keyframes auf { from { opacity: 0; transform: translateY(6px); } }
+.fenster.klein, .fenster.wertung { width: min(480px, calc(100% - 24px)); }
+.fenster-kopf { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 8px 8px 24px; border-bottom: 1px solid var(--line); }
+.fenster-kopf h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.fenster-kopf .knopf { border-color: transparent; }
+.fenster-inhalt { overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; }
+.fenster-inhalt p { margin: 0 0 8px; }
+.fenster .gross { font-size: 17px; }
+.regeln { --b: 34px; }
+.regeln .fenster-inhalt p, .regeln li { max-width: 64ch; color: var(--text-2); }
+.regeln .fenster-inhalt .gross { color: var(--text); }
+.regeln h3 { margin: 28px 0 8px; font-size: 17px; font-weight: 600; }
+.regeln h4 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.regeln ul { margin: 0; padding-left: 20px; }
+.regeln li + li { margin-top: 4px; }
+.regeln li b { color: var(--text); font-weight: 600; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.zwei .gruppe { margin-bottom: 8px; }
+.beispiel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.umbau { margin-top: 12px; padding: 16px; border-radius: var(--r); background: var(--raised); --b: 30px; }
+.umbau h4 { margin-bottom: 4px; }
+.schritte { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0 0; }
+.schritte dt { margin-bottom: 4px; color: var(--text-2); font-size: 13px; }
+.schritte dd { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.wertung { --b: 22px; }
+.wertung table { width: 100%; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.wertung th, .wertung td { padding: 10px 0 4px; text-align: right; font-weight: 400; }
+.wertung th:first-child { overflow-wrap: anywhere; text-align: left; }
+.wertung thead th { color: var(--muted); font-size: 13px; }
+.wertung tbody tr:not(.rest) { border-top: 1px solid var(--line); }
+.wertung tbody th { font-weight: 500; }
+.wertung td:last-child { font-weight: 600; }
+.wertung .rest td { padding: 0 0 10px; text-align: left; }
+.wertung .rest .stein { display: inline-flex; vertical-align: top; margin: 2px 2px 2px 0; }
+.wertung .knopfzeile { position: sticky; z-index: 2; bottom: -24px; margin: 16px -8px -24px; padding: 12px 8px 16px; background: var(--card); }
+.wertung .knopfzeile .haupt { flex: 1; }
+
+/* ---------- Kleinere Bildschirme */
+@media (max-width: 860px) {
+  .topbar { gap: 16px; padding: 0 16px; }
+  .start, .lobby { gap: 16px; padding: 16px; }
+  .szene { min-height: 0; --b: 40px; }
+  .start-kopf h1 { font-size: 26px; }
+  .start-kopf p { font-size: 15px; }
+  .code-steine { --b: 60px; }
+}
+@media (max-width: 640px) {
+  .start, .lobby { grid-template-columns: minmax(0, 1fr); }
+  .szene, .start-kopf { grid-column: 1; grid-row: auto; }
+  .szene { gap: 16px; padding: 20px 8px 32px; --b: 36px; }
+  .szene-reihe { gap: 16px; }
+  .karte { padding: 20px 16px; }
+  .zwei { grid-template-columns: 1fr; }
+  .fenster-kopf { padding-left: 16px; }
+  .fenster-inhalt { padding: 16px; }
+}
+@media (max-width: 560px) {
+  .topbar { gap: 8px; padding: 0 12px; }
+  .nav-link { width: 40px; padding: 0; justify-content: center; }
+  .nav-link span { display: none; }
+}
+@media (max-width: 559px) {
+  .rand { padding: 8px 8px 8px 12px; }
+  .uhr { min-width: 40px; }
+  .uhr .ic { display: none; }
+  .platz { padding: 4px 6px; }
+}
+/* Handy quer: Höhe ist knapp */
+@media (max-height: 480px) {
+  .topbar { height: 48px; }
+  .ansage { min-height: 28px; padding: 2px 12px; font-size: 13px; }
+  .flaeche { padding-bottom: 8px; }
+  .lobby, .start { padding-top: 12px; }
+  .einladung { padding: 16px 16px 28px; }
+  .code-steine { margin: 12px 0; }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  .topbar { height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .fenster[open] { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* ---------- Dunkles Design: Flächen, Schrift und Akzent. Filz und Holz werden etwas dunkler, Steine bleiben hell. */
+html.dunkel {
+  color-scheme: dark;
+  --bg: #121514;
+  --card: #1b1f1d;
+  --raised: #252a27;
+  --line: rgba(230, 238, 233, 0.1);
+  --line-strong: rgba(230, 238, 233, 0.2);
+  --text: #e7ebe8;
+  --text-2: #b6beb9;
+  --muted: #929c96;
+  --accent: #34735e;
+  --accent-hover: #3b8069;
+  --on-accent: #ffffff;
+  --focus: #8fcdb4;
+  --bad-text: #ff9f92;
+  --bad-bg: rgba(255, 159, 146, 0.12);
+  --schleier: rgba(4, 7, 6, 0.66);
+  --filz: #233d33;
+  --filz-tief: #1c3229;
+  --holz: #523824;
+  --holz-hell: #62452f;
+  --holz-dunkel: #38251a;
+  --schatten: rgba(0, 0, 0, 0.5);
+}
+html.dunkel .segment input:checked + span, html.dunkel .segment button[aria-pressed="true"] { background: #3a413d; color: var(--text); }
+html.dunkel .spiel .segment button[aria-pressed="true"] { background: rgba(238, 244, 239, 0.18); color: var(--f-text); }
+html.dunkel .brett.ziel { background: linear-gradient(#735339, #604328); }
