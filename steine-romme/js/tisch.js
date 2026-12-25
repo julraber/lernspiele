@@ -34,8 +34,10 @@ export class Spielfeld {
     ort.innerHTML = `
       <div class="spiel">
         <aside class="rand" aria-label="Partie">
-          <div class="uhr" role="timer">${icon('uhr')}<span class="uhr-zeit"></span></div>
-          <div class="pot" title="Verdeckte Steine im Pot">${rueckseite()}<span class="pot-zahl"></span></div>
+          <div class="zeitpot">
+            <div class="uhr" role="timer">${icon('uhr')}<span class="uhr-zeit"></span></div>
+            <div class="pot" title="Verdeckte Steine im Pot">${rueckseite()}<span class="pot-zahl"></span></div>
+          </div>
           <ol class="leute"></ol>
           <div class="rand-knoepfe">
             <button type="button" class="knopf nur-icon leiste-knopf"></button>
@@ -466,11 +468,12 @@ export class Spielfeld {
     this.masse();
   }
   brettMasse() {
-    const reihe = this.el.steine.firstElementChild;
+    const [reihe, unten] = this.el.steine.children;
     if (!reihe.clientWidth) return;
     const stil = getComputedStyle(reihe);
+    const hoehe = (el, st) => el.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
     const w = reihe.clientWidth - parseFloat(stil.paddingLeft) - parseFloat(stil.paddingRight);
-    const h = reihe.clientHeight - parseFloat(stil.paddingTop) - parseFloat(stil.paddingBottom);
+    const h = Math.min(hoehe(reihe, stil), hoehe(unten, getComputedStyle(unten)));
     const { b, platz } = brettMass(Math.max(this.handGross || 0, this.hand.length, 1), w, h, this.breit ? 60 : 48, parseFloat(stil.columnGap));
     this.platz = platz;
     this.el.steine.style.setProperty('--b', `${b}px`);
@@ -566,6 +569,7 @@ export class Spielfeld {
     el.pot.classList.toggle('ist-leer', !s.pot);
     // Reihenfolge am Tisch: nach mir kommt der nächste Platz
     const n = s.spieler.length;
+    el.leute.style.setProperty('--n', n - 1);
     el.leute.innerHTML = Array.from({ length: n - 1 }, (_, k) => (s.ich + 1 + k) % n).map((i) => {
       const p = s.spieler[i];
       const ersatz = !p.computer && p.da === false;

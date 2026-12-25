@@ -150,6 +150,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 .spiel :is(.knopf, .segment button, .neu-gruppe, .stein):focus-visible { outline: 3px solid var(--messing); outline-offset: 1px; z-index: 2; }
 
 .rand { grid-area: rand; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; --quer: 0 100% / 100% 6px; border-bottom-width: 6px; }
+.zeitpot { display: contents; }
 .uhr, .pot { border-radius: var(--r-klein); }
 .uhr { display: flex; flex: none; align-items: center; gap: 4px; min-width: 60px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .uhr .ic { width: 16px; height: 16px; color: var(--f-text-2); }
@@ -383,13 +384,28 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
   .nav-link span { display: none; }
 }
 @media (max-width: 559px) {
-  .rand { gap: 4px; padding: 8px 4px 8px 12px; }
-  .uhr { min-width: 40px; }
-  .uhr .ic { display: none; }
-  .platz { padding: 4px; }
+  /* Handy hochkant: Zeit und Pot bilden eine Spalte, genauso aufgebaut wie die Mitspielenden daneben.
+     Symbole stehen untereinander, Zahlen auch, alles auf denselben zwei Zeilen */
+  .rand { gap: 0; padding: 7px 4px 7px 12px; }
+  .zeitpot { display: grid; flex: 1 0 0; align-content: center; min-width: max-content; max-width: 92px; padding-right: 8px; }
+  .uhr, .pot { display: grid; grid-template-columns: 18px auto; justify-content: start; align-items: center; gap: 8px; min-width: 0; height: 22px; font-size: 16px; line-height: 22px; }
+  .uhr .ic { width: 18px; height: 18px; color: var(--f-text); }
+  .pot { --b: 14px; }
+  .pot .stein { justify-self: center; box-shadow: 0 1px 2px var(--schatten); }
+  .leute { flex: var(--n, 3) 1 0; gap: 0; }
+  .platz { max-width: none; padding: 0 4px 0 9px; border-width: 0 0 0 1px; border-color: var(--f-line); border-radius: 0; }
+  .platz.dran { border-color: transparent; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--messing); }
+  .platz-name { font-size: 14px; line-height: 22px; }
+  .platz-info { gap: 6px; height: 22px; font-size: 16px; }
+  /* Flacheres Brett, das Bild wird nur gestaucht. Die obere Leiste verdeckt die Fuge, die untere Reihe ist etwas niedriger */
+  .brett { --leiste: 10px; height: clamp(114px, 17.2dvh, 138px); background-size: 100% 1px, 100% 100%; }
+  .steine { grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .reihe { --unter: 0px; }
+  .reihe:last-child { padding-top: 4px; }
+  .brett .stein[aria-pressed="true"] { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--fuge), 0 0 0 3px var(--rahmen); }
+  .brett .reihe:last-child .stein[aria-pressed="true"] { transform: translateY(-1px); }
   .reihe { gap: 2px; padding-inline: 8px; }
   /* Zu viert ist es eng: Die Zahl der Steine steht dann ohne das kleine Bild unter dem Namen */
-  .leute:has(> :nth-child(3)) { gap: 0; }
   .leute:has(> :nth-child(3)) .platz-info .stein { display: none; }
 }
 @media (max-width: 359px) {
