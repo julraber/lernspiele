@@ -31,7 +31,8 @@ let ich = konto();
 // Zuletzt erzeugte Karten mit PINs. Sie bleiben nur, bis die Seite verlassen wird.
 let karten = null;
 
-// Admin-Modus: Admins sehen alle Klassen und können sie öffnen, ohne beizutreten
+// Admin-Modus: Schuladmins sehen alle Klassen ihrer Schule und können sie öffnen, ohne beizutreten.
+// Der Superadmin wählt dazu aus, welche Schule er ansieht.
 const ADMIN_SCHLUESSEL = 'lk-admin-modus';
 const adminModus = () => {
   try {
@@ -40,14 +41,40 @@ const adminModus = () => {
     return false;
   }
 };
+const SCHUL_SCHLUESSEL = 'lk-admin-schule';
+let adminSchulen = [];
+const adminSchule = () => {
+  let id = 0;
+  try {
+    id = Number(localStorage.getItem(SCHUL_SCHLUESSEL));
+  } catch { /* privater Modus */ }
+  return adminSchulen.find((s) => s.id === id) || adminSchulen.find((s) => s.eigene) || ich?.schule || { id: 0, name: '' };
+};
+// Klassenliste holen, für den Superadmin im Admin-Modus mit der gewählten Schule
+async function klassenHolen() {
+  if (!ich?.superadmin || !adminModus()) return api('/lehrkraft/klassen');
+  adminSchulen = (await api('/admin/schulen')).schulen;
+  return api(`/lehrkraft/klassen?schule=${adminSchule().id}`);
+}
+const fremdeSchule = () => !!ich?.superadmin && adminModus() && adminSchule().id !== ich.schule?.id;
 const adminSchalter = () => (ich?.admin ? `
-  <label class="switch admin-schalter"><input type="checkbox" role="switch" id="admin-modus" ${adminModus() ? 'checked' : ''}><span>Admin-Modus</span></label>` : '');
+  <div class="admin-leiste">
+    ${ich.superadmin && adminModus() && adminSchulen.length > 1 ? `
+      <label class="stats-filter"><span class="sr">Schule</span><select id="admin-schule">${adminSchulen.map((s) => `<option value="${s.id}" ${s.id === adminSchule().id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : ''}
+    <label class="switch admin-schalter"><input type="checkbox" role="switch" id="admin-modus" ${adminModus() ? 'checked' : ''}><span>Admin-Modus</span></label>
+  </div>` : '');
 function adminSchalterAnbinden() {
   $('#admin-modus')?.addEventListener('change', (e) => {
     try {
       localStorage.setItem(ADMIN_SCHLUESSEL, e.target.checked ? '1' : '0');
     } catch { /* privater Modus */ }
     toast(e.target.checked ? 'Admin-Modus an: du siehst alle Klassen' : 'Admin-Modus aus');
+    route();
+  });
+  $('#admin-schule')?.addEventListener('change', (e) => {
+    try {
+      localStorage.setItem(SCHUL_SCHLUESSEL, e.target.value);
+    } catch { /* privater Modus */ }
     route();
   });
 }
@@ -111,12 +138,12 @@ const namenLehrkraefte = (k) => k.lehrkraefte.map((l) => (l.ich ? 'du' : l.anzei
 
 function navigation() {
   const seite = location.hash.split('/')[1] || 'klassen';
-  const aktiv = (ziel) => seite === ziel || (ziel === 'klassen' && ['klasse', 'neu', 'karten'].includes(seite)) || (ziel === 'rueckmeldungen' && seite === 'lektorat');
+  const aktiv = (ziel) => seite === ziel || (ziel === 'klassen' && ['klasse', 'neu', 'karten'].includes(seite)) || (ziel === 'rueckmeldungen' && seite === 'lektorat') || (ziel === 'schulen' && seite === 'schule');
   const link = (ziel, text) => `<a href="#/${ziel}" ${aktiv(ziel) ? 'aria-current="page"' : ''}>${text}</a>`;
   $('#nav').innerHTML = `
     ${link('klassen', 'Meine Klassen')}
     ${link('rueckmeldungen', 'Rückmeldungen')}
-    ${ich?.admin ? link('lehrkraefte', 'Lehrkräfte') : ''}
+    ${ich?.superadmin ? link('schulen', 'Schulen') : ich?.admin ? link('lehrkraefte', 'Lehrkräfte') : ''}
     ${link('konto', 'Mein Konto')}`;
 }
 
@@ -137,6 +164,8 @@ async function route() {
   if (seite === 'konto') return kontoSeite(id);
   if (seite === 'lektorat' || (seite === 'rueckmeldungen' && id === 'lektorat')) return lektoratSeite();
   if (seite === 'rueckmeldungen') return rueckmeldungenSeite();
+  if (seite === 'schulen' && ich.superadmin) return schulenSeite();
+  if (seite === 'schule' && id && ich.superadmin) return lehrkraefteSeite(Number(id));
   if (seite === 'lehrkraefte' && ich.admin) return lehrkraefteSeite();
   if (seite === 'klassen' && id === 'alle') return klassenListe(true);
   return klassenListe(false);
@@ -148,13 +177,15 @@ async function klassenListe(zuAllen) {
   laedt('Klassen werden geladen');
   let d;
   try {
-    d = await api('/lehrkraft/klassen');
+    d = await klassenHolen();
   } catch (err) {
     return fehlerSeite(err, false);
   }
   const andere = d.alle.filter((k) => !k.ichDabei);
   const admin = adminModus() && d.verwaltung;
   const liste = admin ? d.verwaltung : d.meine;
+  const fremd = fremdeSchule();
+  const schule = admin && ich.superadmin ? adminSchule().name : ich.schule?.name || '';
   const zeile = (k) => `
     <a class="class-row" href="#/klasse/${k.id}">
       <span class="class-name">${esc(k.anzeige)}${k.archiv ? ' <span class="tag">Archiv</span>' : ''}</span>
@@ -175,10 +206,10 @@ async function klassenListe(zuAllen) {
       <div class="page-head">
         <div>
           <h1>${admin ? 'Alle Klassen' : 'Meine Klassen'}</h1>
-          <p class="lead">${admin ? 'Admin-Modus: alle Klassen der Schule, auch archivierte. Du kannst jede öffnen, ohne beizutreten.' : `Schuljahr ${esc(d.schuljahr)}. Am 1. August zählen die Klassen von selbst eine Stufe weiter.`}</p>
+          <p class="lead">${admin ? `Admin-Modus für ${esc(schule)}, auch mit archivierten Klassen. Du kannst jede öffnen, ohne beizutreten.` : `${schule ? `${esc(schule)}, ` : ''}Schuljahr ${esc(d.schuljahr)}. Am 1. August zählen die Klassen von selbst eine Stufe weiter.`}</p>
         </div>
         <div class="head-actions">
-          <a class="btn btn-primary btn-lg" href="#/neu">${icon('plus', 18)}Klasse oder Kurs anlegen</a>
+          ${fremd ? '<span class="muted">Klassen legen die Lehrkräfte dieser Schule an.</span>' : `<a class="btn btn-primary btn-lg" href="#/neu">${icon('plus', 18)}Klasse oder Kurs anlegen</a>`}
           ${adminSchalter()}
         </div>
       </div>
@@ -190,7 +221,7 @@ async function klassenListe(zuAllen) {
         </ol>`}
     </section>
 
-    <section class="section" id="beitreten">
+    <section class="section" id="beitreten" ${fremd ? 'hidden' : ''}>
       <div class="section-head">
         <h2>Einer Klasse beitreten</h2>
         <p class="muted">Mehrere Lehrkräfte können zu einer Klasse gehören, zum Beispiel für Deutsch und Mathe.</p>
@@ -351,6 +382,7 @@ async function klassenSeite(id) {
           <h1>${esc(klasseTitel(klasse))}</h1>
           <p class="lead">${artText(klasse)} · Abiturjahrgang ${klasse.abi} · ${schueler.length} ${schueler.length === 1 ? 'Kind' : 'Kinder'}</p>
           <p class="muted teachers">Lehrkräfte: ${esc(namenLehrkraefte(klasse))}</p>
+          ${klasse.schule && klasse.schule.id !== ich.schule?.id ? `<p class="muted teachers">${esc(klasse.schule.name)}</p>` : ''}
         </div>
         <div class="code-box"><span>Klassencode</span><b>${esc(codeAnzeige(klasse.code))}</b></div>
       </div>
@@ -600,12 +632,12 @@ async function klassenSeite(id) {
   });
 }
 
-function namensDialog(alt) {
+function namensDialog(alt, feld = 'Neuer Spitzname', max = 24) {
   const d = $('#dialog');
   d.innerHTML = `
     <form method="dialog" class="dialog-inner form">
       <h2>Umbenennen</h2>
-      <label>Neuer Spitzname<input name="name" maxlength="24" value="${esc(alt)}" required></label>
+      <label>${feld}<input name="name" maxlength="${max}" value="${esc(alt)}" required></label>
       <div class="dialog-actions">
         <button class="btn" value="nein" formnovalidate>Abbrechen</button>
         <button class="btn btn-primary" value="ja">Speichern</button>
@@ -997,6 +1029,7 @@ function kartenSeite() {
     return;
   }
   const { klasse, liste } = karten;
+  const schule = klasse.schule?.name || ich.schule?.name || '';
   const adresse = `${STARTSEITE}?code=${klasse.code}`;
   const qr = qrSvg(adresse, { titel: `QR-Code für die ${klasse.anzeige}` });
   const kurz = STARTSEITE.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -1028,7 +1061,8 @@ function kartenSeite() {
           <div class="card-qr">${qr}</div>
           <footer>
             <span class="mono">${esc(kurz)}</span>
-            <span>Scannen oder Code eingeben, Namen wählen, PIN tippen. Die PIN bleibt geheim.</span>
+            ${schule ? `<span>${esc(schule)}</span>` : ''}
+            <span>Scannen oder Schule und Code eingeben. Die PIN bleibt geheim.</span>
           </footer>
         </article>`).join('')}
     </div>`;
@@ -1040,7 +1074,7 @@ function kontoSeite(teil) {
   view.innerHTML = `
     <section class="narrow">
       <h1>Mein Konto</h1>
-      <p class="lead">Benutzername <b>${esc(ich.benutzername)}</b>. E-Mail-Adressen werden nicht gespeichert. Bei vergessenem Passwort gibt die Person, die die Seite betreut, ein neues Startpasswort.</p>
+      <p class="lead">Benutzername <b>${esc(ich.benutzername)}</b>${ich.schule?.name ? `, ${esc(ich.schule.name)}` : ''}. E-Mail-Adressen werden nicht gespeichert. Bei vergessenem Passwort gibt der Schuladmin ein neues Startpasswort.</p>
       <form id="f-name" class="form card-form">
         <h2>Anzeigename</h2>
         <label>So sehen dich andere Lehrkräfte<input name="anzeigename" maxlength="60" value="${esc(ich.anzeigename)}" required></label>
@@ -1097,35 +1131,90 @@ function kontoSeite(teil) {
   });
 }
 
-// ----- Lehrkräfte verwalten (nur mit Verwaltungsrecht)
-async function lehrkraefteSeite() {
-  laedt();
-  let d;
+// ----- Schulen verwalten (nur Superadmin)
+const menge = (n, eins, viele) => `${zahl(n)} ${n === 1 ? eins : viele}`;
+async function schulenSeite() {
+  laedt('Schulen werden geladen');
+  let schulen;
   try {
-    d = await api('/admin/lehrkraefte');
+    schulen = (await api('/admin/schulen')).schulen;
   } catch (err) {
     return fehlerSeite(err, false);
   }
-  const datum = (ms) => (ms ? new Date(ms).toLocaleDateString('de-DE') : 'noch nie');
   view.innerHTML = `
     <section>
       <div class="page-head">
         <div>
-          <h1>Lehrkräfte</h1>
-          <p class="lead">Es gibt keine Selbstregistrierung. Hier legst du Zugänge an und vergibst neue Startpasswörter.</p>
+          <h1>Schulen</h1>
+          <p class="lead">Schulen und Schuladmins legst nur du an. Schuladmins verwalten danach die Lehrkräfte ihrer eigenen Schule.</p>
+        </div>
+      </div>
+      <div class="class-list">
+        ${schulen.map((s) => `
+          <a class="class-row school-row" href="#/schule/${s.id}">
+            <span class="class-name">${esc(s.name)}</span>
+            <span class="class-meta">${menge(s.lehrkraefte, 'Lehrkraft', 'Lehrkräfte')}, ${s.admins ? menge(s.admins, 'Schuladmin', 'Schuladmins') : 'kein Schuladmin'}</span>
+            <span class="class-meta">${menge(s.klassen, 'Klasse', 'Klassen')}, ${menge(s.kinder, 'Kind', 'Kinder')}</span>
+            ${icon('pfeil', 18)}
+          </a>`).join('')}
+      </div>
+      <form id="schule-neu" class="form card-form" autocomplete="off">
+        <h2>Schule hinzufügen</h2>
+        <label>Name der Schule<input name="name" maxlength="120" required><small>So steht sie bei der Anmeldung zur Auswahl</small></label>
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Schule anlegen</button>
+      </form>
+    </section>`;
+  const f = $('#schule-neu');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    sperren(f);
+    try {
+      const r = await api('/admin/schulen', 'POST', { name: f.elements.name.value });
+      toast('Schule angelegt');
+      location.hash = `#/schule/${r.schule.id}`;
+    } catch (err) {
+      formFehler(f, err);
+    }
+  });
+}
+
+// ----- Lehrkräfte einer Schule: Schuladmins sehen die eigene, der Superadmin jede
+async function lehrkraefteSeite(schuleId = 0) {
+  laedt();
+  let d;
+  try {
+    d = await api(`/admin/lehrkraefte${schuleId ? `?schule=${schuleId}` : ''}`);
+  } catch (err) {
+    return fehlerSeite(err, false);
+  }
+  const { schule } = d;
+  const chef = !!ich.superadmin;
+  const leer = !d.lehrkraefte.length;
+  const rolle = (l) => (l.superadmin ? ' <span class="tag">Superadmin</span>' : l.admin && !chef ? ' <span class="tag">Schuladmin</span>' : '');
+  const datum = (ms) => (ms ? new Date(ms).toLocaleDateString('de-DE') : 'noch nie');
+  view.innerHTML = `
+    <section>
+      ${chef ? `<a class="btn btn-quiet btn-sm back" href="#/schulen">${icon('zurueck')}Alle Schulen</a>` : ''}
+      <div class="page-head">
+        <div>
+          <h1>${chef ? esc(schule.name) : 'Lehrkräfte'}</h1>
+          <p class="lead">${chef ? 'Mit dem Schalter machst du eine Lehrkraft zum Schuladmin. Schuladmins legen Lehrkräfte an und vergeben neue Startpasswörter, aber nur an dieser Schule.' : `${esc(schule.name)}. Es gibt keine Selbstregistrierung. Hier legst du Zugänge an und vergibst neue Startpasswörter.`}</p>
         </div>
       </div>
       <div id="neu-zugang"></div>
-      <table class="table">
-        <thead><tr><th>Name</th><th>Benutzername</th><th class="num">Klassen</th><th>Zuletzt angemeldet</th><th><span class="sr">Aktionen</span></th></tr></thead>
+      ${leer ? '<p class="muted">Noch keine Lehrkräfte an dieser Schule. Lege zuerst einen Schuladmin an, der die übrigen Zugänge selbst verwaltet.</p>' : ''}
+      <table class="table lk-tabelle" ${leer ? 'hidden' : ''}>
+        <thead><tr><th>Name</th><th>Benutzername</th>${chef ? '<th>Schuladmin</th>' : ''}<th class="num">Klassen</th><th>Zuletzt angemeldet</th><th><span class="sr">Aktionen</span></th></tr></thead>
         <tbody>
           ${d.lehrkraefte.map((l) => `
             <tr data-id="${l.id}" data-name="${esc(l.anzeigename)}" data-benutzer="${esc(l.benutzername)}">
-              <td>${esc(l.anzeigename)}${l.admin ? ' <span class="tag">Verwaltung</span>' : ''}${l.passwortNeu ? ' <span class="tag">Startpasswort</span>' : ''}</td>
+              <td>${esc(l.anzeigename)}${rolle(l)}${l.passwortNeu ? ' <span class="tag">Startpasswort</span>' : ''}</td>
               <td class="mono-cell">${esc(l.benutzername)}</td>
-              <td class="num">${l.klassen}</td>
-              <td class="muted">${datum(l.letzteAnmeldung)}</td>
-              <td class="row-actions">${l.ich ? '<span class="muted">Das bist du</span>' : `
+              ${chef ? `<td data-feld="Schuladmin">${l.superadmin ? '' : `<label class="switch"><span class="sr">${esc(l.anzeigename)} ist Schuladmin</span><input type="checkbox" role="switch" data-admin ${l.admin ? 'checked' : ''}></label>`}</td>` : ''}
+              <td class="num" data-feld="Klassen">${l.klassen}</td>
+              <td class="muted" data-feld="Zuletzt angemeldet">${datum(l.letzteAnmeldung)}</td>
+              <td class="row-actions">${l.ich ? '<span class="muted">Das bist du</span>' : !l.verwaltbar ? '' : `
                 <button type="button" class="btn btn-sm" data-act="pw">Neues Startpasswort</button>
                 <button type="button" class="btn btn-sm btn-quiet danger" data-act="del">Löschen</button>`}
               </td>
@@ -1138,11 +1227,59 @@ async function lehrkraefteSeite() {
           <label>Anzeigename<input name="anzeigename" placeholder="z. B. Frau Yilmaz" required></label>
           <label>Benutzername<input name="benutzername" placeholder="z. B. yilmaz" autocapitalize="none" spellcheck="false" required></label>
         </div>
-        <label class="check"><input type="checkbox" name="admin"><span>Darf selbst Lehrkräfte verwalten</span></label>
+        ${chef ? `<label class="check"><input type="checkbox" name="admin" ${leer ? 'checked' : ''}><span>Schuladmin: darf Lehrkräfte dieser Schule verwalten</span></label>` : ''}
         <p class="form-error" role="alert"></p>
         <button type="submit" class="btn btn-primary">Zugang anlegen</button>
       </form>
+      ${chef ? `
+      <div class="card-form danger-zone">
+        <h2>Schule bearbeiten</h2>
+        <div class="danger-row">
+          <div><b>Umbenennen</b><p class="muted">Der neue Name erscheint sofort bei der Anmeldung.</p></div>
+          <button type="button" class="btn" id="schule-name">Umbenennen</button>
+        </div>
+        <div class="danger-row">
+          <div><b>Schule löschen</b><p class="muted">Geht erst, wenn sie keine Lehrkräfte und keine Klassen mehr hat.</p></div>
+          <button type="button" class="btn btn-danger" id="schule-weg" ${leer ? '' : 'disabled'}>Schule löschen</button>
+        </div>
+      </div>` : ''}
     </section>`;
+
+  $('#schule-name')?.addEventListener('click', async () => {
+    const neu = await namensDialog(schule.name, 'Neuer Name der Schule', 120);
+    if (!neu || neu === schule.name) return;
+    try {
+      await api(`/admin/schulen/${schule.id}`, 'PATCH', { name: neu });
+      if (schule.id === ich.schule?.id) hub?.kontoGeaendert({ schule: { id: schule.id, name: neu } });
+      ich = konto();
+      toast('Schule umbenannt');
+      lehrkraefteSeite(schuleId);
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  $('#schule-weg')?.addEventListener('click', async () => {
+    if (!(await frage(`${schule.name} löschen?`, 'Die Schule steht danach nicht mehr bei der Anmeldung zur Auswahl.', 'Schule löschen'))) return;
+    try {
+      await api(`/admin/schulen/${schule.id}`, 'DELETE');
+      toast('Schule gelöscht');
+      location.hash = '#/schulen';
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  view.querySelector('tbody').addEventListener('change', async (e) => {
+    const inp = e.target.closest('[data-admin]');
+    if (!inp) return;
+    const tr = inp.closest('tr');
+    try {
+      await api(`/admin/lehrkraefte/${tr.dataset.id}`, 'PATCH', { admin: inp.checked });
+      toast(inp.checked ? `${tr.dataset.name} ist jetzt Schuladmin` : `${tr.dataset.name} ist kein Schuladmin mehr`);
+    } catch (err) {
+      inp.checked = !inp.checked;
+      toast(err.message);
+    }
+  });
 
   const zugang = (titel, benutzer, pw) => {
     $('#neu-zugang').innerHTML = `
@@ -1151,13 +1288,14 @@ async function lehrkraefteSeite() {
         <p>Gib diese Daten weiter. Beim ersten Anmelden wird ein eigenes Passwort gewählt. Das Startpasswort wird nur jetzt angezeigt.</p>
         <dl>
           <div><dt>Adresse</dt><dd class="mono">${esc(STARTSEITE)}#lehrkraft</dd></div>
+          <div><dt>Schule</dt><dd>${esc(schule.name)}</dd></div>
           <div><dt>Benutzername</dt><dd class="mono">${esc(benutzer)}</dd></div>
           <div><dt>Startpasswort</dt><dd class="mono">${esc(pw)}</dd></div>
         </dl>
         <button type="button" class="btn btn-sm" id="kopieren">Zugangsdaten kopieren</button>
       </div>`;
     $('#kopieren').addEventListener('click', async () => {
-      const text = `Lernspiele-Bot, Login für Lehrkräfte\nAdresse: ${STARTSEITE}#lehrkraft\nBenutzername: ${benutzer}\nStartpasswort: ${pw}\nBeim ersten Anmelden wählst du ein eigenes Passwort.`;
+      const text = `Lernspiele-Bot, Login für Lehrkräfte\nAdresse: ${STARTSEITE}#lehrkraft\nSchule: ${schule.name}\nBenutzername: ${benutzer}\nStartpasswort: ${pw}\nBeim ersten Anmelden wählst du ein eigenes Passwort.`;
       try {
         await navigator.clipboard.writeText(text);
         toast('Zugangsdaten kopiert');
@@ -1173,8 +1311,8 @@ async function lehrkraefteSeite() {
     e.preventDefault();
     sperren(f);
     try {
-      const r = await api('/admin/lehrkraefte', 'POST', { anzeigename: f.anzeigename.value, benutzername: f.benutzername.value, admin: f.admin.checked });
-      await lehrkraefteSeite();
+      const r = await api('/admin/lehrkraefte', 'POST', { anzeigename: f.anzeigename.value, benutzername: f.benutzername.value, admin: !!f.admin?.checked, schule: schule.id });
+      await lehrkraefteSeite(schuleId);
       zugang(`Zugang für ${r.lehrkraft.anzeigename}`, r.lehrkraft.benutzername, r.startpasswort);
     } catch (err) {
       formFehler(f, err);
@@ -1191,13 +1329,13 @@ async function lehrkraefteSeite() {
       if (b.dataset.act === 'pw') {
         if (!(await frage(`Neues Startpasswort für ${nm}?`, 'Das bisherige Passwort gilt danach nicht mehr. Klassen und Einstellungen bleiben erhalten.', 'Startpasswort erzeugen', false))) return;
         const r = await api(`/admin/lehrkraefte/${id}/passwort`, 'POST', {});
-        await lehrkraefteSeite();
+        await lehrkraefteSeite(schuleId);
         zugang(`Neues Startpasswort für ${nm}`, tr.dataset.benutzer, r.startpasswort);
       } else if (b.dataset.act === 'del') {
-        if (!(await frage(`${nm} löschen?`, 'Das Konto wird gelöscht. Die Klassen bleiben bestehen, die Lehrkraft gehört nur nicht mehr dazu. Klassen ohne Lehrkraft kann jede Lehrkraft wieder übernehmen.', 'Konto löschen'))) return;
+        if (!(await frage(`${nm} löschen?`, 'Das Konto wird gelöscht. Die Klassen bleiben bestehen, die Lehrkraft gehört nur nicht mehr dazu. Klassen ohne Lehrkraft kann jede Lehrkraft der Schule wieder übernehmen.', 'Konto löschen'))) return;
         await api(`/admin/lehrkraefte/${id}`, 'DELETE');
         toast(`${nm} wurde gelöscht`);
-        lehrkraefteSeite();
+        lehrkraefteSeite(schuleId);
       }
     } catch (err) {
       toast(err.message);
@@ -1212,7 +1350,7 @@ async function rueckmeldungenSeite() {
   try {
     [antworten, klassen] = await Promise.all([
       api('/lektorat/antworten').then((r) => r.antworten || []),
-      api('/lehrkraft/klassen').then((r) => (adminModus() && r.verwaltung ? r.verwaltung : (r.meine || []).filter((k) => !k.archiv))),
+      klassenHolen().then((r) => (adminModus() && r.verwaltung ? r.verwaltung : (r.meine || []).filter((k) => !k.archiv))),
     ]);
   } catch (err) {
     return fehlerSeite(err, false);
@@ -1241,7 +1379,7 @@ async function rueckmeldungenSeite() {
       <div class="page-head">
         <div>
           <h1>Rückmeldungen aus den Spielen</h1>
-          <p class="lead">Was die Spiele über Fehler und unbekannte Antworten melden, gesammelt an einer Stelle.${adminModus() ? ' Admin-Modus: alle Klassen der Schule.' : ''}</p>
+          <p class="lead">Was die Spiele über Fehler und unbekannte Antworten melden, gesammelt an einer Stelle.${adminModus() ? ` Admin-Modus: alle Klassen, ${esc(ich.superadmin ? adminSchule().name : ich.schule?.name || '')}.` : ''}</p>
         </div>
         ${adminSchalter()}
       </div>
@@ -1331,7 +1469,7 @@ async function lektoratSeite() {
             <button class="btn" type="button" id="neu">Aktualisieren</button>
           </div>
         </div>
-        ${antworten.length ? `<p class="muted">${antworten.length} verschiedene Antworten, insgesamt ${summe}-mal eingegeben. Ordne eine Antwort in <code>oberstufenlektorat/js/aufgaben-was-passt.js</code> ein und klicke danach auf „Eingeordnet“.</p>` : hinweis('Noch keine unbekannten Antworten. Sobald jemand ein Wort eingibt, das in keiner Liste steht, erscheint es hier.')}
+        ${antworten.length ? `<p class="muted">${antworten.length} verschiedene Antworten, insgesamt ${summe}-mal eingegeben, von allen Schulen zusammen.${ich.superadmin ? ' Ordne eine Antwort in <code>oberstufenlektorat/js/aufgaben-was-passt.js</code> ein und klicke danach auf „Eingeordnet“.' : ''}</p>` : hinweis('Noch keine unbekannten Antworten. Sobald jemand ein Wort eingibt, das in keiner Liste steht, erscheint es hier.')}
         ${g.map(([id, zeilen]) => {
           const a = AUFGABEN.find((x) => x.id === id);
           const teil = a && TEILE.find((t) => t.id === a.teil);
@@ -1342,7 +1480,7 @@ async function lektoratSeite() {
               <table class="table">
                 <thead><tr><th>Antwort</th><th class="num">Anzahl</th><th>Zuletzt</th><th><span class="sr">Aktion</span></th></tr></thead>
                 <tbody>${zeilen.map((z) => `<tr><td>${esc(z.antwort)}</td><td class="num">${z.anzahl}</td><td class="muted">${datum(z.zuletzt)}</td>
-                  <td class="row-actions"><button class="btn btn-sm" type="button" data-weg="${esc(z.aufgabe)}" data-wort="${esc(z.antwort)}">Eingeordnet</button></td></tr>`).join('')}</tbody>
+                  <td class="row-actions">${ich.superadmin ? `<button class="btn btn-sm" type="button" data-weg="${esc(z.aufgabe)}" data-wort="${esc(z.antwort)}">Eingeordnet</button>` : ''}</td></tr>`).join('')}</tbody>
               </table>
             </section>`;
         }).join('')}

@@ -1,6 +1,6 @@
 # Lernspiele
 
-Startseite für alle Lernspiele. Jedes Spiel liegt in einem eigenen Ordner mit einer eigenen `index.html`. Die Seite braucht eine Anmeldung: Kinder mit Klassencode und PIN, Lehrkräfte mit Benutzername und Passwort. Einrichtung in `datenbank/ANLEITUNG.md`.
+Startseite für alle Lernspiele. Jedes Spiel liegt in einem eigenen Ordner mit einer eigenen `index.html`. Die Seite braucht eine Anmeldung: erst die Schule wählen, dann Kinder mit Klassencode und PIN, Lehrkräfte mit Benutzername und Passwort. Einrichtung in `datenbank/ANLEITUNG.md`.
 
 ```
 index.html        ← Startseite mit Anmeldung (Texte und Musik stehen oben in dieser Datei)
@@ -8,7 +8,7 @@ spiele.js         ← Spieleliste, wird bei jeder Veröffentlichung aus den spie
 musik.js          ← Senderliste für den Musik-Player, wird aus den Ordnern in musik/ erzeugt
 werkzeuge/        ← spieleliste.mjs, das Skript dafür (Build-Befehl bei Cloudflare)
 gemeinsam/        ← Anmeldung, Leiste mit Menü und Musik, QR-Codes, Anbindung der Spiele (spiel.js)
-lehrkraft/        ← Lehrkraft-Bereich: Klassen, Freischaltungen, Login-Karten, Konto, Lehrkräfte
+lehrkraft/        ← Lehrkraft-Bereich: Klassen, Freischaltungen, Login-Karten, Konto, Schulen und Lehrkräfte
 404.html          ← Seite für falsche Links
 musik/            ← ein Unterordner pro Musikrichtung, zum Beispiel musik/Gemütlich/
 schneeroboter/    ← erstes Spiel (MBI)

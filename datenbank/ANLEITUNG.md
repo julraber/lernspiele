@@ -28,6 +28,14 @@ Dabei werden alle Klassen, Kinderkonten, Türme und Anmeldungen gelöscht und in
 
 `GEHEIMNIS` und die Verbindung `DB` bleiben, wie sie sind. Fertig, die Schritte 1 bis 5 unten brauchst du dann nicht.
 
+## Umstellung auf mehrere Schulen (Dezember 2026)
+
+In der Datenbank ist nichts von Hand zu tun. Nach dem Hochladen baut der Server die Datenbank beim ersten Aufruf der Seite selbst um:
+
+- Es kommen die Tabelle `schulen` und drei Spalten dazu. Gelöscht wird nichts.
+- Alle vorhandenen Lehrkräfte, Klassen und Kinder gehören danach zum Staatlichen Gymnasium „Wilhelm von Humboldt“ Nordhausen. Passwörter, PINs, Login-Karten und Spielstände gelten weiter.
+- Das älteste Konto mit Verwaltungsrecht (das aus der Einrichtung) wird Superadmin. Wer sonst schon Lehrkräfte verwalten durfte, ist danach Schuladmin dieser Schule.
+
 ## Auswertung einrichten (Fortschritt und Fehler)
 
 Gilt für eine Datenbank, die schon läuft. Bei einer ganz neuen Datenbank sind die Tabellen schon in `schema.sql` enthalten.
@@ -83,24 +91,38 @@ Prüfen: `https://DEINE-ADRESSE/api/status` im Browser öffnen. Dort soll `{"ok"
 
 1. Die Seite öffnen und unten auf **Login für Lehrkräfte** klicken.
 2. Es erscheint „Erste Einrichtung“. Einrichtungscode, Benutzername, Anzeigename und ein Passwort eintragen.
-3. Fertig. Dein Konto hat das Verwaltungsrecht. Die Einrichtung ist ab jetzt gesperrt.
+3. Fertig. Dein Konto ist Superadmin. Die Einrichtung ist ab jetzt gesperrt.
 
 Den `EINRICHTUNGSCODE` kannst du danach in Cloudflare wieder löschen.
 
-## Kolleginnen und Kollegen eintragen
+## Schulen, Schuladmins und Lehrkräfte
 
-Menü oben rechts → **Lehrkräfte verwalten** → Anzeigename und Benutzername eintragen → **Zugang anlegen**. Es erscheinen Adresse, Benutzername und ein Startpasswort zum Kopieren. Beim ersten Anmelden wählt die Kollegin oder der Kollege ein eigenes Passwort. Passwort vergessen: dort **Neues Startpasswort**. E-Mail-Adressen gibt es nicht.
+| | Superadmin (du) | Schuladmin | Lehrkraft |
+|---|---|---|---|
+| Schulen anlegen, umbenennen, löschen | ja | nein | nein |
+| Schuladmins ernennen | ja | nein | nein |
+| Lehrkräfte anlegen, löschen, neues Startpasswort | alle Schulen | eigene Schule | nein |
+| Konten von Schuladmins ändern | ja | nein | nein |
+| Admin-Modus: Klassen ansehen, ohne beizutreten | alle Schulen | eigene Schule | nein |
+
+**Neue Schule:** Menü oben rechts → **Schulen und Lehrkräfte** → Name eintragen → **Schule anlegen**. Danach öffnet sich die Schule, und du trägst dort den ersten Schuladmin ein.
+
+**Neue Lehrkraft:** in der Schule (Superadmin) oder unter Menü → **Lehrkräfte verwalten** (Schuladmin) Anzeigename und Benutzername eintragen → **Zugang anlegen**. Es erscheinen Adresse, Schule, Benutzername und ein Startpasswort zum Kopieren. Beim ersten Anmelden wird ein eigenes Passwort gewählt. Passwort vergessen: dort **Neues Startpasswort**. E-Mail-Adressen gibt es nicht. Jedes Konto gehört fest zu einer Schule. Den Benutzernamen `mueller` darf es deshalb an jeder Schule einmal geben, die Anmeldung klappt nur mit der richtigen Schule.
+
+**Schuladmin ernennen:** in der Schule den Schalter **Schuladmin** neben dem Namen einschalten. Ausschalten nimmt das Recht wieder weg.
+
+**Schule löschen** geht erst, wenn sie keine Lehrkräfte und keine Klassen mehr hat.
 
 ## So arbeiten Lehrkräfte damit
 
 1. Menü oben rechts → **Meine Klassen** → **Klasse oder Kurs anlegen**. Namen wie „6.2“, „6/2“ oder „Klasse 6-II“ werden erkannt. Gibt es die Klasse schon, schlägt die Seite vor, ihr beizutreten, statt sie doppelt anzulegen. In Klasse 11 und 12 sind freie Kursnamen möglich, zum Beispiel „De eA 1“.
 2. Spitznamen eintragen, einen pro Zeile. Sofort erscheinen die **Login-Karten** mit QR-Code, Klassencode, Spitzname und PIN, 8 Karten pro A4-Seite. **Karten drucken** drücken.
 3. In der Klasse die **Spiele freischalten**, die die Kinder sehen sollen. Die Kinder sehen nur freigeschaltete Spiele.
-4. Die Kinder scannen den QR-Code oder tippen den Klassencode ein, wählen ihren Namen und tippen die PIN. Danach startet die Musik und jedes Spiel macht dort weiter, wo das Kind aufgehört hat, auch auf einem anderen Gerät.
+4. Die Kinder scannen den QR-Code oder wählen ihre Schule und tippen den Klassencode ein. Das Gerät merkt sich die Schule. Dann wählen sie ihren Namen und tippen die PIN. Danach startet die Musik und jedes Spiel macht dort weiter, wo das Kind aufgehört hat, auch auf einem anderen Gerät.
 
 Weiteres:
 
-- **Mehrere Lehrkräfte pro Klasse.** Jede Lehrkraft kann jeder Klasse beitreten und wieder austreten. Freischaltungen gelten für alle Lehrkräfte der Klasse. Löschen kann man eine Klasse nur, wenn man die einzige Lehrkraft darin ist.
+- **Mehrere Lehrkräfte pro Klasse.** Jede Lehrkraft kann jeder Klasse ihrer Schule beitreten und wieder austreten. Freischaltungen gelten für alle Lehrkräfte der Klasse. Löschen kann man eine Klasse nur, wenn man die einzige Lehrkraft darin ist.
 - **Schuljahreswechsel.** Klassen sind an den Abiturjahrgang gebunden. Am 1. August wird aus der 6.2 von selbst die 7.2. Nach dem Abitur wird die Klasse archiviert und ein Jahr später automatisch gelöscht.
 - **Fortschritt und Fehler.** In der Klasse oben → **Fortschritt und Fehler**, oder im Menü unter **Rückmeldungen aus den Spielen**. Pro Spiel: die Klassenübersicht (wie weit jedes Kind ist), schwierige Aufgaben, typische falsche Antworten und mit einem Klick auf den Namen die Einzelansicht eines Kindes über alle Spiele. Fehlerzahlen gelten für das laufende Schuljahr und werden am 1. August gelöscht. Selbst getippte Texte werden nie gespeichert, nur gezählt.
 - **In der Klasse:** einem Kind eine neue PIN geben (hebt auch eine Sperre auf), umbenennen, löschen, Kinder nachtragen, alle Karten neu drucken (dafür bekommen alle neue PINs), beim 1x1 Auswahl und Skyline einstellen, Türme auf 0 setzen.
@@ -119,7 +141,7 @@ Weiteres:
 
 ## Datenschutz
 
-Gespeichert werden: Benutzername und Anzeigename der Lehrkräfte, Klassenname mit Abiturjahrgang, Spitznamen der Kinder, verschlüsselte Passwörter und PINs, die Freischaltungen, die Spielstände jedes Kindes, beim 1x1 Etagen und eine Tagesstatistik, je Kind und Spiel der Fortschritt sowie Versuche und Fehler je Aufgabe mit den gewählten falschen Antwortmöglichkeiten (kein Freitext, gelöscht am 1. August), anonyme Antworten aus dem Oberstufenlektorat und für die Sperren ein Prüfwert der IP-Adresse (höchstens 24 Stunden). Keine Nachnamen, E-Mail-Adressen oder Geburtsdaten. Es werden keine Cookies gesetzt. Der Abschnitt „Anmeldung“ in `rechtliches.html` beschreibt das für die Nutzerinnen und Nutzer.
+Gespeichert werden: Namen der Schulen, Benutzername und Anzeigename der Lehrkräfte, Klassenname mit Abiturjahrgang, Spitznamen der Kinder, verschlüsselte Passwörter und PINs, die Freischaltungen, die Spielstände jedes Kindes, beim 1x1 Etagen und eine Tagesstatistik, je Kind und Spiel der Fortschritt sowie Versuche und Fehler je Aufgabe mit den gewählten falschen Antwortmöglichkeiten (kein Freitext, gelöscht am 1. August), anonyme Antworten aus dem Oberstufenlektorat und für die Sperren ein Prüfwert der IP-Adresse (höchstens 24 Stunden). Keine Nachnamen, E-Mail-Adressen oder Geburtsdaten. Es werden keine Cookies gesetzt. Der Abschnitt „Anmeldung“ in `rechtliches.html` beschreibt das für die Nutzerinnen und Nutzer.
 
 Vor dem Einsatz mit Klassen: mit der Schulleitung und dem Datenschutzbeauftragten der Schule sprechen, weil die Daten bei Cloudflare verarbeitet werden. Für Cloudflare gibt es einen Auftragsverarbeitungsvertrag (Data Processing Addendum), der im Dashboard abgeschlossen werden kann.
 
@@ -128,7 +150,7 @@ Vor dem Einsatz mit Klassen: mit der Schulleitung und dem Datenschutzbeauftragte
 Im Spiel „Was passt zusammen?“ meldet das Spiel Antworten, die in keiner Liste stehen, anonym an den Server: nur die Aufgabennummer und das eingegebene Wort. Gleiche Antworten werden zusammengezählt.
 
 - Ansehen: Menü oben rechts → **Rückmeldungen aus den Spielen** → **Unbekannte Antworten**.
-- Einordnen: die Antwort in `oberstufenlektorat/js/aufgaben-was-passt.js` bei `richtig`, `moeglich` (mit Hinweis) oder `fehler` (mit Erklärung) ergänzen und danach auf **Eingeordnet** klicken.
+- Einordnen (nur Superadmin, die Liste gilt für alle Schulen): die Antwort in `oberstufenlektorat/js/aufgaben-was-passt.js` bei `richtig`, `moeglich` (mit Hinweis) oder `fehler` (mit Erklärung) ergänzen und danach auf **Eingeordnet** klicken.
 - Schutz: höchstens 60 Meldungen pro Gerät in 10 Minuten und höchstens 5000 verschiedene Einträge.
 
 ## Lokal testen (optional)

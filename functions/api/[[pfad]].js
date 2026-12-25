@@ -18,8 +18,11 @@ const PW_SPERRE_MS = 15 * 60 * 1000;
 const ETAGEN_KAPAZITAET = 30;                     // Meister des 1x1: so viele Etagen dürfen auf einmal kommen
 const MS_PRO_ETAGE = 1200;                        // danach höchstens eine Etage pro 1,2 Sekunden
 const MAX_SCHUELER_PRO_KLASSE = 40;
-const MAX_KLASSEN = 600;                          // Klassen und Kurse insgesamt
-const MAX_LEHRKRAEFTE = 120;
+const MAX_KLASSEN = 600;                          // Klassen und Kurse pro Schule
+const MAX_LEHRKRAEFTE = 120;                      // Lehrkräfte pro Schule
+const MAX_SCHULEN = 200;
+// Zu dieser Schule gehört alles, was es vor der Umstellung auf mehrere Schulen schon gab
+const ERSTE_SCHULE = { id: 1, name: 'Staatliches Gymnasium „Wilhelm von Humboldt“ Nordhausen' };
 const SPIELSTAND_MAX = 200 * 1024;                // Zeichen pro Spiel und Kind
 const LETZTE_STUFE = 12;                          // Thüringen: Abitur nach Klasse 12
 const ERSTE_STUFE = 5;
@@ -156,6 +159,60 @@ async function istGedrosselt(env, schluessel, max, fensterMs) {
 }
 const adresse = async (request, env) => sha256(`${request.headers.get('CF-Connecting-IP') || 'lokal'}|${env.GEHEIMNIS}`);
 
+// ---------- Schulen
+// Rollen: Superadmin (ist_superadmin) verwaltet alle Schulen und ernennt Schuladmins.
+// Schuladmin (ist_admin) verwaltet die Lehrkräfte der eigenen Schule, aber keine anderen Admins.
+
+// Baut eine Datenbank aus der Zeit mit nur einer Schule beim ersten Aufruf um. Es kommen nur Spalten und
+// eine Tabelle dazu, gelöscht wird nichts. Jeder Schritt darf mehrfach laufen: Bricht einer ab, macht der
+// nächste Aufruf weiter. Die Zeile in „schulen“ entsteht zuletzt und zeigt, dass alles fertig ist.
+let schulenBereit = false;
+async function schulenEinrichten(env) {
+  if (schulenBereit) return;
+  try {
+    if (await env.DB.prepare('SELECT 1 AS da FROM schulen LIMIT 1').first()) {
+      schulenBereit = true;
+      return;
+    }
+  } catch (err) {
+    if (!fehltTabelle(err)) throw err;
+  }
+  for (const [tabelle, spalte] of [
+    ['lehrkraefte', 'schule_id INTEGER NOT NULL DEFAULT 1'],
+    ['lehrkraefte', 'ist_superadmin INTEGER NOT NULL DEFAULT 0'],
+    ['klassen', 'schule_id INTEGER NOT NULL DEFAULT 1'],
+  ]) {
+    try {
+      await env.DB.prepare(`ALTER TABLE ${tabelle} ADD COLUMN ${spalte}`).run();
+    } catch (err) {
+      if (!/duplicate column/i.test(String(err?.message || err))) throw err;
+    }
+  }
+  // Das älteste Konto mit Verwaltungsrecht ist das aus der Einrichtung: Es wird Superadmin
+  await env.DB.prepare(
+    `UPDATE lehrkraefte SET ist_superadmin = 1 WHERE id = (SELECT MIN(id) FROM lehrkraefte WHERE ist_admin = 1)
+     AND NOT EXISTS (SELECT 1 FROM lehrkraefte WHERE ist_superadmin = 1)`,
+  ).run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS lehrkraefte_schule ON lehrkraefte(schule_id)').run();
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS klassen_schule ON klassen(schule_id)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS schulen (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, erstellt_am INTEGER NOT NULL)').run();
+  await env.DB.prepare('INSERT OR IGNORE INTO schulen (id, name, erstellt_am) VALUES (?, ?, ?)').bind(ERSTE_SCHULE.id, ERSTE_SCHULE.name, Date.now()).run();
+  schulenBereit = true;
+}
+
+const schuleLaden = (env, id) => (id ? env.DB.prepare('SELECT id, name FROM schulen WHERE id = ?').bind(id).first() : null);
+const darfSchule = (ich, schuleId) => !!ich.ist_superadmin || (!!ich.ist_admin && ich.schule_id === schuleId);
+// Konten von Admins ändert nur der Superadmin. Sonst könnte ein Schuladmin sich mit einem
+// neuen Startpasswort in ein fremdes Admin-Konto setzen.
+const darfLehrkraft = (ich, l) => l.id !== ich.id && !l.ist_superadmin
+  && (!!ich.ist_superadmin || (!!ich.ist_admin && l.schule_id === ich.schule_id && !l.ist_admin));
+// Klassenschlüssel und Benutzernamen sind in der ganzen Datenbank eindeutig, die 6.2 und „mueller“ darf es aber
+// an jeder Schule geben. Deshalb steht in der Datenbank die Nummer der Schule davor, zum Beispiel „2:mueller“.
+// Bei der ersten Schule bleibt der Vorsatz weg, damit vorhandene Klassen und Konten gültig bleiben.
+const vorsatz = (schuleId) => (schuleId === ERSTE_SCHULE.id ? '' : `${schuleId}:`);
+const schluesselFuer = (schuleId, schluessel) => vorsatz(schuleId) + schluessel;
+const ohneVorsatz = (schuleId, schluessel) => (schluessel.startsWith(vorsatz(schuleId)) ? schluessel.slice(vorsatz(schuleId).length) : schluessel);
+
 // ---------- Sitzungen
 async function sitzungAnlegen(env, art, kontoId) {
   const token = b64u(zufallsBytes(32));
@@ -250,15 +307,18 @@ function eingabeDeuten(d) {
 }
 
 async function lehrkraefteDerKlassen(env, ids) {
-  if (!ids.length) return new Map();
-  const { results } = await env.DB.prepare(
-    `SELECT kl.klasse_id, l.id, l.anzeigename FROM klasse_lehrkraefte kl JOIN lehrkraefte l ON l.id = kl.lehrkraft_id
-     WHERE kl.klasse_id IN (${ids.map(() => '?').join(',')}) ORDER BY kl.seit`,
-  ).bind(...ids).all();
   const m = new Map();
-  for (const r of results) {
-    if (!m.has(r.klasse_id)) m.set(r.klasse_id, []);
-    m.get(r.klasse_id).push({ id: r.id, anzeigename: r.anzeigename });
+  // D1 erlaubt höchstens 100 Werte pro Abfrage
+  for (let i = 0; i < ids.length; i += 90) {
+    const teil = ids.slice(i, i + 90);
+    const { results } = await env.DB.prepare(
+      `SELECT kl.klasse_id, l.id, l.anzeigename FROM klasse_lehrkraefte kl JOIN lehrkraefte l ON l.id = kl.lehrkraft_id
+       WHERE kl.klasse_id IN (${teil.map(() => '?').join(',')}) ORDER BY kl.seit`,
+    ).bind(...teil).all();
+    for (const r of results) {
+      if (!m.has(r.klasse_id)) m.set(r.klasse_id, []);
+      m.get(r.klasse_id).push({ id: r.id, anzeigename: r.anzeigename });
+    }
   }
   return m;
 }
@@ -282,11 +342,11 @@ function klasseKurz(k, lehrkraefte = [], ichId = 0) {
 }
 
 // Ähnliche oder gleiche Klassen finden, damit niemand eine Klasse doppelt anlegt
-async function aehnlicheKlassen(env, deutung, ichId) {
-  const { results } = await env.DB.prepare('SELECT * FROM klassen WHERE abi_jahr = ?').bind(deutung.abi).all();
+async function aehnlicheKlassen(env, deutung, ich) {
+  const { results } = await env.DB.prepare('SELECT * FROM klassen WHERE schule_id = ? AND abi_jahr = ?').bind(ich.schule_id, deutung.abi).all();
   const treffer = [];
   for (const k of results) {
-    let gleich = k.schluessel === deutung.schluessel;
+    let gleich = k.schluessel === schluesselFuer(ich.schule_id, deutung.schluessel);
     let aehnlich = false;
     if (!gleich && deutung.art === 'kurs' && k.art === 'kurs') {
       const a = kursKern(deutung.kursname);
@@ -299,7 +359,7 @@ async function aehnlicheKlassen(env, deutung, ichId) {
   const lk = await lehrkraefteDerKlassen(env, treffer.map((t) => t.k.id));
   return treffer
     .sort((a, b) => Number(b.gleich) - Number(a.gleich))
-    .map((t) => ({ ...klasseKurz(t.k, lk.get(t.k.id) || [], ichId), gleich: t.gleich }));
+    .map((t) => ({ ...klasseKurz(t.k, lk.get(t.k.id) || [], ich.id), gleich: t.gleich }));
 }
 
 async function neuerKlassencode(env) {
@@ -389,7 +449,8 @@ const kurztext = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').tri
 // ---------- Kinder
 async function kindLaden(env, id) {
   return env.DB.prepare(
-    'SELECT s.*, k.art, k.abi_jahr, k.zug, k.kursname, k.code FROM schueler s JOIN klassen k ON k.id = s.klasse_id WHERE s.id = ?',
+    `SELECT s.*, k.art, k.abi_jahr, k.zug, k.kursname, k.code, sch.name AS schule_name
+     FROM schueler s JOIN klassen k ON k.id = s.klasse_id LEFT JOIN schulen sch ON sch.id = k.schule_id WHERE s.id = ?`,
   ).bind(id).first();
 }
 async function kindAusSitzung(request, env) {
@@ -408,6 +469,7 @@ async function kontoKind(env, k) {
     id: k.id,
     name: k.name,
     klasse: anzeigeVon(k),
+    schule: k.schule_name || '',
     code: k.code,
     spiele: Object.keys(spiele).filter((s) => spiele[s].frei),
     einstellungen,
@@ -416,17 +478,19 @@ async function kontoKind(env, k) {
 }
 
 async function klasseFuerKinder(env, request, roh) {
+  // Mit gewählter Schule gilt nur ein Code dieser Schule. Der QR-Code der Login-Karte kommt ohne Schule, der Code reicht.
+  const gewaehlt = ganzzahl(new URL(request.url).searchParams.get('schule') || 0, 1, Number.MAX_SAFE_INTEGER);
   const c = codeAusEingabe(roh);
   const ip = await adresse(request, env);
   if (await istGedrosselt(env, `code:${ip}`, 20, 10 * 60 * 1000)) fehler(429, 'Zu viele falsche Klassencodes. Bitte warte ein paar Minuten.');
   const klasse = /^[A-Z0-9]{6}$/.test(c) ? await env.DB.prepare('SELECT * FROM klassen WHERE code = ?').bind(c).first() : null;
-  if (!klasse) {
+  if (!klasse || (gewaehlt && klasse.schule_id !== gewaehlt)) {
     await drossel(env, `code:${ip}`, 20, 10 * 60 * 1000);
-    fehler(404, 'Diesen Klassencode gibt es nicht.');
+    fehler(404, gewaehlt ? 'Diesen Klassencode gibt es an deiner Schule nicht.' : 'Diesen Klassencode gibt es nicht.');
   }
   if (istArchiv(klasse)) fehler(410, 'Diese Klasse ist archiviert.');
   const { results } = await env.DB.prepare('SELECT id, name FROM schueler WHERE klasse_id = ? ORDER BY name COLLATE NOCASE').bind(klasse.id).all();
-  return json({ klasse: anzeigeVon(klasse), code: klasse.code, schueler: results });
+  return json({ klasse: anzeigeVon(klasse), code: klasse.code, schule: await schuleLaden(env, klasse.schule_id), schueler: results });
 }
 
 async function kindAnmelden(env, request, d) {
@@ -495,21 +559,33 @@ async function ranglisteFuerKind(env, kind) {
 }
 
 // ---------- Lehrkräfte
+const LEHRKRAFT_MIT_SCHULE = 'SELECT l.*, sch.name AS schule_name FROM lehrkraefte l LEFT JOIN schulen sch ON sch.id = l.schule_id';
 async function lehrkraftAusSitzung(request, env, { auchMitStartpasswort = false } = {}) {
   const s = await sitzungLesen(request, env, 'lehrkraft');
-  const l = await env.DB.prepare('SELECT * FROM lehrkraefte WHERE id = ?').bind(s.konto_id).first();
+  const l = await env.DB.prepare(`${LEHRKRAFT_MIT_SCHULE} WHERE l.id = ?`).bind(s.konto_id).first();
   if (!l) fehler(401, 'Dieses Konto gibt es nicht mehr.');
   if (l.passwort_neu && !auchMitStartpasswort) fehler(403, 'Bitte wähle zuerst ein eigenes Passwort.', { passwortNeu: true });
   return { sitzung: s, ich: l };
 }
-const kontoLehrkraft = (l) => ({ art: 'lehrkraft', id: l.id, benutzername: l.benutzername, anzeigename: l.anzeigename, admin: !!l.ist_admin, passwortNeu: !!l.passwort_neu });
+const kontoLehrkraft = (l) => ({
+  art: 'lehrkraft',
+  id: l.id,
+  benutzername: ohneVorsatz(l.schule_id, l.benutzername),
+  anzeigename: l.anzeigename,
+  schule: { id: l.schule_id, name: l.schule_name || '' },
+  admin: !!(l.ist_admin || l.ist_superadmin),
+  superadmin: !!l.ist_superadmin,
+  passwortNeu: !!l.passwort_neu,
+});
 
 async function lehrkraftAnmelden(env, request, d) {
   const ip = await adresse(request, env);
   if (await istGedrosselt(env, `pw:${ip}`, 20, 15 * 60 * 1000)) fehler(429, 'Zu viele Fehlversuche von diesem Gerät. Bitte warte 15 Minuten.');
   const benutzer = String(d.benutzername || '').trim();
   const pw = String(d.passwort || '');
-  const l = benutzer ? await env.DB.prepare('SELECT * FROM lehrkraefte WHERE benutzername = ?').bind(benutzer).first() : null;
+  // Ein Konto gilt nur an seiner Schule. Ohne Angabe ist die erste Schule gemeint (Einrichtung, ältere Seiten im Browser).
+  const schule = ganzzahl(d.schule, 1, Number.MAX_SAFE_INTEGER) || ERSTE_SCHULE.id;
+  const l = benutzer ? await env.DB.prepare(`${LEHRKRAFT_MIT_SCHULE} WHERE l.benutzername = ? AND l.schule_id = ?`).bind(schluesselFuer(schule, benutzer), schule).first() : null;
   const jetzt = Date.now();
   if (l && l.gesperrt_bis > jetzt) fehler(423, 'Zu viele Fehlversuche. Das Konto ist für ein paar Minuten gesperrt.');
   // auch ohne Konto rechnen, damit die Antwortzeit nichts verrät
@@ -521,7 +597,7 @@ async function lehrkraftAnmelden(env, request, d) {
       await env.DB.prepare('UPDATE lehrkraefte SET fehlversuche = ?, gesperrt_bis = ? WHERE id = ?')
         .bind(fehl >= PW_SPERRE_NACH ? 0 : fehl, fehl >= PW_SPERRE_NACH ? jetzt + PW_SPERRE_MS : 0, l.id).run();
     }
-    fehler(403, 'Benutzername oder Passwort stimmt nicht.');
+    fehler(403, 'Benutzername oder Passwort stimmt nicht. Prüfe auch, ob oben deine Schule steht.');
   }
   await env.DB.prepare('UPDATE lehrkraefte SET fehlversuche = 0, gesperrt_bis = 0, letzte_anmeldung = ? WHERE id = ?').bind(jetzt, l.id).run();
   await aufraeumen(env);
@@ -530,18 +606,19 @@ async function lehrkraftAnmelden(env, request, d) {
 }
 
 // Klasse, zu der die Lehrkraft gehört
-// Im Admin-Modus (Kopfzeile X-Admin-Modus) dürfen Admins jede Klasse öffnen, ohne ihr beizutreten
+// Im Admin-Modus (Kopfzeile X-Admin-Modus) dürfen Schuladmins jede Klasse ihrer Schule öffnen, ohne ihr
+// beizutreten, der Superadmin jede Klasse aller Schulen
 async function meineKlasse(env, ich, id, adminModus = false) {
-  if (adminModus && ich.ist_admin && id) {
+  if (adminModus && id) {
     const k = await env.DB.prepare('SELECT * FROM klassen WHERE id = ?').bind(id).first();
-    if (!k) fehler(404, 'Diese Klasse gibt es nicht.');
+    if (!k || !darfSchule(ich, k.schule_id)) fehler(404, 'Diese Klasse gibt es nicht.');
     return k;
   }
   const k = id ? await env.DB.prepare(
     'SELECT k.* FROM klassen k JOIN klasse_lehrkraefte kl ON kl.klasse_id = k.id WHERE k.id = ? AND kl.lehrkraft_id = ?',
   ).bind(id, ich.id).first() : null;
   if (!k) {
-    const gibts = id && (await env.DB.prepare('SELECT 1 FROM klassen WHERE id = ?').bind(id).first());
+    const gibts = id && (await env.DB.prepare('SELECT 1 FROM klassen WHERE id = ? AND schule_id = ?').bind(id, ich.schule_id).first());
     fehler(gibts ? 403 : 404, gibts ? 'Du gehörst nicht zu dieser Klasse. Tritt ihr zuerst bei.' : 'Diese Klasse gibt es nicht.');
   }
   return k;
@@ -589,9 +666,10 @@ async function klasseGanz(env, klasse, ich) {
   ).bind(klasse.id).all();
   const lk = await lehrkraefteDerKlassen(env, [klasse.id]);
   const spiele = await spieleDerKlasse(env, klasse.id);
+  const schule = await schuleLaden(env, klasse.schule_id);
   const jetzt = Date.now();
   return {
-    klasse: { ...klasseKurz(klasse, lk.get(klasse.id) || [], ich.id), spiele, einmaleins: einmaleinsEinstellungen(spiele) },
+    klasse: { ...klasseKurz(klasse, lk.get(klasse.id) || [], ich.id), schule, spiele, einmaleins: einmaleinsEinstellungen(spiele) },
     schueler: results.map((s) => ({ id: s.id, name: s.name, klein: s.etagen_klein, gross: s.etagen_gross, gesperrt: s.gesperrt_bis > jetzt, aufgaben: s.aufgaben, fehler: s.fehler })),
   };
 }
@@ -600,20 +678,27 @@ const sitzungenDerKlasseLoeschen = (env, klasseId) => env.DB.prepare(
   "DELETE FROM sitzungen WHERE art = 'schueler' AND konto_id IN (SELECT id FROM schueler WHERE klasse_id = ?)",
 ).bind(klasseId);
 
-async function klassenUebersicht(env, ich) {
+// Alle Klassen einer Schule
+async function klassenDerSchule(env, ich, schuleId) {
   const { results } = await env.DB.prepare(
     `SELECT k.*, (SELECT COUNT(*) FROM schueler s WHERE s.klasse_id = k.id) AS anzahl,
             (SELECT COUNT(*) FROM klasse_spiele ks WHERE ks.klasse_id = k.id AND ks.freigeschaltet = 1) AS spiele
-     FROM klassen k ORDER BY k.abi_jahr DESC, k.art, k.zug, k.kursname`,
-  ).all();
+     FROM klassen k WHERE k.schule_id = ? ORDER BY k.abi_jahr DESC, k.art, k.zug, k.kursname`,
+  ).bind(schuleId).all();
   const lk = await lehrkraefteDerKlassen(env, results.map((k) => k.id));
-  const alle = results.map((k) => klasseKurz(k, lk.get(k.id) || [], ich.id));
+  return results.map((k) => klasseKurz(k, lk.get(k.id) || [], ich.id));
+}
+
+async function klassenUebersicht(env, ich, wunschSchule) {
+  const alle = await klassenDerSchule(env, ich, ich.schule_id);
+  // Der Superadmin kann im Admin-Modus eine andere Schule ansehen
+  const andere = ich.ist_superadmin && wunschSchule && wunschSchule !== ich.schule_id ? await klassenDerSchule(env, ich, wunschSchule) : null;
   return {
     schuljahr: `${schuljahrEnde() - 1}/${String(schuljahrEnde()).slice(2)}`,
     meine: alle.filter((k) => k.ichDabei),
-    // für den Admin-Modus: wirklich alle Klassen, auch archivierte
-    ...(ich.ist_admin ? { verwaltung: alle } : {}),
-    // zum Beitreten: alle laufenden Klassen, auch ohne Lehrkraft
+    // für den Admin-Modus: wirklich alle Klassen der Schule, auch archivierte
+    ...(ich.ist_admin || ich.ist_superadmin ? { verwaltung: andere || alle } : {}),
+    // zum Beitreten: alle laufenden Klassen der eigenen Schule, auch ohne Lehrkraft
     alle: alle.filter((k) => !k.archiv),
   };
 }
@@ -646,11 +731,18 @@ async function verteilen(request, env, teile) {
   const m = request.method;
   const d = await lesen(request);
   const [a, b, c, e, f] = teile;
+  const suche = new URL(request.url).searchParams;
 
   // Ist alles eingerichtet?
   if (a === 'status' && m === 'GET') {
     const anzahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM lehrkraefte').first();
     return json({ ok: true, eingerichtet: anzahl.n > 0 });
+  }
+
+  // Schulen zur Auswahl bei der Anmeldung, nur die Namen
+  if (a === 'schulen' && !b && m === 'GET') {
+    const { results } = await env.DB.prepare('SELECT id, name FROM schulen ORDER BY name COLLATE NOCASE').all();
+    return json({ schulen: results });
   }
 
   // Erste Lehrkraft anlegen (nur solange es noch keine gibt)
@@ -664,7 +756,7 @@ async function verteilen(request, env, teile) {
     passwortRegel(d.passwort);
     const benutzer = name(d.benutzername, 'Benutzername', 40);
     const anzeige = name(d.anzeigename || benutzer, 'Anzeigename', 60);
-    await env.DB.prepare('INSERT INTO lehrkraefte (benutzername, anzeigename, passwort_hash, ist_admin, passwort_neu, erstellt_am) VALUES (?, ?, ?, 1, 0, ?)')
+    await env.DB.prepare('INSERT INTO lehrkraefte (benutzername, anzeigename, passwort_hash, ist_admin, ist_superadmin, passwort_neu, erstellt_am) VALUES (?, ?, ?, 1, 1, 0, ?)')
       .bind(benutzer, anzeige, await passwortHash(d.passwort, env), Date.now()).run();
     return json({ ok: true });
   }
@@ -796,32 +888,33 @@ async function verteilen(request, env, teile) {
 
     if (b === 'ich' && m === 'PATCH') {
       const anzeige = name(d.anzeigename, 'Der Anzeigename', 60);
-      const l = await env.DB.prepare('UPDATE lehrkraefte SET anzeigename = ? WHERE id = ? RETURNING *').bind(anzeige, ich.id).first();
-      return json({ konto: kontoLehrkraft(l) });
+      await env.DB.prepare('UPDATE lehrkraefte SET anzeigename = ? WHERE id = ?').bind(anzeige, ich.id).run();
+      return json({ konto: kontoLehrkraft({ ...ich, anzeigename: anzeige }) });
     }
 
-    if (b === 'klassen' && !c && m === 'GET') return json(await klassenUebersicht(env, ich));
+    if (b === 'klassen' && !c && m === 'GET') return json(await klassenUebersicht(env, ich, ganzzahl(suche.get('schule') || 0, 1, Number.MAX_SAFE_INTEGER)));
 
     // Name prüfen, bevor eine Klasse angelegt wird: Gibt es sie schon?
     if (b === 'klassen' && c === 'pruefen' && m === 'POST') {
       const deutung = eingabeDeuten(d);
       if (deutung.brauchtStufe) return json({ deutung, treffer: [] });
-      return json({ deutung, treffer: await aehnlicheKlassen(env, deutung, ich.id), schuljahr: `${schuljahrEnde() - 1}/${String(schuljahrEnde()).slice(2)}` });
+      return json({ deutung, treffer: await aehnlicheKlassen(env, deutung, ich), schuljahr: `${schuljahrEnde() - 1}/${String(schuljahrEnde()).slice(2)}` });
     }
 
     if (b === 'klassen' && !c && m === 'POST') {
       const deutung = eingabeDeuten(d);
       if (deutung.brauchtStufe) fehler(400, 'Bitte die Jahrgangsstufe des Kurses wählen.');
-      const doppelt = await env.DB.prepare('SELECT * FROM klassen WHERE schluessel = ?').bind(deutung.schluessel).first();
+      const schluessel = schluesselFuer(ich.schule_id, deutung.schluessel);
+      const doppelt = await env.DB.prepare('SELECT * FROM klassen WHERE schluessel = ?').bind(schluessel).first();
       if (doppelt) fehler(409, `Die ${anzeigeVon(doppelt)} gibt es schon. Tritt ihr bei, statt sie neu anzulegen.`, { klasseId: doppelt.id });
       const namen = namensListe(d.namen);
       if (namen.length > MAX_SCHUELER_PRO_KLASSE) fehler(400, `In eine Klasse passen höchstens ${MAX_SCHUELER_PRO_KLASSE} Kinder.`);
-      const zahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM klassen').first();
+      const zahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM klassen WHERE schule_id = ?').bind(ich.schule_id).first();
       if (zahl.n >= MAX_KLASSEN) fehler(400, 'Es gibt schon sehr viele Klassen.');
       const jetzt = Date.now();
       const klasse = await env.DB.prepare(
-        'INSERT INTO klassen (art, abi_jahr, zug, kursname, schluessel, code, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *',
-      ).bind(deutung.art, deutung.abi, deutung.zug || null, deutung.kursname || null, deutung.schluessel, await neuerKlassencode(env), ich.id, jetzt).first();
+        'INSERT INTO klassen (schule_id, art, abi_jahr, zug, kursname, schluessel, code, erstellt_von, erstellt_am) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *',
+      ).bind(ich.schule_id, deutung.art, deutung.abi, deutung.zug || null, deutung.kursname || null, schluessel, await neuerKlassencode(env), ich.id, jetzt).first();
       await env.DB.prepare('INSERT INTO klasse_lehrkraefte (klasse_id, lehrkraft_id, seit) VALUES (?, ?, ?)').bind(klasse.id, ich.id, jetzt).run();
       const { neu, hinweis } = namen.length ? await kinderEintragen(env, klasse, namen) : { neu: [], hinweis: '' };
       return json({ klasse: klasseKurz(klasse, [{ id: ich.id, anzeigename: ich.anzeigename }], ich.id), karten: neu, hinweis }, 201);
@@ -833,13 +926,13 @@ async function verteilen(request, env, teile) {
 
       if (e === 'beitreten' && m === 'POST') {
         const k = await env.DB.prepare('SELECT * FROM klassen WHERE id = ?').bind(id).first();
-        if (!k) fehler(404, 'Diese Klasse gibt es nicht.');
+        if (!k || k.schule_id !== ich.schule_id) fehler(404, 'Diese Klasse gibt es nicht.');
         if (istArchiv(k)) fehler(400, 'Diese Klasse ist archiviert.');
         await env.DB.prepare('INSERT OR IGNORE INTO klasse_lehrkraefte (klasse_id, lehrkraft_id, seit) VALUES (?, ?, ?)').bind(id, ich.id, Date.now()).run();
         return json(await klasseGanz(env, k, ich));
       }
 
-      const adminModus = !!ich.ist_admin && request.headers.get('X-Admin-Modus') === '1';
+      const adminModus = !!(ich.ist_admin || ich.ist_superadmin) && request.headers.get('X-Admin-Modus') === '1';
       const klasse = await meineKlasse(env, ich, id, adminModus);
       const dabei = !!(await env.DB.prepare('SELECT 1 FROM klasse_lehrkraefte WHERE klasse_id = ? AND lehrkraft_id = ?').bind(id, ich.id).first());
       const anzahlLk = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM klasse_lehrkraefte WHERE klasse_id = ?').bind(id).first()).n;
@@ -973,7 +1066,7 @@ async function verteilen(request, env, teile) {
   if (a === 'lektorat') {
     if (b === 'antwort' && m === 'POST') return lektoratAntwort(env, request, d);
     if (b === 'antworten') {
-      await lehrkraftAusSitzung(request, env);
+      const { ich } = await lehrkraftAusSitzung(request, env);
       if (!c && m === 'GET') {
         const { results } = await env.DB.prepare(
           'SELECT aufgabe, antwort, anzahl, zuerst, zuletzt FROM lektorat_antworten ORDER BY aufgabe, anzahl DESC, antwort',
@@ -981,6 +1074,8 @@ async function verteilen(request, env, teile) {
         return json({ antworten: results });
       }
       if (c === 'erledigt' && m === 'POST') {
+        // Die Liste gilt für alle Schulen, und einordnen kann nur, wer die Spieldateien bearbeitet
+        if (!ich.ist_superadmin) fehler(403, 'Antworten einordnen kann nur der Superadmin.');
         const aufgabe = String(d.aufgabe || '');
         const antwort = String(d.antwort ?? '');
         if (!aufgabe || !antwort) fehler(400, 'Aufgabe oder Antwort fehlt.');
@@ -990,36 +1085,106 @@ async function verteilen(request, env, teile) {
     }
   }
 
-  // ----- Verwaltung der Lehrkräfte (nur mit Verwaltungsrecht)
+  // ----- Verwaltung: Schulen (nur Superadmin) und Lehrkräfte (Superadmin und Schuladmins)
   if (a === 'admin') {
     const { ich } = await lehrkraftAusSitzung(request, env);
-    if (!ich.ist_admin) fehler(403, 'Dafür brauchst du das Verwaltungsrecht.');
+    if (!ich.ist_admin && !ich.ist_superadmin) fehler(403, 'Dafür brauchst du das Verwaltungsrecht.');
+    const nurSuperadmin = (text) => ich.ist_superadmin || fehler(403, text);
+
+    if (b === 'schulen') {
+      nurSuperadmin('Schulen kann nur der Superadmin verwalten.');
+      const schulname = async (ausser = 0) => {
+        const neu = name(d.name, 'Der Name der Schule', 120);
+        if (await env.DB.prepare('SELECT 1 FROM schulen WHERE name = ? AND id != ?').bind(neu, ausser).first()) fehler(409, `Die Schule „${neu}“ gibt es schon.`);
+        return neu;
+      };
+      if (!c && m === 'GET') {
+        const { results } = await env.DB.prepare(
+          `SELECT s.id, s.name,
+                  (SELECT COUNT(*) FROM lehrkraefte l WHERE l.schule_id = s.id) AS lehrkraefte,
+                  (SELECT COUNT(*) FROM lehrkraefte l WHERE l.schule_id = s.id AND l.ist_admin = 1 AND l.ist_superadmin = 0) AS admins,
+                  (SELECT COUNT(*) FROM klassen k WHERE k.schule_id = s.id) AS klassen,
+                  (SELECT COUNT(*) FROM schueler x JOIN klassen k ON k.id = x.klasse_id WHERE k.schule_id = s.id) AS kinder
+           FROM schulen s ORDER BY s.name COLLATE NOCASE`,
+        ).all();
+        return json({ schulen: results.map((s) => ({ ...s, eigene: s.id === ich.schule_id })) });
+      }
+      if (!c && m === 'POST') {
+        const neu = await schulname();
+        const zahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM schulen').first();
+        if (zahl.n >= MAX_SCHULEN) fehler(400, 'Es gibt schon sehr viele Schulen.');
+        const s = await env.DB.prepare('INSERT INTO schulen (name, erstellt_am) VALUES (?, ?) RETURNING id, name').bind(neu, Date.now()).first();
+        return json({ schule: s }, 201);
+      }
+      const schule = c ? await schuleLaden(env, ganzzahl(c, 1, Number.MAX_SAFE_INTEGER)) : null;
+      if (!schule) fehler(404, 'Diese Schule gibt es nicht.');
+      if (m === 'PATCH') {
+        const neu = await schulname(schule.id);
+        await env.DB.prepare('UPDATE schulen SET name = ? WHERE id = ?').bind(neu, schule.id).run();
+        return json({ schule: { id: schule.id, name: neu } });
+      }
+      if (m === 'DELETE') {
+        // Nur leere Schulen, damit nie versehentlich Klassen und Spielstände verschwinden
+        const weg = await env.DB.prepare(
+          `DELETE FROM schulen WHERE id = ?1 AND NOT EXISTS (SELECT 1 FROM lehrkraefte WHERE schule_id = ?1)
+           AND NOT EXISTS (SELECT 1 FROM klassen WHERE schule_id = ?1) RETURNING id`,
+        ).bind(schule.id).first();
+        if (!weg) fehler(400, 'Löschen geht nur, wenn die Schule keine Lehrkräfte und keine Klassen mehr hat.');
+        return json({ ok: true });
+      }
+    }
+
     if (b === 'lehrkraefte' && !c) {
+      // Schuladmins arbeiten immer in der eigenen Schule, egal was die Anfrage sagt
+      const wunsch = ganzzahl((m === 'GET' ? suche.get('schule') : d.schule) || 0, 1, Number.MAX_SAFE_INTEGER);
+      const schule = await schuleLaden(env, ich.ist_superadmin && wunsch ? wunsch : ich.schule_id);
+      if (!schule) fehler(404, 'Diese Schule gibt es nicht.');
       if (m === 'GET') {
         const { results } = await env.DB.prepare(
           `SELECT l.*, (SELECT COUNT(*) FROM klasse_lehrkraefte kl WHERE kl.lehrkraft_id = l.id) AS klassen
-           FROM lehrkraefte l ORDER BY l.anzeigename COLLATE NOCASE`,
-        ).all();
-        return json({ lehrkraefte: results.map((l) => ({ ...kontoLehrkraft(l), klassen: l.klassen, letzteAnmeldung: l.letzte_anmeldung, ich: l.id === ich.id })) });
+           FROM lehrkraefte l WHERE l.schule_id = ? ORDER BY l.anzeigename COLLATE NOCASE`,
+        ).bind(schule.id).all();
+        return json({
+          schule,
+          lehrkraefte: results.map((l) => ({
+            ...kontoLehrkraft({ ...l, schule_name: schule.name }),
+            klassen: l.klassen,
+            letzteAnmeldung: l.letzte_anmeldung,
+            ich: l.id === ich.id,
+            verwaltbar: darfLehrkraft(ich, l),
+          })),
+        });
       }
       if (m === 'POST') {
+        if (d.admin) nurSuperadmin('Schuladmins ernennt nur der Superadmin.');
         const benutzer = name(d.benutzername, 'Der Benutzername', 40).toLowerCase().replace(/\s+/g, '.');
         const anzeige = name(d.anzeigename || benutzer, 'Der Anzeigename', 60);
-        const zahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM lehrkraefte').first();
-        if (zahl.n >= MAX_LEHRKRAEFTE) fehler(400, 'Es gibt schon sehr viele Konten.');
-        if (await env.DB.prepare('SELECT 1 FROM lehrkraefte WHERE benutzername = ?').bind(benutzer).first()) fehler(409, `Den Benutzernamen „${benutzer}“ gibt es schon.`);
+        const zahl = await env.DB.prepare('SELECT COUNT(*) AS n FROM lehrkraefte WHERE schule_id = ?').bind(schule.id).first();
+        if (zahl.n >= MAX_LEHRKRAEFTE) fehler(400, 'Es gibt schon sehr viele Konten an dieser Schule.');
+        if (benutzer.includes(':')) fehler(400, 'Der Benutzername darf keinen Doppelpunkt enthalten.');
+        // Benutzernamen gelten pro Schule: „mueller“ darf es an jeder Schule einmal geben
+        const gespeichert = schluesselFuer(schule.id, benutzer);
+        if (await env.DB.prepare('SELECT 1 FROM lehrkraefte WHERE benutzername = ?').bind(gespeichert).first()) fehler(409, `Den Benutzernamen „${benutzer}“ gibt es an dieser Schule schon.`);
         const start = neuesStartpasswort();
-        const l = await env.DB.prepare('INSERT INTO lehrkraefte (benutzername, anzeigename, passwort_hash, ist_admin, passwort_neu, erstellt_am) VALUES (?, ?, ?, ?, 1, ?) RETURNING *')
-          .bind(benutzer, anzeige, await passwortHash(start, env), d.admin ? 1 : 0, Date.now()).first();
-        return json({ lehrkraft: kontoLehrkraft(l), startpasswort: start }, 201);
+        const l = await env.DB.prepare('INSERT INTO lehrkraefte (schule_id, benutzername, anzeigename, passwort_hash, ist_admin, passwort_neu, erstellt_am) VALUES (?, ?, ?, ?, ?, 1, ?) RETURNING *')
+          .bind(schule.id, gespeichert, anzeige, await passwortHash(start, env), d.admin ? 1 : 0, Date.now()).first();
+        return json({ lehrkraft: kontoLehrkraft({ ...l, schule_name: schule.name }), startpasswort: start }, 201);
       }
     }
     if (b === 'lehrkraefte' && c) {
       const id = ganzzahl(c, 1, Number.MAX_SAFE_INTEGER);
       const l = id ? await env.DB.prepare('SELECT * FROM lehrkraefte WHERE id = ?').bind(id).first() : null;
-      if (!l) fehler(404, 'Dieses Konto gibt es nicht.');
+      if (!l || !darfSchule(ich, l.schule_id)) fehler(404, 'Dieses Konto gibt es nicht.');
+      if (l.id === ich.id) fehler(400, e === 'passwort' ? 'Dein eigenes Passwort änderst du im Menü unter „Mein Konto“.' : 'Dein eigenes Konto kannst du hier nicht ändern oder löschen.');
+      if (!darfLehrkraft(ich, l)) fehler(403, 'Konten von Admins kann nur der Superadmin ändern.');
+      // Zum Schuladmin machen oder das Recht wieder nehmen
+      if (!e && m === 'PATCH') {
+        nurSuperadmin('Schuladmins ernennt nur der Superadmin.');
+        if (typeof d.admin !== 'boolean') fehler(400, 'Die Anfrage ist ungültig.');
+        await env.DB.prepare('UPDATE lehrkraefte SET ist_admin = ? WHERE id = ?').bind(d.admin ? 1 : 0, id).run();
+        return json({ ok: true, admin: d.admin });
+      }
       if (e === 'passwort' && m === 'POST') {
-        if (l.id === ich.id) fehler(400, 'Dein eigenes Passwort änderst du im Menü unter „Mein Konto“.');
         const start = neuesStartpasswort();
         await env.DB.batch([
           env.DB.prepare('UPDATE lehrkraefte SET passwort_hash = ?, passwort_neu = 1, fehlversuche = 0, gesperrt_bis = 0 WHERE id = ?').bind(await passwortHash(start, env), id),
@@ -1028,7 +1193,6 @@ async function verteilen(request, env, teile) {
         return json({ startpasswort: start });
       }
       if (!e && m === 'DELETE') {
-        if (l.id === ich.id) fehler(400, 'Du kannst dein eigenes Konto nicht löschen.');
         // Die Klassen bleiben bestehen, nur die Zuordnung zu dieser Lehrkraft fällt weg
         await env.DB.batch([
           env.DB.prepare("DELETE FROM sitzungen WHERE art = 'lehrkraft' AND konto_id = ?").bind(id),
@@ -1054,6 +1218,7 @@ export async function onRequest(context) {
     // Nur Anfragen von der eigenen Seite (Schutz, falls jemand die Schnittstelle von fremden Seiten aus anspricht)
     const herkunft = request.headers.get('Origin');
     if (herkunft && herkunft !== new URL(request.url).origin) return json({ fehler: 'Nicht erlaubt.' }, 403);
+    await schulenEinrichten(env);
     return await verteilen(request, env, teile);
   } catch (err) {
     if (err instanceof HttpFehler) return json({ fehler: err.message, ...err.extra }, err.status);

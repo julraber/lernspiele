@@ -228,6 +228,13 @@ main.wrap { flex: 1; }
 .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 24px; max-height: min(52vh, 440px); overflow-y: auto; padding: 2px; }
 .name-btn { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); font: 600 16px/1.2 var(--round); overflow-wrap: anywhere; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
 .name-btn:hover { background: var(--raised); border-color: var(--text); }
+.schools { grid-template-columns: 1fr; }
+.schools .name-btn { min-height: 56px; padding: 12px 16px; text-align: left; line-height: 1.3; }
+.school-filter { margin-top: 24px; }
+.school-filter + .schools { margin-top: 8px; }
+.login-school { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding: 8px 8px 8px 16px; border-radius: 10px; background: var(--raised); color: var(--text-2); font-size: 14px; line-height: 1.4; }
+.login-school button { flex: none; height: 32px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.login-school button:hover { text-decoration-color: currentColor; }
 .pin-dots { display: flex; justify-content: center; gap: 16px; margin: 24px 0 8px; }
 .pin-dots span { width: 16px; height: 16px; border: 2px solid var(--line-strong); border-radius: 50%; transition: background-color 120ms var(--ease), border-color 120ms var(--ease); }
 .pin-dots span.on { background: var(--ink); border-color: var(--ink); }
@@ -902,6 +909,70 @@ const letzterCode = () => {
   }
 };
 
+// Die gewählte Schule merkt sich das Gerät, damit man sie nur einmal aussuchen muss
+const SCHUL_KEY = 'lernspiele-schule';
+const merkSchule = (s) => {
+  if (!s?.id) return;
+  try {
+    localStorage.setItem(SCHUL_KEY, JSON.stringify({ id: s.id, name: s.name }));
+  } catch {}
+  gewaehlteSchule = { id: s.id, name: s.name };
+};
+let gewaehlteSchule = null;
+try {
+  const s = JSON.parse(localStorage.getItem(SCHUL_KEY));
+  if (s?.id && s.name) gewaehlteSchule = s;
+} catch {}
+
+const schulZeile = () => `<div class="login-school"><span>${esc(gewaehlteSchule.name)}</span><button type="button" id="andere-schule">Ändern</button></div>`;
+// „Ändern“ anbinden und prüfen, ob es die gemerkte Schule noch gibt und ob sie noch so heißt
+function schulZeileAnbinden(danach) {
+  const knopf = $('#andere-schule');
+  knopf.addEventListener('click', () => schulAnsicht(danach));
+  S.anfrage('/schulen', { token: null }).then(({ schulen }) => {
+    if (!box.contains(knopf)) return;
+    const s = schulen.find((x) => x.id === gewaehlteSchule.id);
+    if (!s) return schulAnsicht(danach);
+    merkSchule(s);
+    $('.login-school span', box).textContent = s.name;
+  }).catch(() => { /* ohne Server bleibt die gemerkte Schule stehen */ });
+}
+
+// Vor der Anmeldung: Schule wählen, für Kinder und Lehrkräfte gleich
+async function schulAnsicht(danach) {
+  box.innerHTML = `${LOGO}
+    <h2 id="login-title">Wähle deine Schule</h2>
+    <div id="schulen"><p class="login-text">Schulen werden geladen</p></div>`;
+  const ort = $('#schulen');
+  let schulen;
+  try {
+    schulen = (await S.anfrage('/schulen', { token: null })).schulen;
+  } catch (err) {
+    if (!box.contains(ort)) return;
+    ort.innerHTML = `<div class="login-form"><p class="fehler" role="alert">${esc(err.message)}</p><button type="button" class="go-btn">Noch einmal versuchen</button></div>`;
+    $('.go-btn', ort).addEventListener('click', () => schulAnsicht(danach));
+    return;
+  }
+  if (!box.contains(ort)) return;
+  ort.innerHTML = `
+    ${schulen.length > 6 ? '<input class="feld school-filter" type="search" placeholder="Suchen" aria-label="Schule suchen" autocomplete="off">' : ''}
+    <div class="names schools">${schulen.map((s) => `<button type="button" class="name-btn" data-id="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+    <p class="login-text" id="keine-schule" hidden>Keine Schule gefunden</p>`;
+  $('.school-filter', ort)?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const knoepfe = [...ort.querySelectorAll('.name-btn')];
+    knoepfe.forEach((b) => (b.hidden = !b.textContent.toLowerCase().includes(q)));
+    $('#keine-schule').hidden = knoepfe.some((b) => !b.hidden);
+  });
+  $('.schools', ort).addEventListener('click', (e) => {
+    const b = e.target.closest('.name-btn');
+    if (!b) return;
+    merkSchule(schulen.find((s) => s.id === Number(b.dataset.id)));
+    danach();
+  });
+  ort.querySelector('input, .name-btn')?.focus();
+}
+
 function zeigeAnmeldung(ansicht) {
   if (current && !current.seite) closeGame();
   login.hidden = false;
@@ -932,9 +1003,11 @@ function fehlerZeigen(el, err) {
 
 // Schritt 1: Klassencode
 function codeAnsicht(fehler = '', vorgabe = letzterCode()) {
+  if (!gewaehlteSchule) return schulAnsicht(() => codeAnsicht(fehler, vorgabe));
   box.innerHTML = `${LOGO}
     <h2 id="login-title">Anmelden</h2>
     <p class="login-text">${esc(SEITE.anmeldenText)}</p>
+    ${schulZeile()}
     <form class="login-form" id="f-code" autocomplete="off">
       <label>Klassencode
         <input class="feld feld-code" id="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABC-123" value="${esc(S.codeAnzeige(vorgabe))}" required>
@@ -943,6 +1016,7 @@ function codeAnsicht(fehler = '', vorgabe = letzterCode()) {
       <button type="submit" class="go-btn">Weiter</button>
     </form>
     <div class="login-switch"><button type="button" class="quiet" id="zu-lk">Login für Lehrkräfte</button></div>`;
+  schulZeileAnbinden(() => codeAnsicht('', inp.value));
   const inp = $('#code');
   inp.addEventListener('input', () => {
     const roh = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -964,15 +1038,17 @@ function codeAnsicht(fehler = '', vorgabe = letzterCode()) {
     knopf.disabled = true;
     await klasseLaden(code, (err) => {
       knopf.disabled = false;
-      $('.fehler', box).textContent = err.status === 404 ? 'Diesen Klassencode gibt es nicht. Prüfe ihn auf deiner Karte.' : err.message;
-    });
+      $('.fehler', box).textContent = err.status === 404 ? 'Diesen Klassencode gibt es an deiner Schule nicht. Prüfe den Code auf deiner Karte und die Schule.' : err.message;
+    }, gewaehlteSchule);
   });
 }
 
-async function klasseLaden(code, beiFehler) {
+// Der QR-Code der Login-Karte braucht keine Schule: Der Klassencode gehört zu genau einer
+async function klasseLaden(code, beiFehler, schule = null) {
   try {
-    const k = await S.anfrage(`/klasse/${encodeURIComponent(code)}`, { token: null });
+    const k = await S.anfrage(`/klasse/${encodeURIComponent(code)}${schule ? `?schule=${schule.id}` : ''}`, { token: null });
     merkCode(code);
+    merkSchule(k.schule);
     namenAnsicht(code, k);
   } catch (err) {
     beiFehler(err);
@@ -984,7 +1060,7 @@ function namenAnsicht(code, k) {
   box.innerHTML = `
     <button type="button" class="back-link" id="zurueck">${icon(BACK, 16)}Anderer Klassencode</button>
     <h2 id="login-title">Wer bist du?</h2>
-    <p class="login-sub">Klasse ${esc(k.klasse)}</p>
+    <p class="login-sub">Klasse ${esc(k.klasse)}${k.schule ? `, ${esc(k.schule.name)}` : ''}</p>
     <div class="names">
       ${k.schueler.length ? k.schueler.map((s) => `<button type="button" class="name-btn" data-id="${s.id}">${esc(s.name)}</button>`).join('') : '<p class="note">In dieser Klasse ist noch niemand eingetragen.</p>'}
     </div>`;
@@ -1064,9 +1140,11 @@ function pinAnsicht(code, k, kind) {
 
 // Lehrkräfte: eigene Anmeldung mit Benutzername und Passwort
 async function lehrkraftAnmeldung(fehler = '') {
+  if (!gewaehlteSchule) return schulAnsicht(() => lehrkraftAnmeldung(fehler));
   box.innerHTML = `${LOGO}
     <h2 id="login-title">Login für Lehrkräfte</h2>
-    <p class="login-text">Den Zugang bekommst du von der Person, die die Seite betreut. Dort gibt es auch ein neues Startpasswort, falls du deines vergessen hast.</p>
+    <p class="login-text">Den Zugang bekommst du vom Schuladmin deiner Schule. Dort gibt es auch ein neues Startpasswort, falls du deines vergessen hast.</p>
+    ${schulZeile()}
     <form class="login-form" id="f-lk" autocomplete="on">
       <label>Benutzername<input class="feld" name="benutzername" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label>Passwort<input class="feld" name="passwort" type="password" autocomplete="current-password" required></label>
@@ -1074,6 +1152,7 @@ async function lehrkraftAnmeldung(fehler = '') {
       <button type="submit" class="go-btn">Anmelden</button>
     </form>
     <div class="login-switch"><button type="button" class="quiet" id="zu-kind">Zur Anmeldung für Schülerinnen und Schüler</button></div>`;
+  schulZeileAnbinden(() => lehrkraftAnmeldung());
   const f = $('#f-lk');
   setTimeout(() => f.benutzername.focus(), 50);
   $('#zu-kind').addEventListener('click', () => {
@@ -1085,7 +1164,7 @@ async function lehrkraftAnmeldung(fehler = '') {
     const knopf = $('.go-btn', box);
     knopf.disabled = true;
     try {
-      const r = await S.anfrage('/lehrkraft/anmelden', { methode: 'POST', daten: { benutzername: f.benutzername.value, passwort: f.passwort.value }, token: null });
+      const r = await S.anfrage('/lehrkraft/anmelden', { methode: 'POST', daten: { benutzername: f.benutzername.value, passwort: f.passwort.value, schule: gewaehlteSchule.id }, token: null });
       S.anmeldungSpeichern(r);
       if (r.konto.passwortNeu) passwortNeuAnsicht(f.passwort.value);
       else anmeldungFertig();
@@ -1106,7 +1185,7 @@ async function lehrkraftAnmeldung(fehler = '') {
 function einrichtungAnsicht() {
   box.innerHTML = `
     <h2 id="login-title">Erste Einrichtung</h2>
-    <p class="login-text">Hier entsteht das erste Konto. Es darf weitere Lehrkräfte anlegen. Danach ist diese Seite gesperrt.</p>
+    <p class="login-text">Hier entsteht das erste Konto. Es darf Schulen, Schuladmins und Lehrkräfte anlegen. Danach ist diese Seite gesperrt.</p>
     <form class="login-form" id="f-setup" autocomplete="off">
       <label>Einrichtungscode<input class="feld" name="code" type="password" required><small>So, wie er in Cloudflare unter EINRICHTUNGSCODE steht</small></label>
       <label>Benutzername<input class="feld" name="benutzername" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -1265,7 +1344,10 @@ if (S.sitzung() && !startCode) {
   }
   kopf();
   render();
-  zeigeAnmeldung(startCode ? () => { codeAnsicht('', startCode); klasseLaden(startCode, (err) => codeAnsicht(err.status === 404 ? 'Diesen Klassencode gibt es nicht.' : err.message, startCode)); } : null);
+  zeigeAnmeldung(startCode ? () => {
+    box.innerHTML = `${LOGO}<h2 id="login-title">Anmelden</h2><p class="login-text">Deine Klasse wird geladen</p>`;
+    klasseLaden(startCode, (err) => codeAnsicht(err.status === 404 ? 'Diesen Klassencode gibt es nicht.' : err.message, startCode));
+  } : null);
   if (SEITEN[params.get('seite')]) openSeite(params.get('seite'));
 }
 </script>

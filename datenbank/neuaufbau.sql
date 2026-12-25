@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS lehrkraefte (
 -- der Jahrgang 2033, Zug 2. Am 1. August zählt die Anzeige von selbst eine Stufe hoch.
 CREATE TABLE IF NOT EXISTS klassen (
   id           INTEGER PRIMARY KEY,
+  schule_id    INTEGER NOT NULL DEFAULT 1,       -- gehört zu schulen.id
   art          TEXT    NOT NULL CHECK (art IN ('klasse', 'kurs')),
   abi_jahr     INTEGER NOT NULL,
   zug          TEXT,                             -- bei Klassen, z. B. '2' oder 'a'

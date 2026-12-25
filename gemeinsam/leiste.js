@@ -234,18 +234,20 @@ function menueInhalt(hub, imSpiel) {
   const k = hub.konto();
   if (!k) return '';
   const lk = k.art === 'lehrkraft';
+  const schule = lk ? k.schule?.name : k.schule;
   const eintrag = (ziel, sym, text) => `<button type="button" class="ls-eintrag" role="menuitem" data-geh="${ziel}">${icon(sym)}<span>${text}</span></button>`;
   return `
     <div class="ls-kopf">
       <b>${esc(lk ? k.anzeigename : k.name)}</b>
-      <span>${lk ? `Lehrkraft · ${esc(k.benutzername)}` : `Klasse ${esc(k.klasse)}`}</span>
+      <span>${lk ? `${k.superadmin ? 'Superadmin' : k.admin ? 'Schuladmin' : 'Lehrkraft'} · ${esc(k.benutzername)}` : `Klasse ${esc(k.klasse)}`}</span>
+      ${schule ? `<span>${esc(schule)}</span>` : ''}
     </div>
     ${imSpiel ? `<div class="ls-gruppe ls-nur-klein">${eintrag('uebersicht', 'zurueck', 'Alle Lernspiele')}</div>` : ''}
     ${lk ? `
       <div class="ls-gruppe">
         ${eintrag('#/klassen', 'klassen', 'Meine Klassen')}
         ${eintrag('#/rueckmeldungen', 'notiz', 'Rückmeldungen aus den Spielen')}
-        ${k.admin ? eintrag('#/lehrkraefte', 'verwaltung', 'Lehrkräfte verwalten') : ''}
+        ${k.superadmin ? eintrag('#/schulen', 'verwaltung', 'Schulen und Lehrkräfte') : k.admin ? eintrag('#/lehrkraefte', 'verwaltung', 'Lehrkräfte verwalten') : ''}
       </div>
       <label class="ls-schalter">
         <span><b>Alles freischalten</b><small>Alle Level und Aufgaben in den Spielen offen</small></span>
