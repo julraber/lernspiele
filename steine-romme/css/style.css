@@ -155,7 +155,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 .spiel .knopf { border-color: var(--f-line); background: var(--f-knopf); color: var(--f-text); }
 .spiel .knopf:hover:not(:disabled) { background: rgba(238, 244, 239, 0.18); }
 .rand-knoepfe { display: flex; flex: none; }
-.rand-knoepfe .knopf { width: 40px; min-height: 40px; border-color: transparent; background: none; color: var(--f-text-2); }
+.spiel .rand-knoepfe .knopf { width: 40px; min-height: 40px; border-color: transparent; background: none; color: var(--f-text-2); }
 
 .tisch { grid-area: tisch; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .frist { height: 3px; overflow: hidden; }
@@ -353,10 +353,21 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
   .nav-link span { display: none; }
 }
 @media (max-width: 559px) {
-  .rand { padding: 8px 8px 8px 12px; }
+  .rand { gap: 4px; padding: 8px 4px 8px 12px; }
   .uhr { min-width: 40px; }
   .uhr .ic { display: none; }
-  .platz { padding: 4px 6px; }
+  .platz { padding: 4px; }
+  /* Zu viert ist es eng: Die Zahl der Steine steht dann ohne das kleine Bild unter dem Namen */
+  .leute:has(> :nth-child(3)) { gap: 0; }
+  .leute:has(> :nth-child(3)) .platz-info .stein { display: none; }
+}
+@media (max-width: 359px) {
+  .platz-name { font-size: 12px; }
+  .aktionen { gap: 4px; padding-inline: 8px; }
+  .werkzeug { gap: 4px; }
+  .werkzeug .nur-icon { width: 40px; }
+  .spiel .segment button { padding: 0 4px; font-size: 13px; }
+  .aktionen .fertig { padding: 0 8px; }
 }
 /* Handy quer: Höhe ist knapp */
 @media (max-height: 480px) {
