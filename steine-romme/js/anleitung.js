@@ -60,6 +60,7 @@ export const regeln = (jokerBeginn) => `
   <ul>
     <li><b>Ziehen:</b> Schiebe einen Stein auf den Tisch, an eine Gruppe oder an eine andere Stelle auf deinem Brett.</li>
     <li><b>Antippen:</b> Tippe einen oder mehrere Steine an und danach auf eine Gruppe oder auf „Neue Gruppe“. Ausgewählte Steine lassen sich auch zusammen ziehen.</li>
+    <li><b>Was ist neu?</b> Ein goldener Rand mit schwachem Leuchten zeigt alle Steine, die seit deinem letzten Zug dazugekommen sind. Steine mit feinem hellem Rand lagen vorher in einer anderen Gruppe.</li>
     <li>Serien ordnen sich von selbst. Ein gestrichelter Rahmen heißt: Diese Gruppe ist noch nicht vollständig.</li>
     <li>Mit dem Pfeil nimmst du den letzten Schritt zurück. Der Knopf daneben stellt den Tisch wieder so hin wie zu Beginn deines Zuges.</li>
   </ul>`;

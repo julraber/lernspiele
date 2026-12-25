@@ -95,18 +95,76 @@ export function brettBreite(n, breite, hoehe, max, abstand = 3, min = 20) {
   }
   return min;
 }
-// Größte Steinbreite, bei der alle Gruppen auf den Tisch passen. Unter min wird gescrollt.
-export function tischBreite(laengen, breite, hoehe, max, min, abstand, rand) {
-  for (let b = max; b > min; b--) {
-    let zeilen = 1;
-    let x = 0;
-    let passtAlles = true;
-    for (const n of laengen) {
-      const w = n * (b + 1) + rand;
-      if (w > breite) { passtAlles = false; break; }
-      if (x && x + abstand + w > breite) { zeilen++; x = w; } else x += (x ? abstand : 0) + w;
-    }
-    if (passtAlles && zeilen * (b * HOEHE + rand) + (zeilen - 1) * abstand <= hoehe) return b;
+
+// ---------- Gruppen auf dem Tisch verteilen
+export const RAND = 8; // Innenabstand und Rahmen einer Gruppe, beide Seiten zusammen
+// Von luftig bis eng. bis: kleinste Steinbreite dieser Stufe als Anteil von max, quer und hoch: Abstände in Steinbreiten
+const STUFEN = [
+  { bis: 0.9, quer: 0.8, hoch: 0.36 },
+  { bis: 0.78, quer: 0.5, hoch: 0.2 },
+  { bis: 0, quer: 0.2, hoch: 0.12 },
+];
+// Erst bekommt jede Gruppe eine eigene Zeile, danach entsteht rechts daneben die nächste Spalte
+function inSpalten(masse, zeilen, breite, quer) {
+  const orte = [];
+  let x = 0;
+  for (let k = 0; k < masse.length; k += zeilen) {
+    const spalte = masse.slice(k, k + zeilen);
+    spalte.forEach((w, z) => orte.push({ x, zeile: z }));
+    const w = Math.max(...spalte);
+    if (x + w > breite) return null;
+    x += w + quer;
   }
-  return min;
+  return orte;
+}
+// Passen keine geraden Spalten mehr, kommt jede weitere Gruppe in die Zeile, in der am meisten Platz ist
+function inLuecken(masse, zeilen, breite, quer) {
+  const enden = Array(zeilen).fill(0);
+  const orte = [];
+  for (const w of masse) {
+    const z = enden.indexOf(Math.min(...enden));
+    if (enden[z] + w > breite) return null;
+    orte.push({ x: enden[z], zeile: z });
+    enden[z] += w + quer;
+  }
+  return orte;
+}
+function derReiheNach(masse, breite, quer) {
+  let x = 0;
+  let zeile = 0;
+  return masse.map((w) => {
+    if (x && x + w > breite) [x, zeile] = [0, zeile + 1];
+    const ort = { x, zeile };
+    x += w + quer;
+    return ort;
+  });
+}
+// Verteilt Gruppen mit so vielen Steinen wie in laengen. Ergebnis: Steinbreite b, Stufe, Orte in Pixeln und Gesamthöhe.
+// Ab min wird gescrollt. ab: Stufe und Breite, mit denen es höchstens weitergeht, damit der Tisch im Zug ruhig bleibt.
+export function verteilen(laengen, breite, hoehe, max, min, ab = null) {
+  const passend = Math.floor((breite - RAND) / Math.max(3, ...laengen)) - 1; // die längste Serie braucht Platz in einer Zeile
+  const oben = Math.max(20, Math.min(max, passend, ab?.b ?? max));
+  const unten = Math.min(oben, min);
+  const fertig = (b, stufe, orte) => {
+    const { hoch } = STUFEN[stufe];
+    const h = b * HOEHE + RAND;
+    const schritt = h + Math.round(b * hoch);
+    return { b, stufe, orte: orte.map((o) => ({ x: o.x, y: Math.round(o.zeile * schritt) })), hoehe: orte.length ? Math.ceil(Math.max(...orte.map((o) => o.zeile)) * schritt + h) : 0 };
+  };
+  for (let stufe = ab?.stufe ?? 0; stufe < STUFEN.length; stufe++) {
+    const { bis, quer, hoch } = STUFEN[stufe];
+    const beginn = stufe ? Math.min(oben, Math.ceil(max * STUFEN[stufe - 1].bis)) : oben;
+    for (let b = beginn; b >= Math.max(unten, Math.floor(max * bis)); b--) {
+      const masse = laengen.map((n) => n * (b + 1) + RAND);
+      const q = Math.round(b * quer);
+      const luft = Math.round(b * hoch);
+      const zeilen = Math.max(1, Math.floor((hoehe + luft) / (b * HOEHE + RAND + luft)));
+      const orte = inSpalten(masse, zeilen, breite, q) || inLuecken(masse, zeilen, breite, q);
+      if (orte) return fertig(b, stufe, orte);
+      const reihum = derReiheNach(masse, breite, q);
+      if (reihum.at(-1).zeile < zeilen) return fertig(b, stufe, reihum);
+    }
+  }
+  const stufe = STUFEN.length - 1;
+  return fertig(unten, stufe, derReiheNach(laengen.map((n) => n * (unten + 1) + RAND), breite, Math.round(unten * STUFEN[stufe].quer)));
 }

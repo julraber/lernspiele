@@ -34,12 +34,13 @@ export function neuePartie(spieler, { stark = false, jokerBeginn = false } = {},
 export function neueRunde(p, jetzt = Date.now()) {
   if (p.phase !== 'ende') throw new RegelFehler('Die Runde läuft noch.');
   const pot = mischen(alleSteine());
-  // Auslosen: Wer die höchste Ziffer zieht, beginnt. Bei Gleichstand ziehen die Besten noch einmal, Joker zählen nicht.
+  // Auslosen: Wer die höchste Ziffer zieht, beginnt. Bei Gleichstand ziehen die Besten noch einmal
+  // (angezeigt wird die erste Ziffer), Joker zählen nicht.
   let imRennen = p.spieler.map((_, i) => i);
   const gezogen = p.spieler.map(() => 0);
   while (imRennen.length > 1) {
     const ziffern = mischen(pot.filter((id) => !istJoker(id))).slice(0, imRennen.length).map(zahl);
-    imRennen.forEach((i, k) => (gezogen[i] = ziffern[k]));
+    imRennen.forEach((i, k) => (gezogen[i] ||= ziffern[k]));
     const hoechste = Math.max(...ziffern);
     imRennen = imRennen.filter((_, k) => ziffern[k] === hoechste);
   }
@@ -47,13 +48,16 @@ export function neueRunde(p, jetzt = Date.now()) {
   p.spieler.forEach((s, i) => {
     s.hand = pot.splice(0, START_STEINE);
     s.offen = false;
+    s.gesehen = [];
     s.letzte = { art: 'los', n: gezogen[i] };
   });
   Object.assign(p, { runde: p.runde + 1, zugNr: p.zugNr + 1, phase: 'laeuft', tisch: [], pot, neu: [], dran: imRennen[0], passen: 0, seit: jetzt, sieger: null });
   return p;
 }
 
+// gesehen: So lag der Tisch, als diese Person zuletzt dran war. Daran misst sicht(), was für sie neu ist.
 function weiter(p, jetzt) {
+  p.spieler[p.dran].gesehen = p.tisch;
   p.dran = (p.dran + 1) % p.spieler.length;
   p.zugNr++;
   p.seit = jetzt;
@@ -179,6 +183,32 @@ export function zeitUm(p, i, entwurf, jetzt = Date.now()) {
   return p;
 }
 
+// Was hat sich auf dem Tisch geändert? neu: lag vorher nicht da, umgelegt: gehörte vorher zu einer anderen Gruppe.
+// Jede Gruppe von jetzt wird mit der alten verglichen, der sie am ähnlichsten ist.
+export function aenderungen(vorher, jetzt) {
+  const lag = new Set(vorher.flat());
+  const paare = [];
+  jetzt.forEach((g, i) => vorher.forEach((a, k) => {
+    const n = g.filter((id) => a.includes(id)).length;
+    if (n) paare.push({ i, k, n });
+  }));
+  paare.sort((x, y) => y.n - x.n || x.i - y.i || x.k - y.k);
+  const partner = new Map();
+  const vergeben = new Set();
+  for (const { i, k } of paare) {
+    if (partner.has(i) || vergeben.has(k)) continue;
+    partner.set(i, vorher[k]);
+    vergeben.add(k);
+  }
+  const neu = [];
+  const umgelegt = [];
+  jetzt.forEach((g, i) => g.forEach((id) => {
+    if (!lag.has(id)) neu.push(id);
+    else if (!partner.get(i)?.includes(id)) umgelegt.push(id);
+  }));
+  return { neu, umgelegt };
+}
+
 // Was Person i sehen darf: eigene Steine, von den anderen nur die Anzahl.
 // Nach der Runde liegen alle Bretter offen.
 export function sicht(p, i, jetzt = Date.now()) {
@@ -186,7 +216,7 @@ export function sicht(p, i, jetzt = Date.now()) {
   return {
     runde: p.runde, zugNr: p.zugNr, phase: p.phase, dran: p.dran, ich: i, sieger: p.sieger, jokerBeginn: p.jokerBeginn !== false,
     rest: !ende ? Math.max(0, p.seit + ZUGZEIT_MS - jetzt) : null,
-    tisch: p.tisch, pot: p.pot.length, neu: p.neu, wertung: p.wertung,
+    tisch: p.tisch, pot: p.pot.length, ...(p.spieler[i]?.gesehen ? aenderungen(p.spieler[i].gesehen, p.tisch) : { neu: p.neu, umgelegt: [] }), wertung: p.wertung,
     hand: p.spieler[i]?.hand || [],
     spieler: p.spieler.map((s) => ({ name: s.name, computer: s.computer, offen: s.offen, anzahl: s.hand.length, letzte: s.letzte, hand: ende ? s.hand : undefined })),
   };

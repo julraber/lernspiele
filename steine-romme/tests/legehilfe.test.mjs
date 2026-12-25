@@ -1,6 +1,6 @@
 // Prüft das Anlegen, Teilen und Herausnehmen auf dem Tisch. Aufruf: node steine-romme/tests/legehilfe.test.mjs
 import assert from 'node:assert/strict';
-import { einfuegen, passt, herausnehmen, beginnSuchen, brettBreite, tischBreite, HOEHE } from '../js/legehilfe.js';
+import { einfuegen, passt, herausnehmen, beginnSuchen, brettBreite, verteilen, HOEHE, RAND } from '../js/legehilfe.js';
 
 const F = { s: 0, r: 1, b: 2, g: 3 };
 const st = (t) => (t[0] === 'J' ? 200 + (t[1] ? 1 : 0) : F[t[0]] * 13 + parseInt(t.slice(1), 10) - 1 + (t.endsWith('*') ? 52 : 0));
@@ -42,5 +42,30 @@ for (let n = 1; n <= 40; n++) for (const [w, h] of [[351, 144], [330, 120], [600
   const zeilen = Math.ceil(n / Math.floor((w + 3) / (b + 3)));
   assert.ok(zeilen * (b * HOEHE + 3) <= h, `${n} Steine in ${w}x${h}`);
 }
-assert.ok(tischBreite([13], 351, 300, 48, 24, 8, 8) * 13 + 13 + 8 <= 351);
+assert.ok(verteilen([13], 351, 300, 48, 24).b * 13 + 13 + RAND <= 351);
+
+// Gruppen auf dem Tisch: nichts überlappt, nichts ragt hinaus, erst eine Gruppe je Zeile, enger erst bei Bedarf
+const FLAECHEN = [[351, 260, 42, 26], [520, 190, 42, 28], [1040, 470, 56, 28], [1660, 760, 56, 28]];
+for (const [w, h, max, min] of FLAECHEN) {
+  let vorher = null;
+  let gescrollt = 0;
+  for (let n = 1; n <= 30; n++) {
+    const laengen = Array.from({ length: n }, (_, k) => 3 + ((k * 7) % 5));
+    const v = verteilen(laengen, w, h, max, min);
+    const kasten = v.orte.map((o, k) => ({ l: o.x, r: o.x + laengen[k] * (v.b + 1) + RAND, o: o.y, u: o.y + v.b * HOEHE + RAND }));
+    kasten.forEach((a, i) => {
+      assert.ok(a.l >= 0 && a.r <= w, `${n} Gruppen ragen in ${w}x${h} hinaus`);
+      kasten.slice(i + 1).forEach((b) => assert.ok(a.r < b.l || b.r < a.l || a.u < b.o || b.u < a.o, `${n} Gruppen überlappen in ${w}x${h}`));
+    });
+    if (v.hoehe > h + 1) { assert.equal(v.b, min, 'gescrollt wird erst mit den kleinsten Steinen'); gescrollt++; } else assert.equal(gescrollt, 0);
+    if (vorher) assert.ok(v.b <= vorher.b && v.stufe >= vorher.stufe, 'mehr Gruppen, nie größere Steine');
+    const jeZeile = Math.max(...v.orte.map((o) => v.orte.filter((p) => p.y === o.y).length));
+    if (n * (max * HOEHE + RAND + max * 0.36 + 1) <= h) assert.equal(jeZeile, 1, 'erst eine Gruppe je Zeile');
+    // Im selben Zug geht es von der gemerkten Stufe aus weiter
+    const enger = verteilen(laengen, w, h, max, min, { stufe: 1, b: max - 8 });
+    assert.ok(enger.stufe >= 1 && enger.b <= max - 8);
+    vorher = v;
+  }
+}
+assert.deepEqual(verteilen([], 351, 260, 42, 26).orte, []);
 console.log('Alles in Ordnung');

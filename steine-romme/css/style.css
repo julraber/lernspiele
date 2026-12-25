@@ -33,7 +33,9 @@
   --holz-hell: #7c593f;
   --holz-dunkel: #4c3322;
   --messing: #e7bd6c;
-  --rahmen: #ffd45e; /* ausgewählte und frisch gelegte Steine, durch eine dunkle Fuge vom Holz getrennt */
+  --rahmen: #ffd45e; /* ausgewählte und neu gelegte Steine, durch eine dunkle Fuge vom Holz getrennt */
+  --schein: rgba(255, 212, 94, 0.5);
+  --umgelegt: rgba(238, 244, 239, 0.75);
   --fuge: #2a1a0c;
   --auf-messing: #2a1d08;
   /* Farbe in der Rille und dunkle Rillenwand */
@@ -65,6 +67,7 @@ body.spielt { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* Leiste */
 .topbar { position: sticky; top: 0; z-index: 10; display: flex; flex: none; align-items: center; gap: 32px; height: 64px; padding: 0 32px; background: var(--card); border-bottom: 1px solid var(--line); box-sizing: border-box; }
+body.spielt.ohne-leiste .topbar { display: none; }
 .embedded .hub-link, .embedded .legal-link { display: none; }
 .embedded .totals { margin-left: auto; }
 .totals:empty { display: none; }
@@ -151,14 +154,18 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 .platz-art { display: flex; }
 .spiel .knopf { border-color: var(--f-line); background: var(--f-knopf); color: var(--f-text); }
 .spiel .knopf:hover:not(:disabled) { background: rgba(238, 244, 239, 0.18); }
-.spiel .raus { width: 40px; min-height: 40px; border-color: transparent; background: none; color: var(--f-text-2); }
+.rand-knoepfe { display: flex; flex: none; }
+.rand-knoepfe .knopf { width: 40px; min-height: 40px; border-color: transparent; background: none; color: var(--f-text-2); }
 
 .tisch { grid-area: tisch; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .frist { height: 3px; overflow: hidden; }
 .frist i { display: block; height: 100%; background: var(--messing); transform-origin: left; transition: transform 250ms linear; }
 .ansage { display: flex; flex: none; align-items: center; min-height: 36px; margin: 0; padding: 4px 12px; color: var(--f-text-2); font-size: 14px; line-height: 1.3; }
 .spiel.dran .ansage { color: var(--f-text); font-weight: 500; }
-.flaeche { display: flex; flex: 1; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 0; padding: 4px 12px 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--f-line) transparent; }
+.flaeche { position: relative; flex: 1; min-height: 0; padding: 4px 12px 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--f-line) transparent; }
+/* Wo jede Gruppe liegt, rechnet verteilen() in js/legehilfe.js aus */
+.matte { position: relative; }
+.matte > * { position: absolute; }
 .flaeche .gruppe { align-items: flex-start; padding: 3px; border: 1px solid transparent; border-radius: calc(var(--b) * 0.15 + 4px); transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve); }
 .flaeche .gruppe.unfertig { border: 1px dashed var(--f-text-2); }
 .flaeche.zeig-fehler .gruppe.unfertig { border-color: var(--f-warnung); background: rgba(255, 185, 166, 0.14); }
@@ -167,11 +174,13 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
 .neu-gruppe { display: grid; flex: none; place-items: center; width: calc(var(--b) * 3 + 11px); height: calc(var(--b) * 4 / 3 + 8px); padding: 4px; border: 1px dashed var(--f-line); border-radius: calc(var(--b) * 0.15 + 4px); background: none; color: var(--f-text-2); font-size: 13px; line-height: 1.2; cursor: pointer; touch-action: manipulation; transition: background-color 150ms var(--kurve), border-color 150ms var(--kurve), color 150ms var(--kurve); }
 .hat-wahl .neu-gruppe, .zieht .neu-gruppe, .neu-gruppe:hover { border-color: var(--messing); color: var(--f-text); }
 .flaeche.ziel .neu-gruppe { background: rgba(231, 189, 108, 0.16); }
-.leer { margin: auto; color: var(--f-text-2); font-size: 14px; }
+.leer { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--f-text-2); font-size: 14px; }
 
 .stein.fest { cursor: default; }
 .flaeche.rollt .stein:not([aria-pressed="true"]) { touch-action: pan-y; }
-.flaeche .stein.frisch { box-shadow: 0 0 0 1px var(--fuge), 0 0 0 3px var(--rahmen), 0 2px 3px var(--schatten); }
+/* Was sich seit dem eigenen letzten Zug geändert hat: neu gelegte Steine leuchten schwach, umgelegte haben nur einen feinen Rand */
+.flaeche .stein.frisch:not([aria-pressed="true"]) { z-index: 1; box-shadow: 0 0 0 1px var(--fuge), 0 0 0 2.5px var(--rahmen), 0 0 10px 3px var(--schein); }
+.flaeche .stein.umgelegt:not([aria-pressed="true"]) { box-shadow: 0 0 0 1px var(--fuge), 0 0 0 2px var(--umgelegt), 0 2px 3px var(--schatten); }
 .stein[aria-pressed="true"] { transform: translateY(-4px); box-shadow: 0 0 0 2px var(--fuge), 0 0 0 5px var(--rahmen), 0 6px 8px var(--schatten); z-index: 1; }
 .stein.unterwegs { opacity: 0.25; }
 .geist { position: fixed; z-index: 30; top: 0; left: 0; display: flex; gap: 1px; pointer-events: none; will-change: transform; }
@@ -203,7 +212,7 @@ button.stein { cursor: grab; touch-action: none; transition: transform 140ms var
   .pot { padding: 0 8px; }
   .leute { flex: none; flex-direction: column; }
   .platz { flex: none; max-width: none; }
-  .rand .raus { margin-top: auto; }
+  .rand-knoepfe { margin-top: auto; }
   .brett { height: clamp(112px, 35dvh, 208px); }
   .aktionen { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 8px; }
   .aktionen .fertig { flex: none; min-height: 48px; }

@@ -49,6 +49,30 @@ document.getElementById('regeln-knopf').addEventListener('click', () => {
   });
 });
 
+// ---------- Obere Leiste
+// Im Spiel lässt sie sich ausblenden. Am Handy ist sie von Anfang an weg, bis jemand selbst wählt.
+const LEISTE = 'steine-leiste';
+const handy = matchMedia('(max-width: 640px), (max-height: 480px)');
+let leisteGewaehlt = null;
+try { leisteGewaehlt = localStorage.getItem(LEISTE); } catch { /* ohne Speicher gilt die Wahl bis zum Schließen */ }
+const leisteOffen = () => (leisteGewaehlt ? leisteGewaehlt === 'auf' : !handy.matches);
+function leisteZeigen() {
+  const offen = leisteOffen();
+  document.body.classList.toggle('ohne-leiste', !offen);
+  const knopf = app.querySelector('.leiste-knopf');
+  if (!knopf) return;
+  knopf.innerHTML = icon(offen ? 'leisteZu' : 'leisteAuf');
+  knopf.title = offen ? 'Obere Leiste ausblenden' : 'Obere Leiste einblenden';
+  knopf.setAttribute('aria-label', knopf.title);
+}
+app.addEventListener('click', (e) => {
+  if (!e.target.closest('.leiste-knopf')) return;
+  leisteGewaehlt = leisteOffen() ? 'zu' : 'auf';
+  try { localStorage.setItem(LEISTE, leisteGewaehlt); } catch { /* siehe oben */ }
+  leisteZeigen();
+});
+handy.addEventListener('change', leisteZeigen);
+
 // ---------- Startseite
 const reihe = (t) => `<span class="gruppe">${ausText(t).map((id) => bildStein(id)).join('')}</span>`;
 const wahl = (name, titel, werte, aktiv) => `
@@ -162,6 +186,7 @@ function zeigen(s) {
     app.innerHTML = '';
     document.body.classList.add('im-spiel', 'spielt');
     feld = new Spielfeld(app, quelle, { beiWertung: wertung, beiVerlassen: verlassen });
+    leisteZeigen();
   }
   // Die Tabelle schließt sich, sobald die nächste Runde läuft
   const tabelle = document.querySelector('dialog.wertung[open]');

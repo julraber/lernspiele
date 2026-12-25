@@ -1,12 +1,10 @@
 // Das Spielfeld: Tisch, Brett, Uhr und Bedienung mit Maus, Finger und Tastatur
 import { deute, pruefeZug, zahl, farbe, istJoker, ERSTE_PUNKTE, ZUGZEIT_MS } from './regeln.js';
-import { einfuegen, passt, herausnehmen, beginnSuchen, brettBreite, tischBreite, HOEHE } from './legehilfe.js';
+import { einfuegen, passt, herausnehmen, beginnSuchen, brettBreite, verteilen } from './legehilfe.js';
 import { stein, rueckseite, icon, esc } from './steine.js';
 import { lesen, merken, ORDNUNG } from './quellen.js';
 
 const KURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const RAND = 8;     // Innenabstand einer Gruppe, beide Seiten zusammen
-const ABSTAND = 8;  // zwischen zwei Gruppen
 const wenigBewegung = matchMedia('(prefers-reduced-motion: reduce)');
 const steineText = (n) => (n === 1 ? '1 Stein' : `${n} Steine`);
 
@@ -37,7 +35,10 @@ export class Spielfeld {
           <div class="uhr" role="timer">${icon('uhr')}<span class="uhr-zeit"></span></div>
           <div class="pot" title="Verdeckte Steine im Pot">${rueckseite()}<span class="pot-zahl"></span></div>
           <ol class="leute"></ol>
-          <button type="button" class="knopf nur-icon raus" aria-label="Partie verlassen" title="Partie verlassen">${icon('raus')}</button>
+          <div class="rand-knoepfe">
+            <button type="button" class="knopf nur-icon leiste-knopf"></button>
+            <button type="button" class="knopf nur-icon raus" aria-label="Partie verlassen" title="Partie verlassen">${icon('raus')}</button>
+          </div>
         </aside>
         <section class="tisch" aria-label="Tisch">
           <div class="frist" aria-hidden="true"><i></i></div>
@@ -84,7 +85,7 @@ export class Spielfeld {
       this.abbrechen();
       if (this.wahl.size) { this.wahl.clear(); this.zeichnen(); }
     });
-    this.beobachter = new ResizeObserver(() => { this.breiteTisch = 0; this.masse(); });
+    this.beobachter = new ResizeObserver(() => { this.enge = null; this.masse(); });
     this.beobachter.observe(this.el.flaeche);
     this.beobachter.observe(this.el.brett);
     this.takt = setInterval(() => this.ticken(), 250);
@@ -116,7 +117,7 @@ export class Spielfeld {
     this.verlauf = [];
     this.beginn = null;
     this.beginnPunkte = 0;
-    this.breiteTisch = 0;
+    this.enge = null;
     this.gemeldet = false;
     // Eigene Reihenfolge auf dem Brett behalten, neue Steine kommen dazu
     const da = new Set(s.hand);
@@ -429,14 +430,16 @@ export class Spielfeld {
     const h = flaeche.clientHeight - parseFloat(fs.paddingTop) - parseFloat(fs.paddingBottom);
     const laengen = this.tisch.map((g) => g.length);
     if (this.s.phase === 'laeuft') laengen.push(3);
-    const min = w < 520 ? 26 : 28;
-    let b = tischBreite(laengen, w, h, breit ? 56 : 42, min, ABSTAND, RAND);
-    // Eine sehr lange Serie muss in die Zeile passen
-    const laengste = Math.max(3, ...laengen);
-    b = Math.max(20, Math.min(b, Math.floor((w - RAND) / laengste) - 1));
-    // Innerhalb eines Zuges werden die Steine nur kleiner, nie größer, sonst springt der Tisch
-    this.breiteTisch = this.breiteTisch ? Math.min(this.breiteTisch, b) : b;
-    flaeche.style.setProperty('--b', `${this.breiteTisch}px`);
+    // Innerhalb eines Zuges rücken die Gruppen nur zusammen, nie auseinander, sonst springt der Tisch
+    const plan = verteilen(laengen, w, h, breit ? 56 : 42, w < 520 ? 26 : 28, this.enge);
+    this.enge = { stufe: plan.stufe, b: plan.b };
+    flaeche.style.setProperty('--b', `${plan.b}px`);
+    const matte = flaeche.firstElementChild;
+    matte.style.height = `${plan.hoehe}px`;
+    matte.querySelectorAll('.gruppe, .neu-gruppe').forEach((el, k) => {
+      el.style.left = `${plan.orte[k].x}px`;
+      el.style.top = `${plan.orte[k].y}px`;
+    });
     this.rollt = flaeche.scrollHeight > flaeche.clientHeight + 2;
     flaeche.classList.toggle('rollt', this.rollt);
   }
@@ -452,19 +455,20 @@ export class Spielfeld {
     this.vonOrt?.forEach((r, id) => alt.set(id, r));
     const fokus = document.activeElement?.closest?.('.spiel') && document.activeElement.dataset.id;
     const frisch = new Set(s.neu);
+    const umgelegt = new Set(s.umgelegt);
     const eigene = this.eigene;
     const laeuft = s.phase === 'laeuft';
     el.flaeche.classList.remove('zeig-fehler');
-    el.flaeche.innerHTML = this.tisch.map((g, k) => {
+    el.flaeche.innerHTML = `<div class="matte">${this.tisch.map((g, k) => {
       const d = deute(g);
       const fest = laeuft && !this.frei && g.some((id) => !eigene.has(id));
       return `<div class="gruppe${d ? '' : ' unfertig'}${fest && this.dran ? ' gesperrt' : ''}" data-g="${k}">${g.map((id, i) => stein(id, {
         wert: d?.werte[i],
-        klassen: `${frisch.has(id) ? 'frisch' : ''}${this.dran && !fest ? '' : ' fest'}${eigene.has(id) && laeuft ? ' meiner' : ''}`,
-        zusatz: `, Gruppe ${k + 1}`,
+        klassen: `${frisch.has(id) ? 'frisch' : umgelegt.has(id) ? 'umgelegt' : ''}${this.dran && !fest ? '' : ' fest'}${eigene.has(id) && laeuft ? ' meiner' : ''}`,
+        zusatz: `, Gruppe ${k + 1}${frisch.has(id) ? ', neu gelegt' : umgelegt.has(id) ? ', umgelegt' : ''}`,
         gewaehlt: this.wahl.has(id),
       })).join('')}</div>`;
-    }).join('') + (this.dran ? '<button type="button" class="neu-gruppe">Neue Gruppe</button>' : '')
+    }).join('')}${this.dran ? '<button type="button" class="neu-gruppe">Neue Gruppe</button>' : ''}</div>`
       + (!laeuft || this.tisch.length || this.dran ? '' : '<p class="leer">Noch liegt nichts auf dem Tisch</p>');
     el.steine.innerHTML = this.hand.map((id) => stein(id, { klassen: this.gezogen.has(id) ? 'gezogen' : '', zusatz: this.gezogen.has(id) ? ', neu' : '', gewaehlt: this.wahl.has(id) })).join('');
     el.spiel.classList.toggle('hat-wahl', this.wahl.size > 0);

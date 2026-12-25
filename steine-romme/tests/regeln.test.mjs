@@ -1,7 +1,7 @@
 // Prüft Regeln, Ablauf und Computergegner. Aufruf: node steine-romme/tests/regeln.test.mjs
 import assert from 'node:assert/strict';
 import { deute, pruefeZug, alleSteine, handPunkte } from '../js/regeln.js';
-import { neuePartie, legen, ziehen, zeitUm, sicht } from '../js/partie.js';
+import { neuePartie, legen, ziehen, zeitUm, sicht, aenderungen } from '../js/partie.js';
 import { bestesAuslegen, computerPlan } from '../js/computer.js';
 
 const F = { s: 0, r: 1, b: 2, g: 3 };
@@ -195,6 +195,26 @@ test('Sicht verrät keine fremden Steine und keinen Pot', () => {
   assert.equal(s.spieler[1].hand, undefined);
   const text = JSON.stringify(s.spieler);
   assert.ok(!text.includes('[' + p.spieler[1].hand.join(',') + ']'));
+});
+test('Neu und umgelegt seit dem eigenen letzten Zug', () => {
+  const a = (vorher, jetzt) => aenderungen(vorher.map(G), jetzt.map(G));
+  assert.deepEqual(a(['r1 r2 r3'], ['r1 r2 r3']), { neu: [], umgelegt: [] });
+  assert.deepEqual(a(['r1 r2 r3'], ['b5 b6 b7', 'r1 r2 r3 r4']), { neu: G('b5 b6 b7 r4'), umgelegt: [] });
+  // Blaue 8 weggenommen: Die Reihe ist neu, die 8 umgelegt, die Serie bleibt sie selbst
+  assert.deepEqual(a(['b8 b9 b10'], ['b9 b10 b11', 'b8 s8 g8']), { neu: G('b11 s8 g8'), umgelegt: G('b8') });
+  assert.deepEqual(a(['r1 r2 r3 r4 r5 r6 r7'], ['r1 r2 r3', 'r4 r5 r6 r7']).umgelegt, G('r1 r2 r3'));
+  // Über mehrere Züge der anderen gesammelt, nach dem eigenen Zug wieder leer
+  const p = stelle(['s1 s13', 'r1 r2 r3 g9', 'b1 b2 b3 g8'], { pot: G('g1 g2 g3 g4') });
+  ziehen(p, 0);
+  assert.deepEqual(sicht(p, 0).neu, []);
+  legen(p, 1, [G('r1 r2 r3')], null);
+  legen(p, 2, [G('r1 r2 r3'), G('b1 b2 b3')], null);
+  assert.deepEqual(sicht(p, 0).neu, G('r1 r2 r3 b1 b2 b3'));
+  assert.deepEqual(sicht(p, 1).neu, G('b1 b2 b3'));
+  assert.deepEqual(sicht(p, 2).neu, []);
+  assert.equal(JSON.stringify(sicht(p, 0)).includes('gesehen'), false);
+  ziehen(p, 0);
+  assert.deepEqual(sicht(p, 0).neu, []);
 });
 test('Bestes Auslegen findet den Umbau aus Abbildung D', () => {
   const r = bestesAuslegen(G('g5 g6 g7 r5 r6 r7 s5 s6 s7 s8 s9'), G('s10 b5'), () => 1);
