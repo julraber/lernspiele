@@ -145,7 +145,6 @@ a.class-row:hover { background: var(--raised); }
 /* Fun Games: eigener Schalter mit Codewort über der Spieleliste */
 .fun { display: grid; gap: 12px; margin-bottom: 20px; padding: 16px; border-radius: 12px; background: var(--raised); }
 .fun-kopf { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 16px; }
-.game-thumb.fun-bild { display: grid; place-items: center; background: var(--card); color: var(--text-2); }
 .fun-innen { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 8px; background: var(--card); }
 .fun-wort { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
 .fun-wort b { overflow-wrap: anywhere; font: 500 24px/1.2 var(--mono); }
@@ -274,8 +273,7 @@ a.class-row:hover { background: var(--raised); }
   .steps, .form-row { grid-template-columns: 1fr; }
   .game-row { grid-template-columns: 64px 1fr auto; gap: 12px; }
   .game-row img, .game-thumb { width: 64px; height: 32px; }
-  .fun-kopf { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
-  .game-thumb.fun-bild { display: none; }
+  .fun-kopf { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; }
   .row-actions { flex-direction: column; align-items: flex-end; gap: 2px; }
   .table td { height: auto; }
   .table th, .table td { padding-left: 10px; padding-right: 10px; }
