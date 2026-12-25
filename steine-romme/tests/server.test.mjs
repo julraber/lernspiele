@@ -42,7 +42,7 @@ async function frage(wer, pfad = '', daten) {
 const gut = async (...a) => { const r = await frage(...a); assert.equal(r.status < 300, true, JSON.stringify(r)); return r; };
 const nein = async (status, ...a) => { const r = await frage(...a); assert.equal(r.status, status, JSON.stringify(r)); return r; };
 const test = async (name, fn) => { await fn(); console.log('ok  ' + name); };
-const planen = (s) => computerPlan({ tisch: s.tisch, stark: true, spieler: s.spieler.map((x, i) => ({ offen: x.offen, hand: i === s.ich ? s.hand : [] })) }, s.ich, true);
+const planen = (s) => computerPlan({ tisch: s.tisch, stark: true, jokerBeginn: s.jokerBeginn, spieler: s.spieler.map((x, i) => ({ offen: x.offen, hand: i === s.ich ? s.hand : [] })) }, s.ich, true);
 const LEUTE = ['Lena', 'Tom', 'Mila', 'Emre'];
 
 let code;
@@ -84,8 +84,16 @@ await test('Lobby: Platz räumen, Computer dazu, Leitung geht weiter', async () 
   await gut('Lehrkraft', `/${zwei.code}/verlassen`, {});
   await nein(404, 'Lehrkraft', `/${zwei.code}`);
 });
+await test('Lobby: Nur die Spielleitung legt fest, ob Joker beim ersten Auslegen zählen', async () => {
+  assert.equal((await gut('Tom', `/${code}`)).jokerBeginn, false);
+  await nein(403, 'Tom', `/${code}/joker`, { erlaubt: true });
+  await gut('Lena', `/${code}/joker`, { erlaubt: true });
+  assert.equal((await gut('Tom', `/${code}`)).jokerBeginn, true);
+  await gut('Lena', `/${code}/joker`, { erlaubt: false });
+});
 await test('Ganze Runde zu viert, fremde Steine bleiben geheim', async () => {
-  await gut('Lena', `/${code}/start`, {});
+  assert.equal((await gut('Lena', `/${code}/start`, {})).jokerBeginn, false);
+  await nein(409, 'Lena', `/${code}/joker`, { erlaubt: true });
   await nein(409, 'Zoe', `/${code}/beitreten`, {});
   let zuege = 0;
   for (;;) {

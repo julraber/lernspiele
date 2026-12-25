@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { deute, pruefeZug, alleSteine, handPunkte } from '../js/regeln.js';
 import { neuePartie, legen, ziehen, zeitUm, sicht } from '../js/partie.js';
-import { bestesAuslegen } from '../js/computer.js';
+import { bestesAuslegen, computerPlan } from '../js/computer.js';
 
 const F = { s: 0, r: 1, b: 2, g: 3 };
 // st('r8') = rote 8, st('r8*') = zweite rote 8, st('J') und st('J*') = Joker
@@ -65,6 +65,15 @@ test('Beginnserie ab 30 Punkten nur aus eigenen Steinen', () => {
   // im selben Zug danach anlegen ist erlaubt
   assert.equal(zug(['g4 g5 g6'], ['r9 r10 r11', 'g4 g5 g6 g7'], 'r9 r10 r11 g7', o(['r9 r10 r11'])).fehler, undefined);
 });
+test('Joker beim ersten Auslegen nur, wenn die Partie es erlaubt', () => {
+  const o = (beginn, jokerBeginn) => ({ offen: false, beginn: beginn.map(G), jokerBeginn });
+  assert.equal(zug([], ['r10 r11 J'], 'r10 r11 J', o(['r10 r11 J'], true)).fehler, undefined);
+  assert.match(zug([], ['r10 r11 J'], 'r10 r11 J', o(['r10 r11 J'], false)).fehler, /Joker/);
+  assert.match(zug([], ['r10 r11 r12', 's1 s2 J'], 'r10 r11 r12 s1 s2 J', o(['r10 r11 r12', 's1 s2 J'], false)).fehler, /Joker/);
+  // Sind die 30 Punkte ohne Joker geschafft, darf er noch im selben Zug mit
+  assert.equal(zug([], ['r10 r11 r12', 's1 s2 J'], 'r10 r11 r12 s1 s2 J', o(['r10 r11 r12'], false)).fehler, undefined);
+  assert.equal(zug([], ['s1 s2 J'], 's1 s2 J', { offen: true, jokerBeginn: false }).fehler, undefined);
+});
 const stelle = (haende, rest = {}) => {
   const p = neuePartie(haende.map((_, i) => ({ name: 'P' + i })), rest);
   haende.forEach((h, i) => { p.spieler[i].hand = G(h); p.spieler[i].offen = true; });
@@ -96,15 +105,79 @@ test('Zeit um: lose Steine zurück, 3 Strafsteine', () => {
   assert.equal(p.spieler[0].hand.length, 1, 'gültiger Zug ohne Strafe');
   p = stelle(['g9', 's5'], { tisch: [G('r1 r2 r3 r4')] });
   zeitUm(p, 0, { tisch: [G('r1 r2'), G('r3 r4')] });
-  assert.deepEqual(p.tisch, [G('r1 r2 r3 r4')], 'zerlegter Tisch wird wiederhergestellt');
-  assert.equal(p.spieler[0].hand.length, 4);
+  assert.deepEqual(p.tisch, [], 'lose Steine vom Tisch kommen aufs Brett');
+  assert.equal(p.spieler[0].hand.length, 8);
   p = stelle(['r9 r10 r11 g9', 's5'], { tisch: [G('r1 r2 r3 r4')] });
   zeitUm(p, 0, { tisch: [G('r1 r2'), G('r3 r4 g9'), G('r9 r10 r11')] });
-  assert.deepEqual(p.tisch, [G('r1 r2 r3 r4'), G('r9 r10 r11')], 'fertige eigene Gruppe bleibt, Tisch wie vorher');
-  assert.equal(p.spieler[0].hand.length, 4, 'gelbe 9 zurück und 3 Strafsteine');
+  assert.deepEqual(p.tisch, [G('r9 r10 r11')], 'fertige Gruppe bleibt');
+  assert.equal(p.spieler[0].hand.length, 8, 'gelbe 9, vier rote und 3 Strafsteine');
   p = stelle(['g9', 's5'], { pot: [] });
   zeitUm(p, 0, null); zeitUm(p, 1, null);
   assert.equal(p.phase, 'ende');
+});
+test('Zeit um: Der Umbau bleibt liegen, nur lose Steine kommen aufs Brett', () => {
+  const alle = (p) => [...p.pot, ...p.tisch.flat(), ...p.spieler.flatMap((s) => s.hand)].sort((a, b) => a - b).join();
+  const auf = (hand, tisch, offen = true) => {
+    const p = stelle([hand, 's5'], { tisch: tisch.map(G) });
+    p.spieler[0].offen = offen;
+    const weg = new Set([...p.tisch.flat(), ...p.spieler.flatMap((s) => s.hand)]);
+    p.pot = alleSteine().filter((id) => !weg.has(id));
+    return p;
+  };
+  const um = (p, tisch, beginn) => { zeitUm(p, 0, tisch && { tisch: tisch.map(G), beginn: beginn?.map(G) }); assert.equal(alle(p), alleSteine().join()); return p; };
+  // Blaue 8 umgelegt, die 9 und 10 bleiben allein zurück
+  let p = um(auf('s8 g8 r1', ['b8 b9 b10', 'r5 r6 r7']), ['b9 b10', 'b8 s8 g8', 'r5 r6 r7']);
+  assert.deepEqual(p.tisch, ['b8 s8 g8', 'r5 r6 r7'].map(G));
+  assert.deepEqual(p.spieler[0].hand.slice(0, 3), G('r1 b9 b10'));
+  assert.equal(p.spieler[0].hand.length, 6);
+  assert.deepEqual(p.spieler[0].letzte, { art: 'strafe', n: 3, gelegt: 2, vomTisch: 2 });
+  // Nur umgebaut, nichts gelegt: Der Umbau bleibt trotzdem
+  p = um(auf('g1', ['r1 r2 r3 r4 r5 r6']), ['r1 r2 r3', 'r4 r5 r6']);
+  assert.deepEqual(p.tisch, ['r1 r2 r3', 'r4 r5 r6'].map(G));
+  assert.equal(p.spieler[0].hand.length, 4);
+  // Aus einer unfertigen Gruppe kommt nur weg, was nicht dazugehört
+  p = um(auf('g9', ['r1 r2 r3', 'b9 b10 b11 b12']), ['r1 r2 g9 r3 b9', 'b10 b11 b12']);
+  assert.deepEqual(p.tisch, ['r1 r2 r3', 'b10 b11 b12'].map(G));
+  p = um(auf('g9', ['r1 r2 r3', 'b9 b10 b11 b12']), ['r1 r2 r3 b9', 'g9', 'b10 b11 b12']);
+  assert.deepEqual(p.tisch, ['r1 r2 r3', 'b10 b11 b12'].map(G));
+  assert.deepEqual(p.spieler[0].hand.slice(0, 2), G('g9 b9'));
+  // Ohne Meldung vom Gerät und bei gefälschten Entwürfen bleibt der Tisch, wie er war
+  for (const entwurf of [null, ['r1 r2'], ['r1 r2 r3', 's13'], ['r1 r2 r3', 'r1']]) {
+    p = um(auf('g9', ['r1 r2 r3']), entwurf);
+    assert.deepEqual(p.tisch, [G('r1 r2 r3')]);
+    assert.equal(p.spieler[0].hand.length, 4);
+  }
+  // Noch keine Beginnserie: Der gemeinsame Tisch bleibt unangetastet, mit Beginnserie gilt der Umbau
+  p = um(auf('r9 r10 g1', ['b1 b2 b3'], false), ['b1 b2', 'b3 g1', 'r9 r10']);
+  assert.deepEqual(p.tisch, [G('b1 b2 b3')]);
+  assert.equal(p.spieler[0].offen, false);
+  assert.equal(p.spieler[0].hand.length, 6);
+  p = um(auf('r9 r10 r11 g1', ['b1 b2 b3 b4'], false), ['b2 b3 b4', 'b1 g1', 'r9 r10 r11'], ['r9 r10 r11']);
+  assert.deepEqual(p.tisch, ['b2 b3 b4', 'r9 r10 r11'].map(G));
+  assert.equal(p.spieler[0].offen, true);
+  assert.deepEqual(p.spieler[0].hand.slice(0, 2), G('g1 b1'));
+});
+test('Joker beim Auslegen: Computer und abgelaufene Zeit halten sich daran', () => {
+  const lage = (jokerBeginn) => {
+    const p = stelle(['r10 r11 J s1', 'g9'], { jokerBeginn });
+    p.spieler[0].offen = false;
+    return p;
+  };
+  assert.equal(neuePartie([{ name: 'A' }, { name: 'B' }]).jokerBeginn, false);
+  for (const stark of [false, true]) {
+    assert.equal(computerPlan(lage(false), 0, stark), null);
+    assert.ok(computerPlan(lage(true), 0, stark).beginn.flat().includes(200));
+  }
+  const entwurf = { tisch: [G('r10 r11 J')], beginn: [G('r10 r11 J')] };
+  let p = lage(false);
+  assert.throws(() => legen(p, 0, entwurf.tisch, entwurf.beginn), /Joker/);
+  zeitUm(p, 0, entwurf);
+  assert.equal(p.tisch.length, 0);
+  assert.equal(p.spieler[0].hand.length, 7);
+  p = lage(true);
+  zeitUm(p, 0, entwurf);
+  assert.equal(p.spieler[0].hand.length, 1);
+  assert.equal(sicht(lage(false), 0).jokerBeginn, false);
 });
 test('Auslosen und Austeilen', () => {
   for (let n = 2; n <= 4; n++) {

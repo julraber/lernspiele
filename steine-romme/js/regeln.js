@@ -87,9 +87,10 @@ export const punkteVon = (gruppen) => gruppen.reduce((s, g) => s + (deute(g)?.pu
 
 // Prüft einen fertigen Zug.
 // alt: Tisch vor dem Zug, neu: Tisch danach, hand: Steine auf dem Brett vor dem Zug,
-// offen: hat schon eine Beginnserie gelegt, beginn: die Gruppen der Beginnserie (nur beim ersten Auslegen).
+// offen: hat schon eine Beginnserie gelegt, beginn: die Gruppen der Beginnserie (nur beim ersten Auslegen),
+// jokerBeginn: dürfen Joker in der Beginnserie mitzählen? Wird beim Start der Partie festgelegt.
 // Ergebnis: { gelegt, tisch } oder { fehler }
-export function pruefeZug({ alt, neu, hand, offen, beginn }) {
+export function pruefeZug({ alt, neu, hand, offen, beginn, jokerBeginn = true }) {
   const altSteine = alt.flat();
   const neuSteine = neu.flat();
   const menge = new Set(neuSteine);
@@ -109,6 +110,7 @@ export function pruefeZug({ alt, neu, hand, offen, beginn }) {
     if (!flach.length || new Set(flach).size !== flach.length || flach.some((id) => !eigene.has(id)) || erste.some((g) => !deute(g))) {
       return { fehler: `Die Beginnserie muss aus eigenen Steinen bestehen und mindestens ${ERSTE_PUNKTE} Punkte wert sein.` };
     }
+    if (!jokerBeginn && flach.some(istJoker)) return { fehler: 'In dieser Partie zählt ein Joker beim ersten Auslegen nicht mit.' };
     if (punkteVon(erste) < ERSTE_PUNKTE) return { fehler: `Die Beginnserie braucht mindestens ${ERSTE_PUNKTE} Punkte, es sind erst ${punkteVon(erste)}.` };
   }
   return { gelegt, tisch: gedeutet.map((g) => g.steine) };

@@ -8,8 +8,8 @@ Das Spiel gehört zu den Fun Games (`"fach": "Fun Games"` in der `spiel.json`) u
 
 - 106 Steine: 1 bis 13 in vier Farben, jeder Stein zweimal, dazu 2 Joker
 - Serien (eine Farbe, aufeinanderfolgend) und Reihen (eine Ziffer, verschiedene Farben), jeweils mindestens 3 Steine
-- Beginnserie mit mindestens 30 Punkten, danach darf der ganze Tisch umgebaut werden
-- 2 Minuten je Zug. Danach kommen nicht verbaute Steine zurück aufs Brett, dazu 3 Strafsteine
+- Beginnserie mit mindestens 30 Punkten. Beim Start der Partie wird festgelegt, ob Joker dabei mitzählen (Voreinstellung: nein). Danach darf der ganze Tisch umgebaut werden
+- 2 Minuten je Zug. Danach bleibt der Umbau liegen, alle Steine ohne vollständige Gruppe kommen aufs Brett, dazu 3 Strafsteine
 - Wertung über mehrere Runden, ein Joker auf dem Brett zählt 25 Punkte
 - Gegen 1 bis 3 Computer in zwei Spielstärken. Die Partie wird auf dem Gerät gespeichert, die Uhr hält im Hintergrund an
 - Online mit Lobby und vierstelligem Code. Mitspielen können nur Konten derselben Schule. Wer weg ist, wird vom Computer vertreten

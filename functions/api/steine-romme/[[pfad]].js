@@ -95,7 +95,7 @@ async function daSein(env, p, ich) {
   await env.DB.prepare('UPDATE steine_partien SET gesehen = json_set(gesehen, ?, ?) WHERE code = ?').bind(`$.${ich.zeichen}`, jetzt, p.code).run();
 }
 
-// ---------- Plätze. stand: { leiter, stark, sitze: [{ konto, name, computer, weg }], partie }
+// ---------- Plätze. stand: { leiter, stark, jokerBeginn, sitze: [{ konto, name, computer, weg }], partie }
 const platzVon = (stand, ich) => stand.sitze.findIndex((s) => s.konto === ich.zeichen);
 const istDa = (p, sitz, jetzt) => !sitz.weg && jetzt - (p.gesehen[sitz.konto] || 0) < WEG_NACH_MS;
 function nurLeiter(stand, ich) {
@@ -131,7 +131,7 @@ function antwort(p, ich, extra = {}) {
   const { stand } = p;
   const i = platzVon(stand, ich);
   if (i < 0) fehler(403, 'Du spielst in dieser Partie nicht mit.');
-  const kopf = { code: p.code, version: p.version, leiter: stand.leiter === ich.zeichen, leiterName: stand.sitze.find((s) => s.konto === stand.leiter)?.name || '', stark: stand.stark, ...extra };
+  const kopf = { code: p.code, version: p.version, leiter: stand.leiter === ich.zeichen, leiterName: stand.sitze.find((s) => s.konto === stand.leiter)?.name || '', stark: stand.stark, jokerBeginn: !!stand.jokerBeginn, ...extra };
   const da = stand.sitze.map((s) => !!s.computer || istDa(p, s, jetzt));
   if (!stand.partie) {
     return { ...kopf, phase: 'lobby', plaetze: MAX_SPIELER, spieler: stand.sitze.map((s, k) => ({ name: s.name, computer: !!s.computer, leiter: s.konto === stand.leiter, ich: k === i, da: da[k] })) };
@@ -178,7 +178,7 @@ async function eroeffnen(env, ich) {
     `DELETE FROM steine_partien WHERE geaendert < ?
      OR (json_extract(stand, '$.leiter') = ? AND json_extract(stand, '$.partie') IS NULL AND json_array_length(stand, '$.sitze') = 1)`,
   ).bind(jetzt - ALT_NACH_MS, ich.zeichen).run();
-  const stand = { leiter: ich.zeichen, stark: false, sitze: [{ konto: ich.zeichen, name: ich.name }], partie: null };
+  const stand = { leiter: ich.zeichen, stark: false, jokerBeginn: false, sitze: [{ konto: ich.zeichen, name: ich.name }], partie: null };
   for (let i = 0; i < 20; i++) {
     const code = Array.from({ length: CODE_LAENGE }, () => CODE_ZEICHEN[zufall(CODE_ZEICHEN.length)]).join('');
     const gesehen = { [ich.zeichen]: jetzt };
@@ -261,6 +261,11 @@ async function verteilen(request, env, [a, roh, was]) {
         lobby();
         stand.stark = d.stark === true;
         return true;
+      case 'joker': // dürfen Joker beim ersten Auslegen mitzählen?
+        nurLeiter(stand, ich);
+        lobby();
+        stand.jokerBeginn = d.erlaubt === true;
+        return true;
       case 'entfernen': {
         nurLeiter(stand, ich);
         lobby();
@@ -274,7 +279,7 @@ async function verteilen(request, env, [a, roh, was]) {
         nurLeiter(stand, ich);
         lobby();
         if (stand.sitze.length < 2) fehler(409, 'Zum Spielen braucht es mindestens zwei Personen. Du kannst auch einen Computer dazuholen.');
-        stand.partie = neuePartie(stand.sitze, { stark: stand.stark });
+        stand.partie = neuePartie(stand.sitze, { stark: stand.stark, jokerBeginn: !!stand.jokerBeginn });
         return true;
       case 'runde':
         nurLeiter(stand, ich);

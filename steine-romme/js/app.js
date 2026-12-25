@@ -43,7 +43,7 @@ document.getElementById('regeln-knopf').addEventListener('click', () => {
   const quelleJetzt = quelle;
   quelle?.pause('regeln', true);
   if (letzterStand?.solo) feld?.anhalten(true);
-  fenster('Regeln', regeln(), { klasse: 'regeln' }).addEventListener('close', () => {
+  fenster('Regeln', regeln(letzterStand?.jokerBeginn), { klasse: 'regeln' }).addEventListener('close', () => {
     quelleJetzt?.pause('regeln', false);
     feldJetzt?.anhalten(false);
   });
@@ -77,6 +77,7 @@ function start(meldung = '') {
           <form id="solo">
             ${wahl('gegner', 'Gegner', [['1', '1'], ['2', '2'], ['3', '3']], '1')}
             ${wahl('stark', 'Spielstärke', [['0', 'Einfach'], ['1', 'Stark']], '0')}
+            ${wahl('joker', 'Joker beim ersten Auslegen', [['0', 'Nicht erlaubt'], ['1', 'Erlaubt']], '0')}
             <div class="knopfzeile">
               <button type="submit" class="knopf${solo ? '' : ' haupt'}">Neue Partie</button>
               ${solo ? '<a class="knopf haupt" href="#/solo">Weiterspielen</a>' : ''}
@@ -103,7 +104,7 @@ function start(meldung = '') {
   app.querySelector('#solo').addEventListener('submit', (e) => {
     e.preventDefault();
     const d = new FormData(e.target);
-    neueSolo = { gegner: Number(d.get('gegner')), stark: d.get('stark') === '1', name: meinName };
+    neueSolo = { gegner: Number(d.get('gegner')), stark: d.get('stark') === '1', jokerBeginn: d.get('joker') === '1', name: meinName };
     gehe('#/solo');
   });
   const fehlertext = app.querySelector('.fehlertext');
@@ -236,7 +237,7 @@ let lobbyBild = '';
 function lobby(s) {
   document.body.classList.add('im-spiel');
   const neu = !app.querySelector('.lobby');
-  const bild = JSON.stringify([s.spieler, s.leiter, s.stark]);
+  const bild = JSON.stringify([s.spieler, s.leiter, s.stark, s.jokerBeginn]);
   if (!neu && bild === lobbyBild) {
     app.querySelector('.fehlertext').textContent = '';
     return;
@@ -270,6 +271,9 @@ function lobby(s) {
         </ul>
         ${s.leiter && computer ? `<div class="auswahl"><span class="auswahl-titel">Spielstärke der Computer</span><div class="segment" role="group" aria-label="Spielstärke der Computer">
           <button type="button" data-tun="einfach" aria-pressed="${!s.stark}">Einfach</button><button type="button" data-tun="stark" aria-pressed="${s.stark}">Stark</button></div></div>` : ''}
+        ${s.leiter ? `<div class="auswahl"><span class="auswahl-titel">Joker beim ersten Auslegen</span><div class="segment" role="group" aria-label="Joker beim ersten Auslegen">
+          <button type="button" data-tun="joker-nein" aria-pressed="${!s.jokerBeginn}">Nicht erlaubt</button><button type="button" data-tun="joker-ja" aria-pressed="${s.jokerBeginn}">Erlaubt</button></div></div>`
+    : `<p class="karte-text">Joker beim ersten Auslegen: ${s.jokerBeginn ? 'erlaubt' : 'nicht erlaubt'}</p>`}
         <div class="knopfzeile">
           <button type="button" class="knopf" data-tun="verlassen">Verlassen</button>
           ${s.leiter ? `<button type="button" class="knopf haupt" data-tun="start"${s.spieler.length < 2 ? ' disabled' : ''}>Partie starten</button>` : ''}
@@ -291,6 +295,7 @@ app.addEventListener('click', async (e) => {
   b.disabled = true;
   try {
     if (was === 'einfach' || was === 'stark') await quelle.tun('staerke', { stark: was === 'stark' });
+    else if (was === 'joker-ja' || was === 'joker-nein') await quelle.tun('joker', { erlaubt: was === 'joker-ja' });
     else if (was === 'entfernen') await quelle.tun('entfernen', { platz, name: letzterStand.spieler[platz].name });
     else await quelle.tun(was);
   } catch (err) {

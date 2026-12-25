@@ -34,9 +34,9 @@ export const gemerkteSolo = () => {
   return p?.partie?.spieler?.length > 1 && Array.isArray(p.partie.pot) ? p : null;
 };
 export class SoloPartie {
-  constructor({ gegner = 0, stark = false, name = 'Du' } = {}) {
+  constructor({ gegner = 0, stark = false, jokerBeginn = false, name = 'Du' } = {}) {
     const alt = gegner ? null : gemerkteSolo();
-    this.p = alt ? alt.partie : neuePartie([{ name }, ...COMPUTER_NAMEN.slice(0, gegner).map((n) => ({ name: n, computer: true }))], { stark });
+    this.p = alt ? alt.partie : neuePartie([{ name }, ...COMPUTER_NAMEN.slice(0, gegner).map((n) => ({ name: n, computer: true }))], { stark, jokerBeginn });
     // Die Uhr läuft dort weiter, wo sie beim Schließen stand
     if (alt) this.p.seit = Date.now() - Math.min(Math.max(0, alt.vergangen || 0), ZUGZEIT_MS - 5000);
     this.pausen = new Set();

@@ -21,11 +21,11 @@ function mischen(steine) {
   return steine;
 }
 
-// spieler: [{ name, computer }]
-export function neuePartie(spieler, { stark = false } = {}, jetzt = Date.now()) {
+// spieler: [{ name, computer }], jokerBeginn: dürfen Joker beim ersten Auslegen mitzählen?
+export function neuePartie(spieler, { stark = false, jokerBeginn = false } = {}, jetzt = Date.now()) {
   if (spieler.length < 2 || spieler.length > MAX_SPIELER) throw new RegelFehler(`Es spielen 2 bis ${MAX_SPIELER} Personen.`);
   const p = {
-    stark, runde: 0, zugNr: 0, phase: 'ende', tisch: [], pot: [], neu: [], dran: 0, passen: 0, seit: jetzt, wertung: [], sieger: null,
+    stark, jokerBeginn, runde: 0, zugNr: 0, phase: 'ende', tisch: [], pot: [], neu: [], dran: 0, passen: 0, seit: jetzt, wertung: [], sieger: null,
     spieler: spieler.map((s) => ({ name: s.name, computer: !!s.computer, offen: false, hand: [], letzte: null })),
   };
   return neueRunde(p, jetzt);
@@ -82,7 +82,7 @@ function beenden(p) {
 export function legen(p, i, neu, beginn, jetzt = Date.now()) {
   pruefeDran(p, i);
   const s = p.spieler[i];
-  const r = pruefeZug({ alt: p.tisch, neu, hand: s.hand, offen: s.offen, beginn });
+  const r = pruefeZug({ alt: p.tisch, neu, hand: s.hand, offen: s.offen, beginn, jokerBeginn: p.jokerBeginn });
   if (r.fehler) throw new RegelFehler(r.fehler);
   const weg = new Set(r.gelegt);
   s.hand = s.hand.filter((id) => !weg.has(id));
@@ -113,37 +113,67 @@ export function ziehen(p, i, jetzt = Date.now()) {
   return p;
 }
 
+// Zerlegt eine Gruppe in ihre vollständigen Teile, lange zuerst. Was übrig bleibt, gehört zu keiner Serie oder Reihe.
+function fertigeTeile(g) {
+  if (deute(g)) return [g];
+  for (let n = g.length - 1; n >= 3; n--) {
+    for (let k = 0; k + n <= g.length; k++) {
+      const teil = g.slice(k, k + n);
+      if (deute(teil)) return [...fertigeTeile(g.slice(0, k)), teil, ...fertigeTeile(g.slice(k + n))];
+    }
+  }
+  return [];
+}
+
 // Die 2 Minuten sind um. entwurf: { tisch, beginn }, so wie der Tisch gerade aussieht.
-// Liegen nur gültige Gruppen da, zählt der Zug. Sonst gehen die nicht verbauten Steine zurück aufs Brett und es gibt
-// 3 Strafsteine. Steine vom Tisch kommen nie auf ein Brett: Ist eine alte Gruppe zerlegt, liegt der Tisch wieder wie
-// vorher da, und es bleiben nur die fertigen Gruppen aus eigenen Steinen.
+// Liegen nur gültige Gruppen da, zählt der Zug. Sonst bleibt der Umbau liegen, und alle Steine, die zu keiner
+// vollständigen Serie oder Reihe gehören, kommen auf das Brett, auch wenn sie vorher auf dem Tisch lagen. Dazu gibt es
+// 3 Strafsteine. Ohne Entwurf oder ohne geschaffte Beginnserie liegt der gemeinsame Tisch wieder wie vorher da.
 export function zeitUm(p, i, entwurf, jetzt = Date.now()) {
   pruefeDran(p, i);
   const s = p.spieler[i];
-  const lage = { alt: p.tisch, hand: s.hand, offen: s.offen };
+  const lage = { hand: s.hand, offen: s.offen, jokerBeginn: p.jokerBeginn };
   const tisch = entwurf?.tisch || [];
   const beginn = entwurf?.beginn || null;
-  if (!pruefeZug({ ...lage, neu: tisch, beginn }).fehler) return legen(p, i, tisch, beginn, jetzt);
+  if (!pruefeZug({ ...lage, alt: p.tisch, neu: tisch, beginn }).fehler) return legen(p, i, tisch, beginn, jetzt);
   const eigene = new Set(s.hand);
-  const gerettet = tisch.map((g) => (deute(g) ? g : g.filter((id) => !eigene.has(id)))).filter((g) => g.length);
-  const nurEigene = tisch.filter((g) => deute(g) && g.every((id) => eigene.has(id)));
-  let r = pruefeZug({ ...lage, neu: gerettet, beginn });
-  if (r.fehler) r = pruefeZug({ ...lage, neu: [...p.tisch, ...nurEigene], beginn });
+  const vorher = p.tisch.flat();
+  const steine = tisch.flat();
+  const da = new Set(steine);
+  let neu = null;
+  // Der Entwurf muss genau aus den Steinen vom Tisch und vom eigenen Brett bestehen
+  if (da.size === steine.length && vorher.every((id) => da.has(id)) && steine.every((id) => eigene.has(id) || vorher.includes(id))) {
+    neu = tisch.flatMap((g) => {
+      const alle = fertigeTeile(g);
+      const ohneEigene = fertigeTeile(g.filter((id) => !eigene.has(id)));
+      return ohneEigene.flat().length > alle.flat().length ? ohneEigene : alle;
+    });
+    if (!s.offen) {
+      const bleibt = new Set(neu.flat());
+      if (pruefeZug({ ...lage, alt: [vorher.filter((id) => bleibt.has(id))], neu, beginn }).fehler) {
+        neu = [...p.tisch, ...tisch.filter((g) => deute(g) && g.every((id) => eigene.has(id)))];
+        if (pruefeZug({ ...lage, alt: p.tisch, neu, beginn }).fehler) neu = null;
+      }
+    }
+  }
   let gelegt = 0;
+  let vomTisch = 0;
   p.neu = [];
-  if (!r.fehler) {
-    const weg = new Set(r.gelegt);
-    s.hand = s.hand.filter((id) => !weg.has(id));
-    s.offen = true;
-    p.tisch = r.tisch;
-    p.neu = r.gelegt;
-    gelegt = r.gelegt.length;
+  if (neu) {
+    const liegt = new Set(neu.flat());
+    const lose = vorher.filter((id) => !liegt.has(id));
+    p.neu = s.hand.filter((id) => liegt.has(id));
+    p.tisch = neu.map((g) => deute(g).steine);
+    s.hand = [...s.hand.filter((id) => !liegt.has(id)), ...lose];
+    gelegt = p.neu.length;
+    vomTisch = lose.length;
+    if (gelegt) s.offen = true;
   }
   const strafe = p.pot.splice(-STRAFSTEINE);
   s.hand.push(...strafe);
-  s.letzte = { art: 'strafe', n: strafe.length, gelegt };
+  s.letzte = { art: 'strafe', n: strafe.length, gelegt, vomTisch };
   // Ist der Pot leer, zählt ein abgelaufener Zug ohne Stein wie Passen, sonst könnte die Runde nie enden
-  p.passen = strafe.length || gelegt ? 0 : p.passen + 1;
+  p.passen = strafe.length || gelegt || vomTisch ? 0 : p.passen + 1;
   if (!s.hand.length || p.passen >= p.spieler.length) beenden(p);
   else weiter(p, jetzt);
   return p;
@@ -154,7 +184,7 @@ export function zeitUm(p, i, entwurf, jetzt = Date.now()) {
 export function sicht(p, i, jetzt = Date.now()) {
   const ende = p.phase === 'ende';
   return {
-    runde: p.runde, zugNr: p.zugNr, phase: p.phase, dran: p.dran, ich: i, sieger: p.sieger,
+    runde: p.runde, zugNr: p.zugNr, phase: p.phase, dran: p.dran, ich: i, sieger: p.sieger, jokerBeginn: p.jokerBeginn !== false,
     rest: !ende ? Math.max(0, p.seit + ZUGZEIT_MS - jetzt) : null,
     tisch: p.tisch, pot: p.pot.length, neu: p.neu, wertung: p.wertung,
     hand: p.spieler[i]?.hand || [],

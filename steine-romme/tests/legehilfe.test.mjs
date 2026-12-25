@@ -30,6 +30,12 @@ assert.equal(x.punkte, 30);
 x = beginnSuchen([G('r9 r10 r11 r12'), G('g4 g5 g6 g7')], eigene, x.beginn);
 assert.deepEqual(x.beginn, [G('r9 r10 r11')]);
 assert.equal(beginnSuchen([G('r9 r10')], eigene, x.beginn).beginn, null);
+// Ohne Joker beim ersten Auslegen zählt nur, was auch ohne ihn vollständig ist
+const mit = new Set(G('r9 r10 r11 r13 J s13 b13 g13'));
+assert.equal(beginnSuchen([G('r10 r11 J')], mit, null, false).punkte, 0);
+assert.equal(beginnSuchen([G('r10 r11 J')], mit, null, true).punkte, 33);
+assert.deepEqual(beginnSuchen([G('r9 r10 r11 J r13')], mit, null, false).beginn, [G('r9 r10 r11')]);
+assert.equal(beginnSuchen([G('s13 b13 g13 J')], mit, null, false).punkte, 39);
 // Jede übliche Handgröße passt auf ein kleines Handy
 for (let n = 1; n <= 40; n++) for (const [w, h] of [[351, 144], [330, 120], [600, 104]]) {
   const b = brettBreite(n, w, h, 48);

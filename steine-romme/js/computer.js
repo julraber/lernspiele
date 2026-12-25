@@ -176,9 +176,9 @@ export function computerPlan(p, i, stark = p.stark, grenze = GRENZE) {
   let hand = s.hand;
   let beginn = null;
   if (!s.offen) {
-    // Reichen die Punkte ohne Joker, bleibt der Joker auf dem Brett
+    // Reichen die Punkte ohne Joker, bleibt der Joker auf dem Brett. Je nach Partie darf er hier gar nicht mitzählen
     const ohne = bestesAuslegen([], ohneJoker(hand), punkteWert, grenze)?.gruppen;
-    beginn = ohne && punkteVon(ohne) >= ERSTE_PUNKTE ? ohne : bestesAuslegen([], hand, punkteWert, grenze)?.gruppen;
+    beginn = ohne && punkteVon(ohne) >= ERSTE_PUNKTE ? ohne : p.jokerBeginn !== false && bestesAuslegen([], hand, punkteWert, grenze)?.gruppen;
     if (!beginn || punkteVon(beginn) < ERSTE_PUNKTE) return null;
     beginn = beginn.map((g) => deute(g).steine);
     tisch = [...tisch, ...beginn];

@@ -59,10 +59,24 @@ export function herausnehmen(gruppe, ids) {
   return [rest];
 }
 
+// Die fertigen Teile einer Gruppe, die ohne ihre Joker übrig bleiben
+function teileOhneJoker(gruppe) {
+  const d = deute(gruppe);
+  if (!d) return [];
+  if (d.art === 'reihe') return [d.steine.filter((id) => !istJoker(id))].filter(deute);
+  const teile = [[]];
+  for (const id of d.steine) {
+    if (istJoker(id)) teile.push([]);
+    else teile.at(-1).push(id);
+  }
+  return teile.filter(deute);
+}
+
 // Beginnserie: die fertigen Gruppen nur aus eigenen Steinen, sobald sie 30 Punkte wert sind.
-// Hat man danach weitergebaut, gilt der gemerkte Stand, solange seine Steine noch auf dem Tisch liegen.
-export function beginnSuchen(tisch, eigene, bisher) {
-  const gruppen = tisch.filter((g) => deute(g) && g.every((id) => eigene.has(id)));
+// Ohne jokerBeginn zählen nur Teile, die auch ohne Joker vollständig sind. Hat man danach weitergebaut, gilt der gemerkte Stand, solange seine Steine noch auf dem Tisch liegen.
+export function beginnSuchen(tisch, eigene, bisher, jokerBeginn = true) {
+  const fertige = tisch.filter((g) => deute(g) && g.every((id) => eigene.has(id)));
+  const gruppen = jokerBeginn ? fertige : fertige.flatMap(teileOhneJoker);
   const punkte = punkteVon(gruppen);
   if (punkte >= ERSTE_PUNKTE) return { beginn: gruppen.map((g) => [...g]), punkte };
   const liegt = new Set(tisch.flat());

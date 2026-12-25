@@ -130,7 +130,7 @@ export class Spielfeld {
     this.hinweisBis = 0;
     const meineStrafe = !neueRunde && alt.dran === s.ich && s.spieler[s.ich].letzte;
     if (meineStrafe?.art === 'strafe') {
-      this.hinweis(`Die Zeit ist um. ${meineStrafe.n ? `Du bekommst ${steineText(meineStrafe.n)} aus dem Pot.` : 'Lose Steine sind wieder auf deinem Brett.'}`, 6000);
+      this.hinweis(`Die Zeit ist um. ${meineStrafe.vomTisch ? 'Alle losen Steine liegen jetzt auf deinem Brett. ' : ''}${meineStrafe.n ? `Du bekommst ${steineText(meineStrafe.n)} aus dem Pot.` : ''}`.trim(), 7000);
     }
     // Woher neue Steine angeflogen kommen: vom Platz der Person oder aus dem Pot
     const vorher = alt && !neueRunde ? alt.dran : -1;
@@ -147,6 +147,7 @@ export class Spielfeld {
   get gelegt() { return this.s.hand.length - this.hand.length; }
   // Vor der Beginnserie bleibt der gemeinsame Tisch gesperrt
   get frei() { return this.offen || !!this.beginn; }
+  get ohneJoker() { return this.s.jokerBeginn ? '' : ' ohne Joker'; }
 
   hinweis(text, ms = 4000) {
     this.hinweisText = text;
@@ -196,13 +197,14 @@ export class Spielfeld {
     this.tisch = neu;
     this.hand = hand;
     this.beginnPruefen();
+    if (!this.frei && this.ohneJoker && ziel.art !== 'hand' && ids.some(istJoker)) this.hinweis('Joker zählen beim ersten Auslegen nicht mit.');
     this.wahl.clear();
     this.zeichnen();
   }
   beginnPruefen() {
     if (this.offen) return;
     const war = !!this.beginn;
-    const r = beginnSuchen(this.tisch, this.eigene, this.beginn);
+    const r = beginnSuchen(this.tisch, this.eigene, this.beginn, this.s.jokerBeginn);
     this.beginn = r.beginn;
     this.beginnPunkte = r.punkte;
     if (!war && r.beginn) this.hinweis(`${r.punkte} Punkte, geschafft. Du darfst jetzt überall anlegen.`);
@@ -267,10 +269,10 @@ export class Spielfeld {
     if (this.s.phase === 'ende') return this.beiWertung(this.s);
     if (!this.dran) return;
     if (!this.gelegt) return this.senden(() => this.quelle.ziehen());
-    const r = pruefeZug({ alt: this.s.tisch, neu: this.tisch, hand: this.s.hand, offen: this.offen, beginn: this.beginn });
+    const r = pruefeZug({ alt: this.s.tisch, neu: this.tisch, hand: this.s.hand, offen: this.offen, beginn: this.beginn, jokerBeginn: this.s.jokerBeginn });
     if (r.fehler) {
       this.el.flaeche.classList.add('zeig-fehler');
-      return this.hinweis(!this.offen && !this.beginn && this.tisch.every(deute) ? `Zum Einstieg brauchst du ${ERSTE_PUNKTE} Punkte, es sind erst ${this.beginnPunkte}.` : r.fehler);
+      return this.hinweis(!this.offen && !this.beginn && this.tisch.every(deute) ? `Zum Einstieg brauchst du ${ERSTE_PUNKTE} Punkte${this.ohneJoker}, es sind erst ${this.beginnPunkte}.` : r.fehler);
     }
     return this.senden(() => this.quelle.legen(this.tisch, this.beginn));
   }
@@ -529,8 +531,8 @@ export class Spielfeld {
     else if (s.phase === 'ende') text = 'Die Runde ist zu Ende';
     else if (this.dran) {
       if (this.frei) text = this.gelegt ? 'Weiterbauen oder mit „Fertig“ abschließen' : `${this.letztes()}Du bist dran`;
-      else if (this.beginnPunkte || this.gelegt) text = `Beginnserie: ${this.beginnPunkte} von ${ERSTE_PUNKTE} Punkten`;
-      else text = `${this.letztes()}Du bist dran. Zum Einstieg brauchst du ${ERSTE_PUNKTE} Punkte`;
+      else if (this.beginnPunkte || this.gelegt) text = `Beginnserie: ${this.beginnPunkte} von ${ERSTE_PUNKTE} Punkten${this.ohneJoker}`;
+      else text = `${this.letztes()}Du bist dran. Zum Einstieg brauchst du ${ERSTE_PUNKTE} Punkte${this.ohneJoker}`;
     } else if (s.dran === s.ich) text = 'Einen Moment';
     else text = `${this.letztes()}${s.spieler[s.dran].name} ist dran`;
     if (this.el.ansage.textContent !== text) this.el.ansage.textContent = text;
