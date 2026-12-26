@@ -1,0 +1,11 @@
+{
+  "titel": "Trankbrauerei",
+  "beschreibung": "Mit Braumeisterin Kunigunde den Meistertrank brauen: Brüche kürzen, erweitern und addieren. Der Kessel fasst genau 1 Liter, und bei drei Rechenfehlern schäumt er über.",
+  "fach": "Mathe",
+  "klassen": [5, 6],
+  "dauer": "45 Min",
+  "bild": "vorschau.webp",
+  "symbol": "labor",
+  "reihenfolge": 120,
+  "sichtbar": true
+}
