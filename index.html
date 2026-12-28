@@ -52,7 +52,7 @@ const FAECHER = {
   'Fun Games': '#2f5a48',
 };
 
-/* Reihenfolge der Fächer, wenn oben eine Klasse gewählt ist, und für die Fach-Knöpfe.
+/* Reihenfolge der Fächer: innerhalb jeder Klassenstufe, wenn oben eine Klasse gewählt ist und für die Fach-Knöpfe.
    Fächer, die hier fehlen, stehen ganz hinten. */
 const FACH_REIHENFOLGE = [
   'Deutsch', 'Mathe', 'Englisch',
@@ -448,11 +448,12 @@ const FUN_FACH = 'Fun Games';
 const FUN_WORT = 'schabernack';
 const FUN_KEY = 'lernspiele-fun'; // Schein vom Server, gilt in diesem Tab bis zum Abmelden oder Ausschalten
 const istFun = (s) => s.fach === FUN_FACH;
-// Von der kleinsten zur größten Klasse (als Zahlen verglichen, 10 kommt also nach 9). Beginnen zwei Spiele in derselben Klasse,
-// steht das für weniger Klassenstufen zuerst, danach zählt „reihenfolge“ aus der spiel.json.
-const nachKlasse = (a, b) => a.von - b.von || a.bis - b.bis || a.i - b.i;
+// Von der kleinsten zur größten Klasse (als Zahlen verglichen, 10 kommt also nach 9), innerhalb einer Klasse nach Fächern.
+// Bei gleichem Fach steht das Spiel für weniger Klassenstufen zuerst, danach zählt „reihenfolge“ aus der spiel.json.
 const fachRang = (fach) => (FACH_REIHENFOLGE.indexOf(fach) + 1 || FACH_REIHENFOLGE.length + 1);
-const nachFach = (a, b) => fachRang(a.fach) - fachRang(b.fach) || a.fach.localeCompare(b.fach, 'de') || nachKlasse(a, b);
+const fachVergleich = (a, b) => fachRang(a.fach) - fachRang(b.fach) || a.fach.localeCompare(b.fach, 'de');
+const nachKlasse = (a, b) => a.von - b.von || fachVergleich(a, b) || a.bis - b.bis || a.i - b.i;
+const nachFach = (a, b) => fachVergleich(a, b) || nachKlasse(a, b);
 const alleSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && !istFun(s)).sort(nachKlasse);
 const funSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && istFun(s));
 const fun = { schein: sessionStorage.getItem(FUN_KEY) || '', wort: '' };
