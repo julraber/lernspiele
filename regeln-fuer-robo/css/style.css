@@ -66,6 +66,9 @@ button,input{font:inherit;color:inherit}
 .face{width:72px;height:72px;object-fit:cover;border-radius:50%;flex:none}
 .quote,.who{gap:16px;align-items:flex-start}
 .quote{padding:16px;background:var(--wash);border-radius:16px}
+.quote.robo-finale{align-items:center;gap:12px}
+.robo-finale .face{width:min(40%,188px);height:auto;object-fit:contain;border-radius:0}
+.robo-finale>div{max-width:28ch;text-wrap:balance;overflow-wrap:anywhere}
 .quote b{display:block;margin:4px 0}
 .who{padding:12px 0}
 .order,.slots,.logic{display:grid;gap:8px}

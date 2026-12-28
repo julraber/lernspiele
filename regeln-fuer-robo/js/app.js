@@ -183,7 +183,7 @@ function summary(){
  </div>
  <div class="spalte">
  ${panel(`<h2>Deine Empfehlung</h2><p>${rat[s.rat][0]}</p>`+record(selectedCase)+`<p>${rat[s.rat][1]}</p>`)}
- ${panel(img('finale','scene','Robo und die Bewohner am Abend')+`<div class="quote">${img('robo5','face','Robo')}<div><b>Robo</b><div>„Wenn ich nach deinen Regeln handle und dabei etwas Falsches tue, wer ist dann dafür verantwortlich?“</div></div></div>`)}
+ ${panel(img('finale','scene','Robo und die Bewohner am Abend')+`<div class="quote robo-finale">${img('robo5','face','Robo')}<div><b>Robo</b><div>„Wenn ich nach deinen Regeln handle und dabei etwas Falsches tue, wer ist dann dafür verantwortlich?“</div></div></div>`)}
  </div>
  </div>`+
  panel(`<h2>Für dein Ethikheft</h2><ol><li>Ein Wertkonflikt entsteht, wenn …</li><li>Beim Einsatz „${faelle[s.reason].titel}“ standen ${selectedCase.rang.map(name).join(' und ')} im Konflikt, weil …</li><li>Ein Pflegeroboter sollte niemals selbstständig …, weil …</li></ol>`)+
