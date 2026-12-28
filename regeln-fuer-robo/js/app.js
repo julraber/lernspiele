@@ -97,7 +97,7 @@ function mapView(){
 function stage(bg,pose){
  // Nur hier gibt es links eine freie Bodenfläche.
  const platz = pose==null ? '' : ['raum1','raum5','raum7'].includes(bg) ? ' im-raum' : ' with-robo'
- return `<div class="stage${platz}">${img(bg,'scene')}${pose!=null?img('robo'+pose,'character','Robo'):''}</div>`
+ return `<div class="stage${platz}">${img(bg,'scene')}${pose!=null?img('robo'+pose,'character pose'+pose,'Robo'):''}</div>`
 }
 function zeitplan(){
  const rest=40-s.zeit.reduce((a,b)=>a+b,0)
