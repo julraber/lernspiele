@@ -16,7 +16,7 @@ export const personen = [
  ['Dr. Elisa Brandt','Die Leiterin der Sonnenhöhe will wissen, welche Aufgaben Robo selbst übernehmen kann.']
 ]
 export const tage=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag']
-export const orte=['Empfang','Technikraum','Garten','Speisesaal','Gemeinschaftsraum','Flur','Musikzimmer','Pflegestation']
+export const orte=['Empfang','Technikraum','Garten','Speisesaal','Gemeinschaftsraum','Flur','Bewohnerzimmer von Leyla Yılmaz','Pflegestation']
 export const module = [
  ['ein kleines Risiko besteht','auf das Risiko hinweisen und Begleitung anbieten'],
  ['ein Wunsch dem Tagesplan widerspricht','die Person nach ihrem Grund fragen'],

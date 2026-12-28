@@ -95,7 +95,9 @@ function mapView(){
  <p class="note">Erkunde die Räume über die Ortsmarken. Der Pfeil zeigt Robos nächsten Einsatz.</p>`
 }
 function stage(bg,pose){
- return `<div class="stage">${img(bg,'scene')}${pose!=null?img('robo'+pose,'character','Robo'):''}</div>`
+ // Nur hier gibt es links eine freie Bodenfläche.
+ const platz = pose==null ? '' : ['raum1','raum5','raum7'].includes(bg) ? ' im-raum' : ' with-robo'
+ return `<div class="stage${platz}">${img(bg,'scene')}${pose!=null?img('robo'+pose,'character','Robo'):''}</div>`
 }
 function zeitplan(){
  const rest=40-s.zeit.reduce((a,b)=>a+b,0)
@@ -165,14 +167,25 @@ function bilanz(){
  return '<div class="line">'+icon(v)+name(v)+'<b>'+count+'</b></div>'
  }).join('')+'</div><small>Gezählt werden die acht Konflikte ohne den Zeitungsauftrag. Einsätze mit Zusatzregel werden gesondert ausgewiesen.</small>'
 }
+function zusatzsatz(n){
+ if(n===0)return 'Bei keinem regulären Einsatz griff eine Zusatzregel.'
+ if(n===1)return 'Bei einem regulären Einsatz griff eine Zusatzregel.'
+ return `Bei ${n} regulären Einsätzen griff eine Zusatzregel.`
+}
 function summary(){
  const selectedCase=s.log[s.reason],miss=s.log.filter(r=>r.answer===1).length,n=s.log.filter(r=>r.m!=null).length
  const entries=[1,7,8].map(i=>s.log[i])
- return `<div class="report">${img('abend','banner','Sonnenhöhe am Abend')}`+heading('Sonnenhöhe · Einsatzprotokoll','Deine Woche mit Robo',`Am Anfang stand ${name(s.initial[0])} an erster Stelle. Bei ${miss} von 9 Einsätzen hattest du dir eine andere Handlung vorgestellt. Bei ${n} regulären Einsätzen griff eine Zusatzregel.`)+
- `<div class="split equal">${panel('<h2>Vom ersten zum letzten Tag</h2>'+graph()+bilanz()+s.mods.map(j=>`<small>${moduleText(j)}</small>`).join(''))}
- ${panel(`<h2>Deine Empfehlung</h2><p>${rat[s.rat][0]}</p>`+record(selectedCase)+`<p>${rat[s.rat][1]}</p>`)}</div>
- <div class="split equal">${panel('<h2>Stimmen aus der Woche</h2>'+entries.map(r=>quote(faelle[r.i].person,r.stimme,r.mimik)).join(''))}
- ${panel(img('finale','scene','Robo und die Bewohner am Abend')+`<div class="quote">${img('robo5','face','Robo')}<div><b>Robo</b><div>„Wenn ich nach deinen Regeln handle und dabei etwas Falsches tue, wer ist dann dafür verantwortlich?“</div></div></div>`)}</div>`+
+ return `<div class="report">${img('abend','banner','Sonnenhöhe am Abend')}`+heading('Sonnenhöhe · Einsatzprotokoll','Deine Woche mit Robo',`Am Anfang stand ${name(s.initial[0])} an erster Stelle. ${miss===0?'Bei keinem der neun Einsätze hast du angegeben, dass du es anders gemeint hattest.':`Bei ${miss===1?'einem':miss} von neun Einsätzen hattest du dir eine andere Handlung vorgestellt.`} ${zusatzsatz(n)}`)+
+ `<div class="split equal auswertung">
+ <div class="spalte">
+ ${panel('<h2>Vom ersten zum letzten Tag</h2>'+graph()+bilanz()+s.mods.map(j=>`<small>${moduleText(j)}</small>`).join(''))}
+ ${panel('<h2>Stimmen aus der Woche</h2>'+entries.map(r=>quote(faelle[r.i].person,r.stimme,r.mimik)).join(''))}
+ </div>
+ <div class="spalte">
+ ${panel(`<h2>Deine Empfehlung</h2><p>${rat[s.rat][0]}</p>`+record(selectedCase)+`<p>${rat[s.rat][1]}</p>`)}
+ ${panel(img('finale','scene','Robo und die Bewohner am Abend')+`<div class="quote">${img('robo5','face','Robo')}<div><b>Robo</b><div>„Wenn ich nach deinen Regeln handle und dabei etwas Falsches tue, wer ist dann dafür verantwortlich?“</div></div></div>`)}
+ </div>
+ </div>`+
  panel(`<h2>Für dein Ethikheft</h2><ol><li>Ein Wertkonflikt entsteht, wenn …</li><li>Beim Einsatz „${faelle[s.reason].titel}“ standen ${selectedCase.rang.map(name).join(' und ')} im Konflikt, weil …</li><li>Ein Pflegeroboter sollte niemals selbstständig …, weil …</li></ol>`)+
  group(primary('labor','Roboterlabor'),btn('print','Protokoll drucken'),btn('log','Alle Einsätze'),btn('reset','Neue Woche'))+'</div>'
 }
@@ -220,7 +233,7 @@ function action(a){
  if(cmd==='close'){dlg.close();return}
  if(cmd==='people')return popup('Menschen in der Sonnenhöhe',personen.map(([t,desc],j)=>`<div class="who">${face(j,1)}<div><b>${t}</b><p>${desc}</p>${s.log.filter(r=>faelle[r.i].person===j).map(r=>`<small>${faelle[r.i].titel} · ${r.aktion}</small>`).join('')}</div></div>`).join(''))
  if(cmd==='log')return popup('Einsatzprotokoll',s.log.length?s.log.map(record).join(''):'Noch keine Einsätze.')
- if(cmd==='room')return popup(orte[n],stage('raum'+n,null)+`<p>${['Hier begrüßt Dr. Brandt neue Gäste.','Hier kannst du Robos Regeln verändern.','Helenes Rosen stehen am Gartenweg.','Karl hat schon die Torten entdeckt.','Walter trifft hier seine Schachpartner.','Hinter dieser Tür übt Leyla.','Leyla hat ihr Klavier mitgebracht.','Hier nimmt Nora Hilferufe entgegen.'][n]}</p>`+(n===1?btn('edit','Regelwerk öffnen'):''))
+ if(cmd==='room')return popup(orte[n],stage('raum'+n,null)+`<p>${['Hier begrüßt Dr. Brandt neue Gäste.','Hier kannst du Robos Regeln verändern.','Helenes Rosen stehen am Gartenweg.','Karl hat schon die Torten entdeckt.','Hier trifft Karl seine Schachpartner. Während sie noch überlegen, plant er schon vier Züge voraus.','Hinter dieser Tür übt Leyla.','Hier wohnt Leyla. Wenn sie nachmittags am Klavier übt, möchte sie ungestört bleiben.','Hier nimmt Nora Hilferufe entgegen.'][n]}</p>`+(n===1?btn('edit','Regelwerk öffnen'):''))
  if(cmd==='home'){
  if(s.page!=='home'&&s.page!=='labor')s.resume=s.page
  else if(s.page==='labor'&&s.returnTo!=='home')s.resume=s.returnTo

@@ -55,7 +55,11 @@ button,input{font:inherit;color:inherit}
 .banner{border-radius:16px;aspect-ratio:3.6}
 .stage,.map{position:relative;overflow:hidden;border-radius:16px}
 .scene{border-radius:16px;aspect-ratio:1.65}
-.character{position:absolute;bottom:2%;left:0;height:85%;animation:arrive .4s ease-out;filter:drop-shadow(0 6px 6px var(--veil))}
+/* Platz für Robos Silhouette außerhalb des Bildes, vor dem nächsten Dialog. */
+.stage.with-robo{overflow:visible;margin:0 0 9% 12%}
+.spalte{display:flex;flex-direction:column;gap:20px;min-width:0}
+.im-raum .character{position:absolute;bottom:2%;left:0;height:85%;pointer-events:none;animation:arrive .4s ease-out;filter:drop-shadow(0 6px 6px var(--veil))}
+.with-robo .character{position:absolute;bottom:-17%;left:-14%;width:38%;height:auto;pointer-events:none;animation:arrive .4s ease-out;filter:drop-shadow(2px 0 0 var(--card)) drop-shadow(-2px 0 0 var(--card)) drop-shadow(0 -2px 0 var(--card)) drop-shadow(0 4px 4px var(--shade))}
 .face{width:72px;height:72px;object-fit:cover;border-radius:50%;flex:none}
 .quote,.who{gap:16px;align-items:flex-start}
 .quote{padding:16px;background:var(--wash);border-radius:16px}
@@ -150,7 +154,7 @@ html.dunkel{
  .topbar,.report .group,#spiel>.group,.banner,.report .scene,.face{display:none}
  #spiel{padding:0;max-width:none;font-size:11pt}
  .report .panel{padding:12px;box-shadow:none;break-inside:avoid}
- .report .split{display:block}.report .quote{padding:4px}.report>*{margin-top:8px}
+ .report .split,.report .spalte{display:block}.report .panel{margin-top:8px}.report .quote{padding:4px}.report>*{margin-top:8px}
 }
 .plan .face{width:36px;height:36px}
 .plan .line,.counts .line{margin:8px 0;gap:8px;font-size:14px}
