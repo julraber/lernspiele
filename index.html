@@ -52,6 +52,15 @@ const FAECHER = {
   'Fun Games': '#2f5a48',
 };
 
+/* Reihenfolge der Fächer, wenn oben eine Klasse gewählt ist, und für die Fach-Knöpfe.
+   Fächer, die hier fehlen, stehen ganz hinten. */
+const FACH_REIHENFOLGE = [
+  'Deutsch', 'Mathe', 'Englisch',
+  'Biologie', 'Chemie', 'Physik', 'Informatik', 'MBI',
+  'Geschichte', 'Sozialkunde', 'Geografie', 'Erdkunde', 'Ethik', 'Religion',
+  'Musik', 'Kunst', 'Sport',
+];
+
 /* ===================== Ab hier nichts mehr ändern nötig ===================== */
 </script>
 <link rel="stylesheet" href="gemeinsam/leiste.css">
@@ -439,7 +448,12 @@ const FUN_FACH = 'Fun Games';
 const FUN_WORT = 'schabernack';
 const FUN_KEY = 'lernspiele-fun'; // Schein vom Server, gilt in diesem Tab bis zum Abmelden oder Ausschalten
 const istFun = (s) => s.fach === FUN_FACH;
-const alleSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && !istFun(s));
+// Von der kleinsten zur größten Klasse (als Zahlen verglichen, 10 kommt also nach 9). Beginnen zwei Spiele in derselben Klasse,
+// steht das für weniger Klassenstufen zuerst, danach zählt „reihenfolge“ aus der spiel.json.
+const nachKlasse = (a, b) => a.von - b.von || a.bis - b.bis || a.i - b.i;
+const fachRang = (fach) => (FACH_REIHENFOLGE.indexOf(fach) + 1 || FACH_REIHENFOLGE.length + 1);
+const nachFach = (a, b) => fachRang(a.fach) - fachRang(b.fach) || a.fach.localeCompare(b.fach, 'de') || nachKlasse(a, b);
+const alleSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && !istFun(s)).sort(nachKlasse);
 const funSpiele = jedesSpiel.filter((s) => s.sichtbar !== false && istFun(s));
 const fun = { schein: sessionStorage.getItem(FUN_KEY) || '', wort: '' };
 const istKind = () => S.konto()?.art === 'schueler';
@@ -519,7 +533,7 @@ function kopf() {
   $('#lead').textContent = lk ? SEITE.text : SEITE.textKind;
   $('#zu-klassen').hidden = !lk;
   const liste = sichtbareSpiele();
-  const faecher = [...new Set(liste.map((s) => s.fach))];
+  const faecher = [...new Set([...liste].sort(nachFach).map((s) => s.fach))];
   if (state.fach && !faecher.includes(state.fach)) state.fach = '';
   $('#subject-group').hidden = faecher.length < 2;
   // Kinder mit wenigen Spielen brauchen keine Filter, nur die Suche
@@ -561,6 +575,8 @@ function render() {
       (!state.fach || s.fach === state.fach) &&
       (!q || [s.titel, s.beschreibung, s.fach].join(' ').toLowerCase().includes(q)),
   );
+  // Ohne Klassenfilter nach Klassenstufe (so ist alleSpiele schon sortiert), mit Klassenfilter nach Fächern
+  if (state.klasse && !funListe.length) list.sort(nachFach);
   classes.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.k) === state.klasse));
   subjects.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === state.fach));
   const kind = S.konto()?.art === 'schueler';
