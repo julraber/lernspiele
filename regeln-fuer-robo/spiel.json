@@ -1,0 +1,14 @@
+{
+  "titel": "Regeln für Robo",
+  "beschreibung": "Programmiere einen Pflegeroboter und begleite ihn durch eine Woche in der Seniorenresidenz Sonnenhöhe. Was passiert, wenn deine Regeln einander widersprechen?",
+  "fach": "Ethik",
+  "klassen": [
+    8,
+    8
+  ],
+  "dauer": "35 Min",
+  "bild": "vorschau.webp",
+  "symbol": "roboter",
+  "reihenfolge": 130,
+  "sichtbar": true
+}
