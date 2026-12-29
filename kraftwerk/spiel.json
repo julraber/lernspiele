@@ -1,0 +1,11 @@
+{
+  "titel": "Konjunktiv-Kraftwerk",
+  "beschreibung": "Starte den Reaktor mit indirekter Rede, Wünschen und Verbformen im Aktiv und Passiv. Mit Handbuch und Expertenlabor.",
+  "fach": "Deutsch",
+  "klassen": [7, 8],
+  "dauer": "30–45 Min",
+  "bild": "vorschau.svg",
+  "symbol": "labor",
+  "reihenfolge": 170,
+  "sichtbar": true
+}
