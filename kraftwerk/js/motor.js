@@ -38,6 +38,23 @@ export function formen(x, pass) {
         f: ['werde', p, sein ? 'sein' : 'haben'],
       };
 }
+// Die Hilfsverben stammen aus derselben Form wie die Musterlösung.
+function formationTip(x, pass, t, parts) {
+  const voice = pass ? 'Passiv' : 'Aktiv';
+  if (!pass && (t === 'a' || t === 'd')) {
+    const stem =
+      t === 'a'
+        ? 'Bilde den Konjunktiv I aus dem Präsensstamm mit der Endung „-e“.'
+        : 'Nutze den Präteritumstamm oder die Ersatzform („würde“ + Infinitiv).';
+    return stem + (x.prefix ? ' Bei der einfachen Form steht „' + x.prefix + '“ am Satzende.' : '');
+  }
+  const pattern = parts.map((part, i) => {
+    if (i === 1) return !pass && t === 'c' ? 'Infinitiv' : 'Partizip II';
+    return '„' + part + '“';
+  });
+  return 'Bilde das ' + voice + ' in der dritten Person Singular (' + pattern.join(' + ') + ').';
+}
+
 const join = (...a) => a.flat().filter(Boolean).join(' ');
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const modes = ['Indikativ', 'Konjunktiv I', 'Konjunktiv II'];
@@ -91,7 +108,8 @@ export function pool(o, bonus = false) {
   for (const [index, x] of daten.entries()) {
     const { v, obj, rest, i, prefix } = x;
     const name = ['Mira', 'Jonas', 'Samira', 'Luis', 'Nora', 'Anton'][index % 6];
-    const subject = cap(obj.replace(/^den /, 'der ') || name);
+    const nominative = obj.replace(/^den /, 'der ');
+    const subject = cap(nominative || name);
     const first = rest.match(
       /^(dem neuen Kapitän|der Wandergruppe|der Klasse|dem jüngsten Mitglied der Expedition|der Forscherin|den Gästen aus Wien|dem Finder der alten Münze|den Kindern)\b/,
     );
@@ -141,21 +159,7 @@ export function pool(o, bonus = false) {
         const title = zeit[t] + ' · ' + voice;
         const answer = forms[t].join(' ');
         const alt = t === 'd' && !pass ? 'würde ' + v : null;
-        const tip = [
-          pass
-            ? 'Vorgangspassiv mit werden.'
-            : prefix
-              ? 'Achte auf die trennbare Vorsilbe.'
-              : 'Aktiv in der dritten Person Singular.',
-          {
-            a: 'Konjunktiv I von werden ist „werde“. Im Aktiv steht meist der Stamm mit -e.',
-            b: 'Konjunktiv I von haben oder sein + Partizip II. Im Passiv folgt „worden“.',
-            c: 'werde + Infinitiv. Im Passiv endet die Form auf „werden“.',
-            d: 'Im Aktiv hilft der Präteritumstamm, oft mit Umlaut. Im Passiv steht würde + Partizip II.',
-            e: 'hätte oder wäre + Partizip II. Im Passiv immer wäre + Partizip II + worden.',
-            f: 'werde + Partizip II + haben oder sein. Im Passiv endet die Form auf „worden sein“.',
-          }[t],
-        ].join(' ');
+        const tip = formationTip(x, pass, t, forms[t]);
         const variants = {
           empfehlen: 'empfähle',
           helfen: 'hälfe',
@@ -215,7 +219,7 @@ export function pool(o, bonus = false) {
               voice +
               '.',
             sentence: '„' + direct + '.“',
-            target: 'Lea berichtet, ' + (pass ? start.toLowerCase() : start) + ' … ' + mid + ' …',
+            target: 'Lea berichtet, ' + (pass ? nominative : name) + ' … ' + mid + ' …',
           });
         }
       }
@@ -268,10 +272,11 @@ export function choose(list, s, adapt) {
         q.prompt = 'Bestimme die Verbform in Klammern.';
         q.sentence = q.full + '  (' + q.answer + ')';
         q.options = shuffle([q.title, ...other]);
+        const verbForm = q.answer;
         q.answer = q.title;
         q.alt = null;
         q.variant = null;
-        q.tip = 'Prüfe zuerst das Hilfsverb. Steht am Ende ein Partizip, ein Infinitiv oder „worden“?';
+        q.tip = 'Achte auf die Form „' + verbForm + '“. Welche Zeitform und welchen Modus erkennst du?';
       }
     } else if (type === 4 && q.answer.includes('worden')) {
       q.prompt =

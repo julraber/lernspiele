@@ -14,7 +14,7 @@ const size = Math.min(32, normal.length);
 const goal = Math.min(12, extra.length);
 const config = JSON.stringify(o);
 const fresh = { n: 0, x: 0, round: [], bonus: false, miss: 0, errors: {}, recent: [], verbs: [], config };
-let s = L.allesFrei ? { ...fresh } : JSON.parse(localStorage.getItem(key) || 'null') || { ...fresh };
+let s = JSON.parse(localStorage.getItem(key) || 'null') || { ...fresh };
 if (s.config !== config) s = { ...fresh, errors: s.errors, recent: s.recent, verbs: s.verbs };
 const stations = places.map((p) => p[0]);
 // Bestehende Spielstände übernehmen, schon gelöste Abschnitte bleiben erhalten.
@@ -22,7 +22,18 @@ if (!s.lights) {
   s.lights = stations.map((_, i) => i).slice(0, Math.floor((s.n * 8) / size));
   s.q = null;
 }
+// Auch eine vor dem Update gespeicherte Aufgabe erhält die korrigierten Texte.
+if (s.q && !s.q.options) {
+  const current = (s.bonus ? extra : normal).find(
+    (item) => item.key === s.q.key && item.answer === s.q.answer,
+  );
+  if (current) {
+    s.q.tip = current.tip;
+    s.q.target = current.target;
+  }
+}
 function newRound() {
+  for (const deck of previewDecks) deck.length = 0;
   s = {
     ...fresh,
     r: (s.r || 1) + 1,
@@ -43,6 +54,64 @@ $('#reset').onclick = () => {
 confirmReset.onclose = () => {
   if (confirmReset.returnValue === 'reset') newRound();
 };
+// Vorschau: Zugang und gespeicherter Fortschritt sind unabhängig voneinander.
+// Jede Position behält beim Hin- und Herspringen dieselbe Aufgabe.
+const previewDecks = [[], []];
+function previewQuestion() {
+  const deck = previewDecks[Number(s.bonus)];
+  const index = s.bonus ? s.x : s.n;
+  const state = { round: deck.map((q) => q.id), recent: [...s.recent], verbs: [...s.verbs], errors: {} };
+  while (deck.length <= index) {
+    const q = choose(s.bonus ? extra : normal, state, false);
+    deck.push(q);
+    state.round.push(q.id);
+    state.recent.push(q.key);
+    state.verbs.push(q.v);
+  }
+  return { ...deck[index] };
+}
+function previewAt(place, offset = 0) {
+  const stage = place;
+  Object.assign(s, {
+    place,
+    stage,
+    n: Math.ceil((stage * size) / 8) + offset,
+    bonus: false,
+    board: null,
+    q: null,
+    round: [],
+  });
+  render();
+}
+function previewLinks(container) {
+  const links = document.createElement('div');
+  links.className = 'preview-links';
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Direkt zu einer Aufgabe');
+  select.add(new Option('Aufgabe auswählen …', ''));
+  stations.forEach((name, i) => {
+    const count = Math.ceil(((i + 1) * size) / 8) - Math.ceil((i * size) / 8);
+    for (let k = 0; k <= count; k++)
+      select.add(new Option(name + ' · ' + (k === count ? 'Schaltplan' : 'Aufgabe ' + (k + 1)), i + '-' + k));
+  });
+  for (let k = 0; k < goal; k++) select.add(new Option('Expertenlabor · Aufgabe ' + (k + 1), '8-' + k));
+  select.onchange = () => {
+    if (!select.value) return;
+    const [i, k] = select.value.split('-').map(Number);
+    if (i === 8) startBonus(k);
+    else previewAt(i, k);
+  };
+  links.append(select);
+  function action(label, fn) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.onclick = fn;
+    links.append(button);
+  }
+  if (goal) action('Expertenlabor', () => startBonus());
+  action('Zum Fest', () => previewAt(8));
+  container.append(links);
+}
 function showMap(win) {
   window.scrollTo(0, 0);
   $('#city').hidden = false;
@@ -50,15 +119,18 @@ function showMap(win) {
   city(
     s,
     (i) => {
+      if (L.allesFrei) return previewAt(i);
       s.place = i;
       save();
       render();
     },
     win,
+    L.allesFrei,
   );
+  if (L.allesFrei) previewLinks($('#city .dispatch'));
 }
 function home() {
-  if (!s.bonus && !s.board) showMap();
+  if (L.allesFrei || (!s.bonus && !s.board)) showMap();
   else render();
 }
 $('.brand').onclick = (e) => {
@@ -83,11 +155,15 @@ function render() {
   $('#city').hidden = true;
   $('.plant').hidden = $('.panel').hidden = false;
   const el = $('#task');
-  const pos = s.bonus ? Math.floor((count * 8) / total) : s.lights.length;
+  const pos = s.bonus ? Math.floor((count * 8) / total) : L.allesFrei ? s.stage : s.lights.length;
   const start = s.bonus ? 0 : Math.ceil((pos * size) / 8);
   const end = s.bonus ? total : Math.ceil(((pos + 1) * size) / 8);
   const name = s.bonus ? 'Expertenlabor' : stations[s.place];
-  $('#phase').textContent = s.bonus ? '★ Expertenlabor' : 'Lichterstadt · ' + pos + ' von 8 Orten am Netz';
+  $('#phase').textContent = s.bonus
+    ? '★ Expertenlabor'
+    : L.allesFrei
+      ? 'Vorschau · Alles freigeschaltet'
+      : 'Lichterstadt · ' + pos + ' von 8 Orten am Netz';
   $('#station').textContent = done && (s.bonus || pos === 8) ? 'Das Fest läuft!' : name;
   $('#meter').textContent =
     done && (s.bonus || pos === 8)
@@ -105,10 +181,10 @@ function render() {
     ? 'Auftrag erfüllt'
     : 'Generator · ' + Math.min(count + 1, total) + ' / ' + total;
   $('#book').hidden = !o.hilfe;
-  $('#map').hidden = s.bonus;
+  $('#map').hidden = s.bonus && !L.allesFrei;
   $('#map').onclick = () => showMap();
   if (!s.bonus && pos < 8 && count >= end) {
-    $('#map').hidden = true;
+    $('#map').hidden = !L.allesFrei;
     $('#number').textContent = 'Schaltplan · ' + (pos + 1);
     s.board ??= board(pos);
     say(
@@ -117,7 +193,7 @@ function render() {
     );
     puzzle(el, s.board, name, save, () => {
       const completed = s.place;
-      s.lights.push(completed);
+      if (!s.lights.includes(completed)) s.lights.push(completed);
       s.board = null;
       s.place = null;
       save();
@@ -146,12 +222,12 @@ function render() {
       ' Fehler in der Hauptrunde. Dein Ergebnis bleibt vom Zusatzlabor unberührt.</p>' +
       (extra.length && !s.bonus ? '<button class="go" id="extra">★ Expertenlabor starten</button> ' : '') +
       '<button id="restart">Neue Runde</button>';
-    if ($('#extra')) $('#extra').onclick = startBonus;
+    if ($('#extra')) $('#extra').onclick = () => startBonus();
     $('#restart').onclick = newRound;
     save();
     return;
   }
-  const q = (s.q ??= choose(s.bonus ? extra : normal, s, o.adapt));
+  const q = (s.q ??= L.allesFrei ? previewQuestion() : choose(s.bonus ? extra : normal, s, o.adapt));
   const location = name + ' · Aufgabe ' + (count - start + 1) + '/' + (end - start);
   say(
     location,
@@ -188,29 +264,7 @@ function render() {
             '<button type="reset">Leeren</button></div>'
           : '')) +
     '</form><div role="status" id="note"></div>';
-  if (L.allesFrei) {
-    el.insertAdjacentHTML(
-      'beforeend',
-      '<p>Vorschau <select id="jump">' +
-        stations.map((a, i) => '<option value="' + i + '">' + a + '</option>').join('') +
-        (goal ? '<option value="8">Expertenlabor</option>' : '') +
-        '</select></p>',
-    );
-    $('#jump').value = s.bonus ? 8 : pos;
-    $('#jump').onchange = (e) => {
-      const j = +e.target.value;
-      if (j === 8) return startBonus();
-      Object.assign(s, {
-        bonus: false,
-        n: Math.ceil((j * size) / 8),
-        q: null,
-        place: j,
-        lights: stations.map((_, i) => i).slice(0, j),
-        board: null,
-      });
-      render();
-    };
-  }
+  if (L.allesFrei) previewLinks(el);
   for (const b of el.querySelectorAll('.parts button[type=button]'))
     b.onclick = () => {
       $('#entry').value = ($('#entry').value + ' ' + b.textContent).trim();
@@ -280,8 +334,8 @@ function render() {
     $('#meter').textContent = count + 1 - start + ' von ' + (end - start) + ' Energiezellen geladen';
   }
 }
-function startBonus() {
-  Object.assign(s, { bonus: true, x: 0, q: null, round: [] });
+function startBonus(offset = 0) {
+  Object.assign(s, { bonus: true, x: offset, q: null, round: [] });
   render();
 }
 $('#book').onclick = () => {

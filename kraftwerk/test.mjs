@@ -46,3 +46,30 @@ for (let n = 0; n < 800; n++) {
   assert.ok(flow(b.tiles).won);
 }
 console.log('800 Schaltpläne lösbar');
+
+const reports = list.filter((q) => q.target?.startsWith('Lea berichtet, '));
+assert.ok(
+  reports.some(
+    (q) => q.v === 'korrigieren' && q.id === 'bp' && q.target.startsWith('Lea berichtet, der Text …'),
+  ),
+);
+assert.ok(
+  reports.some(
+    (q) => q.v === 'halten' && q.id === 'ap' && q.target.startsWith('Lea berichtet, der Vortrag …'),
+  ),
+);
+const contract = reports.find((q) => q.v === 'akzeptieren' && q.id === 'ca');
+assert.ok(contract.target.startsWith('Lea berichtet, Mira …'));
+assert.equal(contract.tip, 'Bilde das Aktiv in der dritten Person Singular („werde“ + Infinitiv).');
+assert.ok(correct(contract, 'werde akzeptieren'));
+for (const bonus of [false, true]) {
+  for (const q of pool(profiles.Fortgeschritten, bonus)) {
+    if (q.title.includes('Aktiv')) assert.doesNotMatch(q.tip, /passiv|worden/i);
+    if (q.title.includes('Passiv')) assert.doesNotMatch(q.tip, /aktiv/i);
+    if (q.target?.startsWith('Lea berichtet, ') && q.title.includes('Passiv')) {
+      const subject = q.sentence.slice(1).split(' ').slice(0, 2).join(' ');
+      assert.equal(q.target.split(' …')[0], 'Lea berichtet, ' + subject[0].toLowerCase() + subject.slice(1));
+    }
+  }
+}
+console.log('Indirekte Rede und Hinweise geprüft');

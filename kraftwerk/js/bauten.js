@@ -29,7 +29,10 @@ export const art = [
   `<path fill="#e1ae80" d="M8 96V51H112V96Z"/><path d="M3 53L13 34H107L117 53Z" fill="#50788b"/>
 ${panes(13, 62, 2, 9, 20)}${panes(85, 62, 2, 9, 20)}
 <path fill="#f3d09e" d="M38 96V32L60 13 82 32V96Z"/><path fill="#c85a45" d="M28 34L60 5 92 34 85 39 60 17 35 39Z"/>
-<circle cx="60" cy="40" r="13" fill="#fff3cd"/><path d="M60 30V40L67 44" fill="none" stroke-width="3"/>
+<circle cx="60" cy="40" r="13" fill="#fff3cd"/><g fill="none" stroke-width="2.8">
+<path class="clock-hour" d="M60 40L67 44"/>
+<path class="clock-minute" d="M60 40V30"/>
+</g><circle cx="60" cy="40" r="1.8" fill="#112437" stroke="none"/>
 <path class="lamp" d="M46 96V75a14 14 0 0128 0V96Z"/><path d="M6 96H114" stroke-width="3"/> `,
   `<path d="M81 57L85 9H99L103 57Z" fill="#b3594e"/><path stroke="#ffdda5" stroke-width="5" d="M84 17H100M84 28H100"/>
 <path d="M7 96V47L41 26V46L75 26V46L110 26V96Z" fill="#ab6962"/>

@@ -85,7 +85,7 @@ main {
   mask-image: linear-gradient(90deg, transparent, #000 38%);
   filter: brightness(calc(0.76 + var(--energy) * 0.38));
 }
-small {
+:where(main, dialog) small {
   font:
     700 13px ui-monospace,
     monospace;
@@ -144,9 +144,9 @@ blockquote {
   border-left: 5px solid var(--teal);
   border-radius: 4px 14px 14px 4px;
 }
-button,
-input,
-select {
+:where(main, dialog) button,
+:where(main, dialog) input,
+:where(main, dialog) select {
   font: inherit;
   color: inherit;
   background: var(--card);
@@ -154,12 +154,12 @@ select {
   border: 1px solid var(--line);
   border-radius: 11px;
 }
-button,
-summary {
+:where(main, dialog) button,
+:where(main, dialog) summary {
   font-weight: 700;
   cursor: pointer;
 }
-button:hover {
+:where(main, dialog) button:hover {
   border-color: var(--teal);
   transform: translateY(-1px);
 }
@@ -175,7 +175,7 @@ button:hover {
   margin: 12px 0;
   flex-wrap: wrap;
 }
-input {
+:where(main, dialog) input {
   flex: 1;
   min-width: 135px;
   font-size: 19px;
@@ -201,7 +201,7 @@ details {
   padding: 14px 0;
   overflow: auto;
 }
-summary {
+:where(main, dialog) summary {
   color: var(--teal);
   margin-bottom: 10px;
 }
@@ -228,7 +228,7 @@ td b:first-child {
     width: 46%;
     mask-image: linear-gradient(90deg, transparent, #000 55%);
   }
-  small {
+  :where(main, dialog) small {
     font-size: 11px;
   }
   .brand {
@@ -240,7 +240,7 @@ td b:first-child {
   .row {
     flex-wrap: wrap;
   }
-  button {
+  :where(main, dialog) button {
     padding: 9px;
   }
   .entry input {
@@ -717,8 +717,12 @@ td b:first-child {
   margin-bottom: -10px;
   flex: none;
 }
-#guide[data-mood="hint"] .mayor {background-position: center;}
-#guide[data-mood="happy"] .mayor {background-position: right center;}
+#guide[data-mood='hint'] .mayor {
+  background-position: center;
+}
+#guide[data-mood='happy'] .mayor {
+  background-position: right center;
+}
 .speech {
   position: relative;
   flex: 1;
@@ -790,11 +794,12 @@ main .plant h1 {
   margin: 2px 0;
 }
 @media (min-width: 681px) {
-
 }
 @media (max-width: 600px) {
-
-  main .plant > div {width:65%;padding:14px}
+  main .plant > div {
+    width: 65%;
+    padding: 14px;
+  }
 }
 main {
   margin-top: 12px;
@@ -842,31 +847,64 @@ main :is(button, input, select) {
 
 /* Die Kulisse umfasst die Sprechblase und den Stationsbereich. */
 main:has(.plant:not([hidden])) {
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 main:has(.plant:not([hidden])) #guide {
-  grid-area:1/1;
-  background:transparent;
+  grid-area: 1/1;
+  background: transparent;
 }
 main .plant {
-  grid-area:1/1/3/2;
-  display:grid;
-  grid-template-rows:subgrid;
-  border-radius:22px 22px 0 0;
+  grid-area: 1/1/3/2;
+  display: grid;
+  grid-template-rows: subgrid;
+  border-radius: 22px 22px 0 0;
 }
 main .plant > div {
-  grid-row:2;
-  align-self:center;
-  box-sizing:border-box;
+  grid-row: 2;
+  align-self: center;
+  box-sizing: border-box;
 }
 main .plant img {
-  width:61%;
-  mask-image:linear-gradient(to right,transparent,#000 38%);
+  width: 61%;
+  mask-image: linear-gradient(to right, transparent, #000 38%);
 }
-@media(min-width:681px){
-  main .plant > div{min-height:208px;display:flex;flex-direction:column;justify-content:center}
+@media (min-width: 681px) {
+  main .plant > div {
+    min-height: 208px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
 }
-@media(max-width:680px){
-  main .plant img {width:53%;mask-image:linear-gradient(to right,transparent,#000 56%)}
+@media (max-width: 680px) {
+  main .plant img {
+    width: 53%;
+    mask-image: linear-gradient(to right, transparent, #000 56%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .power .clock-minute,
+  .power .clock-hour {
+    transform-origin: 60px 40px;
+    animation: spin 30s linear var(--clock-offset, 0s) infinite;
+  }
+  .power .clock-hour {
+    animation-duration: 360s;
+  }
+}
+
+.preview-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+.preview-links select {
+  max-width: 100%;
+}
+.town button.power:enabled {
+  cursor: pointer;
 }

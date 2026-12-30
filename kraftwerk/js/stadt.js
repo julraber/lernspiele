@@ -43,13 +43,18 @@ export const places = [
   ],
 ];
 import { art } from './bauten.js';
-export function city(s, go, win) {
+export function city(s, go, win, preview = false) {
   const el = document.querySelector('#city');
   const n = s.lights.length;
   const available = places.findIndex((_, i) => !s.lights.includes(i) && (i < 4 || s.lights.includes(i - 4)));
   const next = win != null && win < 4 ? win + 4 : available;
   const scene = 'Stadtplan · ' + n + '/8';
-  if (n === 8)
+  if (preview)
+    say(
+      'Vorschau · ' + n + '/8 am Netz',
+      'Alle Orte sind frei wählbar. Die Häkchen zeigen deinen Fortschritt. Änderungen in der Vorschau werden nicht gespeichert.',
+    );
+  else if (n === 8)
     say(
       scene,
       (win != null ? places[win][2] + ' ' : '') + 'Du hast das Lichterfest gerettet! Tippe auf „Zum Fest“.',
@@ -67,23 +72,28 @@ export function city(s, go, win) {
       'Ich bin Mira, eure Bürgermeisterin. Hilf mir, das Lichterfest zu retten! Wähle einen Ort mit Blitz.',
     );
   else say(scene, 'Wähle einen Ort mit Blitz. Wie wäre es mit „' + places[next][0] + '“?');
-  el.innerHTML = `<div class="night"><h1>${n === 8 ? 'Das Lichterfest beginnt!' : n ? 'Wo fehlt noch Strom?' : 'Stromausfall in Lichterstadt!'}</h1>
+  el.innerHTML = `<div class="night"><h1>${preview ? 'Lichterstadt · Alles freigeschaltet' : n === 8 ? 'Das Lichterfest beginnt!' : n ? 'Wo fehlt noch Strom?' : 'Stromausfall in Lichterstadt!'}</h1>
  <div class="atlas"><div class="town">${landscape(s.lights)}${places
    .map(([name], i) => {
      const on = s.lights.includes(i),
-       locked = i >= 4 && !s.lights.includes(i - 4);
+       locked = !preview && i >= 4 && !s.lights.includes(i - 4);
      const [x, y] = sites[i];
      const [px, py] = portrait[i];
      const state = on
-       ? 'versorgt'
+       ? preview
+         ? 'versorgt, erneut öffnen'
+         : 'versorgt'
        : locked
          ? 'Zuerst ' + places[i - 4][0] + ' anschließen'
          : 'Auftrag auswählen';
-     return `<button style="--x:${x / 9}%;--y:${y / 5.1}%;--px:${px / 5}%;--py:${py / 7}%" data-place="${i}" title="${state}" aria-label="${name}, ${state}" class="${on ? 'power' : ''}" ${locked || on ? 'disabled' : ''}><svg viewBox="0 0 120 108" aria-hidden="true">${i === 4 ? '' : '<ellipse cx="60" cy="97" rx="57" ry="9" stroke="none" fill="#122e3c88"/>'}${art[i]}</svg><b>${on ? '✓ ' : locked ? '🔒 ' : '⚡ '}${name}</b></button>`;
+     return `<button style="--x:${x / 9}%;--y:${y / 5.1}%;--px:${px / 5}%;--py:${py / 7}%" data-place="${i}" title="${state}" aria-label="${name}, ${state}" class="${on ? 'power' : ''}" ${locked || (on && !preview) ? 'disabled' : ''}><svg viewBox="0 0 120 108" aria-hidden="true">${i === 4 ? '' : '<ellipse cx="60" cy="97" rx="57" ry="9" stroke="none" fill="#122e3c88"/>'}${art[i]}</svg><b>${on ? '✓ ' : locked ? '🔒 ' : '⚡ '}${name}</b></button>`;
    })
    .join(
      '',
-   )}</div></div></div><div class="dispatch"> ${n === 8 ? '<button class="go" id="finale">Zum Fest →</button>' : '<div id="mission" aria-live="polite"><p>Tippe auf ein Gebäude mit Blitz. Lade den Generator mit Sprachaufgaben zum Indikativ und zu beiden Konjunktiven. Drehe dann die Leitungen, bis der Strom fließt.</p></div>'}</div>`;
+   )}</div></div></div><div class="dispatch"> ${preview ? '<div id="mission" aria-live="polite">Wähle einen Ort oder springe direkt zu einer Aufgabe.</div>' : n === 8 ? '<button class="go" id="finale">Zum Fest →</button>' : '<div id="mission" aria-live="polite"><p>Tippe auf ein Gebäude mit Blitz. Lade den Generator mit Sprachaufgaben zum Indikativ und zu beiden Konjunktiven. Drehe dann die Leitungen, bis der Strom fließt.</p></div>'}</div>`;
+  // Beim Zurückkehren auf den Stadtplan läuft die Uhr ohne Sprung weiter.
+  const station = el.querySelector('[data-place="0"].power');
+  if (station) station.style.setProperty('--clock-offset', -(performance.now() % 360000) + 'ms');
   for (const btn of el.querySelectorAll('.town button:disabled:not(.power)')) {
     btn.disabled = false;
     btn.classList.add('locked');
@@ -93,7 +103,7 @@ export function city(s, go, win) {
       el.querySelector('#mission').textContent = btn.title + '.';
     };
   }
-  if (n === 8) {
+  if (n === 8 && !preview) {
     el.querySelector('#finale').onclick = () => go(null);
     return;
   }
@@ -101,6 +111,10 @@ export function city(s, go, win) {
     btn.onclick = () => {
       const i = +btn.dataset.place;
       el.querySelectorAll('[data-place]').forEach((x) => x.classList.toggle('selected', x === btn));
+      if (preview) {
+        go(i);
+        return;
+      }
       say(
         places[i][0],
         'Tippe auf „Generator starten“. Mit jeder richtigen Antwort lädst du eine Zelle. Danach verbinden wir die Leitungen.',

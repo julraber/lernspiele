@@ -124,9 +124,23 @@ export function personen(o, zeit, add) {
         'Ergänze die fehlenden Verbteile. Verwende den ' +
         title.replace(' · ', ' (').replace(' · ', ') im ') +
         '.',
-      tip: one
-        ? 'Achte auf die Person. Bei du endet der Konjunktiv I meist auf -est, bei ihr auf -et.'
-        : 'Prüfe die Person und den Umlaut. Für die Vergangenheit brauchst du eine Form von hätte oder wäre.',
+      tip: {
+        a:
+          v === 'sein'
+            ? 'Bilde den Konjunktiv I von „sein“ für „du“. Der Stamm lautet „sei“.'
+            : v === 'haben'
+              ? 'Verbinde den Stamm „hab“ mit der Endung „-et“ für „ihr“.'
+              : v === 'dürfen'
+                ? 'Bilde den Konjunktiv I für „du“ mit der Endung „-est“.'
+                : 'Bilde den Konjunktiv I für „er“ mit der Endung „-e“. Der Umlaut bleibt erhalten.',
+        b:
+          v === 'fahren'
+            ? 'Bilde das Perfekt für „ihr“ („seiet“ + Partizip II).'
+            : 'Bilde das Perfekt für „du“ („habest“ + Partizip II).',
+        c: 'Bilde das Futur I für „du“ („werdest“ + Infinitiv).',
+        d: 'Achte auf das Subjekt. Setze „' + v + '“ in die passende Person im Konjunktiv II der Gegenwart.',
+        e: 'Bilde die Vergangenheit („' + answer.split(' ')[0] + '“ + Partizip II).',
+      }[t],
     });
   }
 }
