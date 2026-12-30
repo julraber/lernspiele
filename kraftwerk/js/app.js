@@ -1,3 +1,4 @@
+import { welcome, festival, recordMistake } from './fest.js';
 import { say } from './funki.js';
 import { city, places } from './stadt.js';
 import { board, puzzle } from './netz.js';
@@ -32,6 +33,38 @@ if (s.q && !s.q.options) {
     s.q.target = current.target;
   }
 }
+let stopParty;
+function intro() {
+  stopParty?.();
+  window.scrollTo(0, 0);
+  $('#guide').hidden = $('.plant').hidden = $('.panel').hidden = true;
+  $('#city').hidden = false;
+  welcome($('#city'), () => {
+    s.started = true;
+    save();
+    showMap();
+  });
+}
+function celebrate() {
+  stopParty?.();
+  window.scrollTo(0, 0);
+  $('#guide').hidden = $('#city').hidden = false;
+  $('.plant').hidden = $('.panel').hidden = true;
+  city({ ...s, lights: stations.map((_, i) => i) }, () => {});
+  say(
+    'Lichterfest',
+    'Der Hauptgenerator läuft! Schau, wie die ganze Stadt feiert. Danke für deine Hilfe!',
+    'happy',
+  );
+  stopParty = festival(
+    $('#city'),
+    s,
+    size,
+    goal ? () => startBonus() : null,
+    newRound,
+    L.allesFrei ? () => showMap() : null,
+  );
+}
 function newRound() {
   for (const deck of previewDecks) deck.length = 0;
   s = {
@@ -44,7 +77,7 @@ function newRound() {
     recent: s.recent,
   };
   save();
-  showMap();
+  intro();
 }
 const confirmReset = $('#confirm-reset');
 $('#reset').onclick = () => {
@@ -109,10 +142,13 @@ function previewLinks(container) {
     links.append(button);
   }
   if (goal) action('Expertenlabor', () => startBonus());
-  action('Zum Fest', () => previewAt(8));
+  action('Zum Fest', celebrate);
   container.append(links);
 }
 function showMap(win) {
+  stopParty?.();
+  if (s.lights.length === 8 && (!L.allesFrei || win != null)) return celebrate();
+  $('#guide').hidden = false;
   window.scrollTo(0, 0);
   $('#city').hidden = false;
   $('.plant').hidden = $('.panel').hidden = true;
@@ -130,6 +166,7 @@ function showMap(win) {
   if (L.allesFrei) previewLinks($('#city .dispatch'));
 }
 function home() {
+  if (!s.started && !s.n && !s.miss && !s.lights.length && !s.bonus && !s.board) return intro();
   if (L.allesFrei || (!s.bonus && !s.board)) showMap();
   else render();
 }
@@ -148,6 +185,8 @@ function save() {
   });
 }
 function render() {
+  stopParty?.();
+  $('#guide').hidden = false;
   window.scrollTo(0, 0);
   const count = s.bonus ? s.x : s.n,
     total = s.bonus ? goal : size;
@@ -280,7 +319,7 @@ function render() {
     const note = $('#note');
     if (!ok) {
       if (!L.allesFrei) L.falsch(q.id, q.title, q.options ? value : undefined);
-      if (!s.bonus) s.miss++;
+      if (!s.bonus) recordMistake(s, q);
       s.errors[q.id] = Math.min(5, (s.errors[q.id] || 0) + 2);
       q.attempts = (q.attempts || 0) + 1;
       say(

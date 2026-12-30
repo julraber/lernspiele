@@ -73,3 +73,12 @@ for (const bonus of [false, true]) {
   }
 }
 console.log('Indirekte Rede und Hinweise geprüft');
+import { feedback, recordMistake } from './js/fest.js';
+const stats = { miss: 0 };
+assert.match(feedback(stats), /keinen Fehler/);
+recordMistake(stats, { id: 'ap' });
+recordMistake(stats, { id: 'da' });
+assert.match(feedback(stats), /Konjunktiv I bilden.*Konjunktiv II bilden/);
+recordMistake(stats, { id: 'ep' });
+assert.doesNotMatch(feedback(stats), /Konjunktiv I bilden/);
+assert.match(feedback({ miss: 2 }), /unvollständig/);

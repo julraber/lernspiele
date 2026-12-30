@@ -52,7 +52,7 @@ export function city(s, go, win, preview = false) {
   if (preview)
     say(
       'Vorschau · ' + n + '/8 am Netz',
-      'Alle Orte sind frei wählbar. Die Häkchen zeigen deinen Fortschritt. Änderungen in der Vorschau werden nicht gespeichert.',
+      'Alle Orte sind frei wählbar. Beginne zum Beispiel am Bahnhof. Deine Vorschau wird nicht gespeichert.',
     );
   else if (n === 8)
     say(
@@ -69,7 +69,7 @@ export function city(s, go, win, preview = false) {
   else if (!n && !s.n)
     say(
       scene,
-      'Ich bin Mira, eure Bürgermeisterin. Hilf mir, das Lichterfest zu retten! Wähle einen Ort mit Blitz.',
+      'Starte am Bahnhof, in der Werkstatt, in der Bäckerei oder im Funkhaus. Jeder dieser Orte schaltet einen weiteren frei.',
     );
   else say(scene, 'Wähle einen Ort mit Blitz. Wie wäre es mit „' + places[next][0] + '“?');
   el.innerHTML = `<div class="night"><h1>${preview ? 'Lichterstadt · Alles freigeschaltet' : n === 8 ? 'Das Lichterfest beginnt!' : n ? 'Wo fehlt noch Strom?' : 'Stromausfall in Lichterstadt!'}</h1>
