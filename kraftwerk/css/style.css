@@ -105,7 +105,7 @@ h1 {
   line-height: 1.1;
 }
 h2 {
-  font-size: clamp(20px, 3vw, 26px);
+  font-size: clamp(17px, 2.3vw, 21px);
   line-height: 1.25;
 }
 #cells {
@@ -136,7 +136,7 @@ dialog {
   margin-bottom: 16px;
 }
 blockquote {
-  font-size: clamp(19px, 2.7vw, 24px);
+  font-size: clamp(18px, 2.5vw, 22px);
   margin: 20px 0;
   padding: 16px 20px;
   background: var(--soft);
@@ -281,3 +281,278 @@ td b:first-child {
     }
   }
 }
+[hidden] {
+  display: none !important;
+}
+#systems {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+}
+#cells i {
+  max-width: 76px;
+  height: 10px;
+}
+.night {
+  background:
+    radial-gradient(circle at 95% 9%, #ffe8a6 0 18px, transparent 19px),
+    radial-gradient(ellipse at 75% 100%, #275d6a, transparent 70%), linear-gradient(145deg, #102339, #123349);
+  color: #fff7d9;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 24px 24px 0 0;
+}
+.night small {
+  color: #7df6da;
+}
+.night h1,
+.night p {
+  max-width: 90%;
+}
+.atlas {
+  overflow: hidden;
+  border-radius: 16px;
+  margin-top: 16px;
+  box-shadow: 0 0 0 1px #ffffff38;
+}
+.town {
+  position: relative;
+  aspect-ratio: 900/510;
+  width: 100%;
+  isolation: isolate;
+}
+.land {
+  width: 100%;
+  display: block;
+}
+.town button {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: 14%;
+  left: var(--x);
+  top: var(--y);
+  padding: 0;
+  background: none;
+  color: #edfaff;
+  border: 0;
+  box-shadow: none;
+}
+.town button svg {
+  display: block;
+  width: 100%;
+  stroke: #112437;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  fill: #8098a6;
+  filter: drop-shadow(0 3px 1px #091f3588);
+}
+.town button:nth-of-type(3n) svg {
+  fill: #b67d68;
+}
+.town button:nth-of-type(3n + 1) svg {
+  fill: #6b9b9f;
+}
+.town b {
+  position: absolute;
+  top: 97%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: clamp(11px, 1.55vw, 15px);
+  background: #102436;
+  border: 1px solid #89ffe5;
+  box-shadow: 0 3px 6px #00182566;
+}
+.town .locked b {
+  border-color: #71858f;
+  color: #cedeeb;
+}
+.town button.power {
+  cursor: default;
+}
+.town button.power b {
+  background: #ffde81;
+  color: #31271b;
+  border-color: #fff1b7;
+}
+.town button.selected b,
+.town button:enabled:hover b,
+.town button:focus-visible b {
+  background: #98ffde;
+  color: #143447;
+}
+.town button.selected svg,
+.town button:enabled:hover svg {
+  filter: drop-shadow(0 0 7px #94ffe7);
+}
+.town .lamp {
+  fill: #24394d;
+}
+.town .wave {
+  fill: none;
+  stroke: #96aebe;
+}
+.power .lamp {
+  fill: #ffe290;
+  stroke: #ffb954;
+  filter: drop-shadow(0 0 5px #ffae46);
+}
+.power .wave {
+  stroke: #ffe290;
+}
+.power .wheel {
+  transform-origin: 60px 47px;
+  animation: spin 18s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.dispatch {
+  background: var(--card);
+  border-radius: 0 0 24px 24px;
+  padding: 18px 26px;
+  box-shadow: 0 12px 30px #062d3712;
+}
+.wires {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  font-size: 25px;
+  margin: 18px auto;
+}
+.wires span:first-child {
+  align-self: flex-start;
+  margin-top: clamp(8px, 3vh, 29px);
+}
+.wires span:last-child {
+  align-self: flex-end;
+  margin-bottom: clamp(8px, 3vh, 29px);
+}
+.tiles {
+  width: min(36vh, 300px, 70vw);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  background: #102839;
+  border: 5px solid #102839;
+  border-radius: 14px;
+}
+.tiles button {
+  padding: 0;
+  display: grid;
+  aspect-ratio: 1;
+  border: 0;
+  background: #26495e;
+  color: #a6c3ce;
+  border-radius: 7px;
+}
+.tiles button.live {
+  background: #135957;
+  color: #ffdb78;
+}
+.tiles svg {
+  width: 100%;
+  height: 100%;
+}
+.tiles button:hover {
+  outline: 2px solid #ffcb54;
+  z-index: 1;
+}
+@media (max-width: 600px) {
+  .night {
+    padding: 12px;
+    background: #102e43;
+  }
+  .night p {
+    max-width: none;
+    font-size: 14px;
+  }
+  .dispatch {
+    padding: 12px;
+  }
+  .row {
+    gap: 6px;
+  }
+  #number {
+    order: 3;
+  }
+  #systems {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .power .wheel {
+    animation: none;
+  }
+}
+.town button svg {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.town button[data-place='4'] svg {
+  filter: none;
+}
+.town button[data-place='4'] .lamp {
+  filter: none;
+}
+.vertical {
+  display: none;
+}
+@media (max-width: 680px) {
+  main:has(#city:not([hidden])) {
+    margin: 6px auto;
+    width: 97%;
+  }
+  .night {
+    padding: 10px;
+  }
+  .night h1 {
+    font-size: clamp(18px, 5vw, 24px);
+    margin: 5px 0;
+    max-width: none;
+  }
+  .night p {
+    font-size: 13px;
+    line-height: 1.3;
+    margin: 5px 0;
+    max-width: none;
+  }
+  .night small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .atlas {
+    margin: 8px auto 0;
+    width: min(100%, max(265px, calc((100svh - 236px) * 0.71428)));
+  }
+  .town {
+    aspect-ratio: 5/7;
+  }
+  .land {
+    display: none;
+  }
+  .vertical {
+    display: block;
+    width: 100%;
+  }
+  .town button {
+    left: var(--px);
+    top: var(--py);
+    width: 25%;
+  }
+  .town b {
+    font-size: clamp(10px, 2.95vw, 13px);
+    padding: 1px 5px;
+  }
+  .dispatch {
+    font-size: 14px;
+    padding: 8px 14px;
+  }
+  .dispatch p {
+    margin: 2px 0 6px;
+  }
+}
+.town button[data-place="4"] b { box-shadow: none; }

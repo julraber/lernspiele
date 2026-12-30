@@ -19,11 +19,11 @@
 <path fill="#123548" d="M0 200L84 153V200L172 153V230H447V166H542V117H591V212H640V320H0Z"/>
 <path fill="url(#windows)" d="M0 211H160V316H0ZM550 132H584V316H550ZM611 223H640V320H611Z"/>
 <use href="#pipe" stroke="#0c2538" stroke-width="32"/><use href="#pipe" stroke="#d87e39" stroke-width="22"/>
-<use href="#pipe" stroke="#ffda76" stroke-width="6" stroke-dasharray="25 35"><animate attributeName="stroke-dashoffset" from="60" to="0" dur="2s" repeatCount="indefinite"/></use>
+<use href="#pipe" stroke="#ffda76" stroke-width="6" stroke-dasharray="25 35"></use>
 <use href="#tank" x="149" y="227"/><use href="#tank" x="513" y="214"/>
 <rect x="232" y="183" width="208" height="122" rx="18" fill="url(#metal)" stroke="#102838" stroke-width="8"/>
 <circle cx="336" cy="150" r="114" fill="#133346" stroke="#0e2332" stroke-width="12"/>
-<circle cx="336" cy="150" r="102" fill="none" stroke="#9bb9b4" stroke-width="16" stroke-dasharray="22 10"><animateTransform attributeName="transform" type="rotate" from="0 336 150" to="360 336 150" dur="48s" repeatCount="indefinite"/></circle>
+<circle cx="336" cy="150" r="102" fill="none" stroke="#9bb9b4" stroke-width="16" stroke-dasharray="22 10"></circle>
 <circle cx="336" cy="150" r="83" fill="#174751" stroke="#6ce6d0" stroke-width="6"/>
 <circle cx="336" cy="150" r="69" fill="url(#core)"/>
 <path d="M356 93 295 163H332L315 211 380 136H344Z" fill="#153041"/>

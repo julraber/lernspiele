@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0e303f"/><stop offset="1" stop-color="#277885"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#244a5c"/><stop offset=".2" stop-color="#96b8b7"/><stop offset=".4" stop-color="#4f808a"/><stop offset=".8" stop-color="#245169"/><stop offset="1" stop-color="#0e2d42"/></linearGradient>
+<radialGradient id="core"><stop stop-color="#fffddd"/><stop offset=".55" stop-color="#ffcf52"/><stop offset="1" stop-color="#eb7238"/></radialGradient>
+<pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#88fff9" opacity=".14"/></pattern>
+<pattern id="windows" width="19" height="25" patternUnits="userSpaceOnUse"><rect width="7" height="13" x="6" y="6" fill="#ffc65b"/></pattern>
+<g id="tank" stroke="#102838" stroke-width="5">
+<rect x="-32" y="-120" rx="26" width="64" height="183" fill="url(#metal)"/>
+<rect x="-37" y="-96" width="74" height="18" rx="5" fill="#e88943"/>
+<rect x="-37" y="7" width="74" height="18" rx="5" fill="#e88943"/>
+<rect x="-11" y="-66" width="22" height="61" rx="8" fill="#112e42"/>
+<path stroke="#74ffda" stroke-width="10" d="M0 -13V-59" stroke-dasharray="6 4"/>
+</g>
+<path id="pipe" d="M-20 240H136V105Q136 81 157 81H297V245H463V202H660" fill="none"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v320H0z"/><path fill="url(#grid)" d="M0 0h640v320H0z"/>
+<circle cx="349" cy="155" r="151" fill="#46b2ac" opacity=".22"/>
+<path fill="#123548" d="M0 200L84 153V200L172 153V230H447V166H542V117H591V212H640V320H0Z"/>
+<path fill="url(#windows)" d="M0 211H160V316H0ZM550 132H584V316H550ZM611 223H640V320H611Z"/>
+<use href="#pipe" stroke="#0c2538" stroke-width="32"/><use href="#pipe" stroke="#d87e39" stroke-width="22"/>
+<use href="#pipe" stroke="#ffda76" stroke-width="6" stroke-dasharray="25 35"><animate attributeName="stroke-dashoffset" from="60" to="0" dur="2s" repeatCount="indefinite"/></use>
+<use href="#tank" x="149" y="227"/><use href="#tank" x="513" y="214"/>
+<rect x="232" y="183" width="208" height="122" rx="18" fill="url(#metal)" stroke="#102838" stroke-width="8"/>
+<circle cx="336" cy="150" r="114" fill="#133346" stroke="#0e2332" stroke-width="12"/>
+<circle cx="336" cy="150" r="102" fill="none" stroke="#9bb9b4" stroke-width="16" stroke-dasharray="22 10"><animateTransform attributeName="transform" type="rotate" from="0 336 150" to="360 336 150" dur="48s" repeatCount="indefinite"/></circle>
+<circle cx="336" cy="150" r="83" fill="#174751" stroke="#6ce6d0" stroke-width="6"/>
+<circle cx="336" cy="150" r="69" fill="url(#core)"/>
+<path d="M356 93 295 163H332L315 211 380 136H344Z" fill="#153041"/>
+<rect x="240" y="270" width="190" height="18" rx="7" fill="#122d42"/>
+<path d="M253 279H420" stroke="#77f8ce" stroke-width="9" stroke-dasharray="11 6"/>
+<path d="M0 318H640" stroke="#0b2535" stroke-width="26"/>
+</svg>

@@ -120,9 +120,12 @@ export function personen(o, zeit, add) {
       answer,
       alt,
       personal: true,
-      prompt: 'Ergänze die Lücken. ' + title,
+      prompt:
+        'Ergänze die fehlenden Verbteile. Verwende den ' +
+        title.replace(' · ', ' (').replace(' · ', ') im ') +
+        '.',
       tip: one
-        ? 'Achte auf die Person. Bei du endet der K I meist auf -est, bei ihr auf -et.'
+        ? 'Achte auf die Person. Bei du endet der Konjunktiv I meist auf -est, bei ihr auf -et.'
         : 'Prüfe die Person und den Umlaut. Für die Vergangenheit brauchst du eine Form von hätte oder wäre.',
     });
   }

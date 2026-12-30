@@ -10,12 +10,12 @@ export const shuffle = (a) => {
   return b;
 };
 export const zeit = {
-  a: 'K I · Präsens',
-  b: 'K I · Perfekt',
-  c: 'K I · Futur I',
-  d: 'K II · Gegenwart',
-  e: 'K II · Vergangenheit',
-  f: 'K I · Futur II',
+  a: 'Konjunktiv I · Präsens',
+  b: 'Konjunktiv I · Perfekt',
+  c: 'Konjunktiv I · Futur I',
+  d: 'Konjunktiv II · Gegenwart',
+  e: 'Konjunktiv II · Vergangenheit',
+  f: 'Konjunktiv I · Futur II',
 };
 export function formen(x, pass) {
   const { v, p, k, ki, prefix, sein } = x;
@@ -79,7 +79,8 @@ export function pool(o, bonus = false) {
   if (!bonus && o.funktion)
     examples.forEach(([sentence, tip], j) =>
       add('modus', 'Funktionen erkennen', {
-        prompt: 'Welcher Modus drückt die Aussage aus?',
+        prompt:
+          'Lies den Satz und wähle den Modus der Aussage. Achte bei einem Bericht auf den Teil nach dem Komma.',
         sentence,
         tip,
         options: modes,
@@ -102,7 +103,8 @@ export function pool(o, bonus = false) {
       const answer = strong ? x.k + 'n' : 'würden ' + v;
       add('ersatz', 'Ersatzformen', {
         prompt:
-          'Indirekte Rede im Plural. Nutze ' + (strong ? 'den einfachen Konjunktiv II.' : 'die würde-Form.'),
+          'Ergänze die indirekte Rede für „sie“ in der Mehrzahl. Verwende ' +
+          (strong ? 'den einfachen Konjunktiv II.' : 'die würde-Form.'),
         sentence: 'Mira und Luis sagen, sie ___ ' + middle + (strong && prefix ? ' ' + prefix : '') + '.',
         v,
         answer,
@@ -112,7 +114,7 @@ export function pool(o, bonus = false) {
           '“ ist auch Indikativ. ' +
           (strong
             ? 'Setze die Pluralendung -n an ' + x.k + '.'
-            : 'Auch der einfache K II gleicht dem Präteritum. Nutze würden + Infinitiv.'),
+            : 'Auch der einfache Konjunktiv II gleicht dem Präteritum. Nutze würden + Infinitiv.'),
       });
     }
     for (const pass of [false, true]) {
@@ -144,10 +146,10 @@ export function pool(o, bonus = false) {
             ? 'Vorgangspassiv mit werden.'
             : prefix
               ? 'Achte auf die trennbare Vorsilbe.'
-              : 'Aktiv in der 3. Person Singular.',
+              : 'Aktiv in der dritten Person Singular.',
           {
-            a: 'K I von werden ist „werde“. Im Aktiv steht meist der Stamm mit -e.',
-            b: 'K I von haben oder sein + Partizip II. Im Passiv folgt „worden“.',
+            a: 'Konjunktiv I von werden ist „werde“. Im Aktiv steht meist der Stamm mit -e.',
+            b: 'Konjunktiv I von haben oder sein + Partizip II. Im Passiv folgt „worden“.',
             c: 'werde + Infinitiv. Im Passiv endet die Form auf „werden“.',
             d: 'Im Aktiv hilft der Präteritumstamm, oft mit Umlaut. Im Passiv steht würde + Partizip II.',
             e: 'hätte oder wäre + Partizip II. Im Passiv immer wäre + Partizip II + worden.',
@@ -179,14 +181,20 @@ export function pool(o, bonus = false) {
         };
         const id = t + (pass ? 'p' : 'a');
         const prompt =
-          'Bilde ' + title + '.' + (t === 'd' && !pass ? ' Einfache Form oder würde + Infinitiv.' : '');
+          'Setze das Verb in den ' +
+          zeit[t].replace(' · ', ' (') +
+          '). Der Satz soll im ' +
+          voice +
+          ' stehen.' +
+          (t === 'd' && !pass ? ' Du kannst auch die Form mit „würde“ verwenden.' : '');
         const sentence = source + '.';
         if (!bonus || t === 'f' || pass) add(id, title, { ...base, prompt, sentence });
         if (obj && o.aktiv && o.passiv && (bonus ? o.transfer : o.wechsel)) {
           const from = pass ? original : join(subject, 'wird', mid, x.p);
           add(id, title, {
             ...base,
-            prompt: 'Wechsle ins ' + voice + ' und bilde ' + zeit[t] + '.',
+            prompt:
+              'Forme den Satz ins ' + voice + ' um. Verwende den ' + zeit[t].replace(' · ', ' (') + ').',
             sentence: from + '.',
             target: start + ' … ' + mid + ' …',
           });
@@ -200,7 +208,12 @@ export function pool(o, bonus = false) {
           }[t];
           add(id, title, {
             ...base,
-            prompt: 'Gib die Aussage indirekt wieder. ' + title,
+            prompt:
+              'Gib die Aussage in indirekter Rede wieder. Verwende den ' +
+              zeit[t].replace(' · ', ' (') +
+              ') im ' +
+              voice +
+              '.',
             sentence: '„' + direct + '.“',
             target: 'Lea berichtet, ' + (pass ? start.toLowerCase() : start) + ' … ' + mid + ' …',
           });
@@ -238,7 +251,10 @@ export function choose(list, s, adapt) {
   if (!q.options && !q.target && q.full) {
     const type = s.round.length % 6;
     if ((type === 1 || type === 5) && q.answer.includes(' ')) {
-      q.prompt = 'Setze die Verbteile zusammen. ' + q.title;
+      q.prompt =
+        'Wähle die passenden Verbteile in der richtigen Reihenfolge aus. Bilde den ' +
+        q.title.replace('★ ', '').replace(' · ', ' (').replace(' · ', ') im ') +
+        '.';
       q.parts = shuffle(
         [...q.answer.split(' '), q.answer.includes('worden') ? 'geworden' : 'worden', 'habe', 'wäre'].filter(
           (w, j, a) => a.indexOf(w) === j,
@@ -258,7 +274,10 @@ export function choose(list, s, adapt) {
         q.tip = 'Prüfe zuerst das Hilfsverb. Steht am Ende ein Partizip, ein Infinitiv oder „worden“?';
       }
     } else if (type === 4 && q.answer.includes('worden')) {
-      q.prompt = 'Repariere die Verbform. ' + q.title;
+      q.prompt =
+        'Im Satz ist ein Verbteil falsch. Gib die vollständige, korrigierte Verbform ein. Gesucht ist der ' +
+        q.title.replace('★ ', '').replace(' · ', ' (').replace(' · ', ') im ') +
+        '.';
       q.sentence = q.full.replace(/\bworden\b/, 'geworden');
     }
   }

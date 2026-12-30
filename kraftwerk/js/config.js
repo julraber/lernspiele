@@ -9,13 +9,13 @@ export const groups = [
       ersatz: 'Ersatzformen',
     },
   ],
-  ['Zeiten', { jetzt: 'Gegenwart', vor: 'Vergangenheit', nach: 'Futur I (K I)' }],
+  ['Zeiten', { jetzt: 'Gegenwart', vor: 'Vergangenheit', nach: 'Futur I (Konjunktiv I)' }],
   ['Formen', { aktiv: 'Aktiv', passiv: 'Vorgangspassiv', wechsel: 'Umformungen zwischen Aktiv und Passiv' }],
   [
     'Zusatzrunde nach 100 %',
     {
       extra: 'Expertenlabor',
-      futur: 'Futur II (K I)',
+      futur: 'Futur II (Konjunktiv I)',
       komplex: 'Passiv im Expertenlabor',
       transfer: 'Umformungen im Expertenlabor',
     },

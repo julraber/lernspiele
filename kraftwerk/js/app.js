@@ -1,3 +1,5 @@
+import { city, places } from './stadt.js';
+import { board, puzzle } from './netz.js';
 import { standard } from './config.js';
 import { daten } from './daten.js';
 import { pool, choose, correct, formen, zeit } from './motor.js';
@@ -13,16 +15,34 @@ const config = JSON.stringify(o);
 const fresh = { n: 0, x: 0, round: [], bonus: false, miss: 0, errors: {}, recent: [], verbs: [], config };
 let s = L.allesFrei ? { ...fresh } : JSON.parse(localStorage.getItem(key) || 'null') || { ...fresh };
 if (s.config !== config) s = { ...fresh, errors: s.errors, recent: s.recent, verbs: s.verbs };
-const stations = [
-  'Ventile öffnen',
-  'Pumpen starten',
-  'Turbine antreiben',
-  'Generator koppeln',
-  'Kühlung prüfen',
-  'Speicher laden',
-  'Netz verbinden',
-  'Reaktor zünden',
-];
+const stations = places.map((p) => p[0]);
+// Bestehende Spielstände übernehmen, schon gelöste Abschnitte bleiben erhalten.
+if (!s.lights) {
+  s.lights = stations.map((_, i) => i).slice(0, Math.floor((s.n * 8) / size));
+  s.q = null;
+}
+function showMap(win) {
+  window.scrollTo(0, 0);
+  $('#city').hidden = false;
+  $('.plant').hidden = $('.panel').hidden = true;
+  city(
+    s,
+    (i) => {
+      s.place = i;
+      save();
+      render();
+    },
+    win,
+  );
+}
+function home() {
+  if (!s.bonus && !s.board) showMap();
+  else render();
+}
+$('.brand').onclick = (e) => {
+  e.preventDefault();
+  home();
+};
 function save() {
   if (L.allesFrei) return;
   localStorage.setItem(key, JSON.stringify(s));
@@ -34,41 +54,51 @@ function save() {
   });
 }
 function render() {
+  window.scrollTo(0, 0);
   const count = s.bonus ? s.x : s.n,
     total = s.bonus ? goal : size;
   const done = count >= total;
-  const pos = Math.floor((count * 8) / total);
-  $('#systems').innerHTML = stations
-    .map(
-      (a, i) =>
-        '<span title="' +
-        a +
-        '" class="' +
-        (pos > i ? 'lit' : pos === i ? 'current' : '') +
-        '">' +
-        (pos > i ? '✓' : i + 1) +
-        '</span>',
-    )
-    .join('');
-  $('#phase').textContent = s.bonus ? '★ Expertenlabor' : 'Kraftwerk  /  Runde ' + (s.r || 1);
-  $('#station').textContent = done
-    ? s.bonus
-      ? 'Meisterleistung!'
-      : 'Strom fließt!'
-    : s.bonus
-      ? 'Leistung steigern'
-      : stations[pos];
-  $('#meter').textContent = count + ' von ' + total + ' Energiezellen geladen';
-  $('#cells').innerHTML = Array.from(
-    { length: total },
-    (_, i) => '<i class="' + (i < count ? 'on' : '') + '"></i>',
-  ).join('');
+  $('#city').hidden = true;
+  $('.plant').hidden = $('.panel').hidden = false;
+  const el = $('#task');
+  const pos = s.bonus ? Math.floor((count * 8) / total) : s.lights.length;
+  const start = s.bonus ? 0 : Math.ceil((pos * size) / 8);
+  const end = s.bonus ? total : Math.ceil(((pos + 1) * size) / 8);
+  const name = s.bonus ? 'Expertenlabor' : stations[s.place];
+  $('#phase').textContent = s.bonus ? '★ Expertenlabor' : 'Lichterstadt · ' + pos + ' von 8 Orten am Netz';
+  $('#station').textContent = done && (s.bonus || pos === 8) ? 'Das Fest läuft!' : name;
+  $('#meter').textContent =
+    done && (s.bonus || pos === 8)
+      ? 'Alle Anschlüsse sind aktiv.'
+      : count - start + ' von ' + (end - start) + ' Energiezellen geladen';
+  $('#cells').innerHTML = done
+    ? ''
+    : Array.from(
+        { length: end - start },
+        (_, i) => '<i class="' + (i < count - start ? 'on' : '') + '"></i>',
+      ).join('');
+  $('#systems').textContent = done ? '' : s.bonus ? 'Lade die Reserve für die Zugabe.' : places[s.place][1];
   $('.plant').style.setProperty('--energy', count / total);
   $('#number').textContent = done
     ? 'Auftrag erfüllt'
-    : 'Schaltpult  /  ' + String(count + 1).padStart(2, '0');
+    : 'Generator · ' + Math.min(count + 1, total) + ' / ' + total;
   $('#book').hidden = !o.hilfe;
-  const el = $('#task');
+  $('#map').hidden = s.bonus;
+  $('#map').onclick = () => showMap();
+  if (!s.bonus && pos < 8 && count >= end) {
+    $('#map').hidden = true;
+    $('#number').textContent = 'Schaltplan · ' + (pos + 1);
+    s.board ??= board(pos);
+    puzzle(el, s.board, name, save, () => {
+      const completed = s.place;
+      s.lights.push(completed);
+      s.board = null;
+      s.place = null;
+      save();
+      showMap(completed);
+    });
+    return;
+  }
   if (done) {
     el.innerHTML =
       '<h2>' +
@@ -82,8 +112,20 @@ function render() {
       '<button id="restart">Neue Runde</button>';
     if ($('#extra')) $('#extra').onclick = startBonus;
     $('#restart').onclick = () => {
-      Object.assign(s, { r: (s.r || 1) + 1, n: 0, x: 0, miss: 0, bonus: false, round: [], q: null });
-      render();
+      Object.assign(s, {
+        r: (s.r || 1) + 1,
+        n: 0,
+        x: 0,
+        miss: 0,
+        bonus: false,
+        round: [],
+        q: null,
+        lights: [],
+        place: null,
+        board: null,
+      });
+      save();
+      showMap();
     };
     save();
     return;
@@ -104,7 +146,7 @@ function render() {
         '</div>'
       : '<label for="entry"><b>' +
         q.v +
-        '</b> · Nur die Verbteile in Satzreihenfolge, mit Leerzeichen</label><div class="entry"><input id="entry" autocomplete="off" spellcheck="false" required maxlength="90" placeholder="Verbform …"><button class="go">Prüfen</button></div>' +
+        '</b> · Gib nur die Verbteile ein. Schreibe sie in der Reihenfolge des Satzes und trenne sie durch Leerzeichen.</label><div class="entry"><input id="entry" autocomplete="off" spellcheck="false" required maxlength="90" placeholder="Verbform …"><button class="go">Prüfen</button></div>' +
         (q.parts
           ? '<div class="parts">' +
             q.parts.map((a) => '<button type="button">' + a + '</button>').join('') +
@@ -123,7 +165,14 @@ function render() {
     $('#jump').onchange = (e) => {
       const j = +e.target.value;
       if (j === 8) return startBonus();
-      Object.assign(s, { bonus: false, n: Math.ceil((j * size) / 8), q: null });
+      Object.assign(s, {
+        bonus: false,
+        n: Math.ceil((j * size) / 8),
+        q: null,
+        place: j,
+        lights: stations.map((_, i) => i).slice(0, j),
+        board: null,
+      });
       render();
     };
   }
@@ -172,21 +221,11 @@ function render() {
             : q.full
           : q.answer + ' · ' + q.tip);
     note.insertAdjacentHTML('afterend', '<button class="go" id="next">Weiter →</button>');
-    if (Math.floor(((count + 1) * 8) / total) > pos) {
-      const cell = $('#systems').children[pos];
-      if (cell) {
-        cell.className = 'lit';
-        cell.textContent = '✓';
-      }
-      note.insertAdjacentHTML(
-        'beforeend',
-        '<p>⚡ ' + (s.bonus ? 'Reserve verstärkt!' : stations[pos] + ' · geschafft!') + '</p>',
-      );
-    }
+    if (count + 1 === end) $('#next').textContent = s.bonus ? 'Zum Fest →' : 'Leitungen verbinden →';
     $('#next').onclick = render;
     $('#next').focus();
     $('#cells i:not(.on)')?.classList.add('on');
-    $('#meter').textContent = count + 1 + ' von ' + total + ' Energiezellen geladen';
+    $('#meter').textContent = count + 1 - start + ' von ' + (end - start) + ' Energiezellen geladen';
   }
 }
 function startBonus() {
@@ -206,7 +245,7 @@ function table() {
   const x = daten.find((x) => x.v === $('#verb').value);
   const cell = (a) => a.map((w) => '<b>' + w + '</b>').join(' ');
   $('#forms').innerHTML =
-    '<table><tr><th>3. Person Sg.</th><th>Aktiv</th><th>Passiv</th></tr>' +
+    '<table><tr><th>dritte Person Singular</th><th>Aktiv</th><th>Passiv</th></tr>' +
     Object.entries(zeit)
       .filter(([t]) => t !== 'f' || s.bonus)
       .map(
@@ -223,5 +262,7 @@ function table() {
     '</table>';
 }
 $('#verb').onchange = table;
-if (normal.length) render();
-else $('#task').textContent = 'Bitte die Lehrkraft, mindestens eine passende Form freizuschalten.';
+if (normal.length) {
+  save();
+  home();
+} else $('#task').textContent = 'Bitte die Lehrkraft, mindestens eine passende Form freizuschalten.';

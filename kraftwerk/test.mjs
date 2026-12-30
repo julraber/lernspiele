@@ -35,3 +35,14 @@ Math.random = () => 0.1;
 assert.equal(choose(list, s, true).id, 'bp');
 Math.random = random;
 console.log('OK');
+import { board, flow, turn } from './js/netz.js';
+for (let n = 0; n < 800; n++) {
+  const b = board(n);
+  assert.ok(!flow(b.tiles).won);
+  for (const i of b.path) {
+    let j = 0;
+    while (b.tiles[i] !== b.solution[i] && j++ < 4) b.tiles[i] = turn(b.tiles[i]);
+  }
+  assert.ok(flow(b.tiles).won);
+}
+console.log('800 Schaltpläne lösbar');

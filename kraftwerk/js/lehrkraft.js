@@ -14,7 +14,7 @@ export function panel(game) {
          .join('')}</fieldset>`,
    )
    .join('')}
- <p class="muted">Ersatzformen brauchen K II, Aktiv und Gegenwart. Umformungen brauchen beide Formen. Das Expertenlabor nutzt die freigegebenen Modi und greift für Futur II auf K I zurück.</p>
+ <p class="muted">Ersatzformen brauchen Konjunktiv II, Aktiv und Gegenwart. Umformungen brauchen beide Formen. Das Expertenlabor nutzt die freigegebenen Modi und greift für Futur II auf Konjunktiv I zurück.</p>
  <p role="status"></p><button class="btn" type="button">Einstellungen speichern</button></details>`;
 }
 export function setup(game, save, toast) {
@@ -37,7 +37,7 @@ export function setup(game, save, toast) {
       !form && !o.funktion
         ? 'Bitte eine mögliche Kombination aus Modus, Zeit und Form wählen.'
         : o.extra && !bonus
-          ? 'Für das Expertenlabor bitte Futur II mit K I, Passivaufgaben oder Umformungen aktivieren.'
+          ? 'Für das Expertenlabor bitte Futur II mit Konjunktiv I, Passivaufgaben oder Umformungen aktivieren.'
           : '';
     note.textContent = error;
     box.querySelector('button').disabled = !!error;
@@ -64,7 +64,11 @@ export function setup(game, save, toast) {
 export function overview(rows, esc) {
   const map = new Map();
   for (const a of rows) {
-    const e = map.get(a.aufgabe) || { name: a.titel, n: 0, bad: 0 };
+    const e = map.get(a.aufgabe) || {
+      name: (a.titel || '').replace(/\bK (II?)\b/g, 'Konjunktiv $1'),
+      n: 0,
+      bad: 0,
+    };
     e.n += a.versuche;
     e.bad += a.fehler;
     map.set(a.aufgabe, e);
