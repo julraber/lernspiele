@@ -79,9 +79,10 @@ main {
   height: 100%;
   right: 0;
   top: 0;
-  width: 56%;
+  width: 58%;
+  object-position: 50% 43%;
   object-fit: cover;
-  mask-image: linear-gradient(90deg, transparent, #000 24%);
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
   filter: brightness(calc(0.76 + var(--energy) * 0.38));
 }
 small {
@@ -555,4 +556,317 @@ td b:first-child {
     margin: 2px 0 6px;
   }
 }
-.town button[data-place="4"] b { box-shadow: none; }
+.town button[data-place='4'] b {
+  box-shadow: none;
+}
+.town button svg {
+  overflow: visible;
+  pointer-events: none;
+}
+.town .smoke,
+.town .steam,
+.town .music-note,
+.town .broadcast,
+.town .beacon {
+  opacity: 0;
+}
+.town .power .broadcast {
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .power[data-place='4'] svg {
+    animation: sweep 11s linear infinite;
+  }
+  .power .beacon {
+    opacity: 1;
+  }
+  .beacon g {
+    --depth: calc(var(--side) * sin(var(--bearing)));
+    --across: calc(var(--side) * cos(var(--bearing)));
+  }
+  .beacon.rear g {
+    opacity: clamp(0, 0.35 - 4 * var(--depth), 0.58);
+  }
+  .beacon.front g {
+    opacity: clamp(0, 0.35 + 4 * var(--depth), 0.82);
+  }
+  .beacon circle {
+    transform-origin: 60px 25px;
+    transform: translate(calc(var(--reach) * var(--across)), calc(var(--reach) * var(--depth) * 0.28))
+      scale(calc(1 + 0.26 * var(--depth)), calc(1 - 0.35 * var(--depth) * var(--depth)));
+  }
+  .power .broadcast {
+    animation: transmit 3.6s ease-out infinite;
+    animation-delay: calc(var(--step) * 0.45s);
+    animation-fill-mode: backwards;
+  }
+  .power .smoke {
+    transform-origin: 92px 8px;
+    animation: drift 5.2s ease-out infinite;
+    animation-delay: calc(var(--step) * -1.3s);
+  }
+  .power .steam {
+    animation: steam 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--step) * -1.2s);
+  }
+  .power .music-note {
+    animation: melody 4.8s ease-out infinite;
+    animation-delay: calc(var(--step) * -1.2s);
+  }
+  .power[data-place='2'] .lamp {
+    animation: oven 3.7s ease-in-out infinite alternate;
+  }
+}
+@keyframes transmit {
+  0%,
+  62%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  32% {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  18% {
+    opacity: 0.62;
+  }
+  65% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(24px, -43px) scale(2.2);
+  }
+}
+@keyframes steam {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate(2px, -4px);
+  }
+  100% {
+    transform: translate(-3px, -21px);
+  }
+}
+@keyframes melody {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-7px, -29px) rotate(-12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -56px) rotate(15deg);
+  }
+}
+@keyframes oven {
+  from {
+    fill: #ffab52;
+    filter: drop-shadow(0 0 3px #ff893d);
+  }
+  to {
+    fill: #fff0a8;
+    filter: drop-shadow(0 0 8px #ffb84c);
+  }
+}
+
+@property --bearing {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: true;
+}
+@keyframes sweep {
+  from {
+    --bearing: 0deg;
+  }
+  to {
+    --bearing: 360deg;
+  }
+}
+#guide {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 20px;
+  background: #10293c;
+  border-radius: 22px 22px 0 0;
+  color: #153342;
+}
+#guide .mayor {
+  width: 102px;
+  aspect-ratio: 1;
+  background: url(../buergermeisterin.webp) left center / 300% 100% no-repeat;
+  align-self: end;
+  margin-bottom: -10px;
+  flex: none;
+}
+#guide[data-mood="hint"] .mayor {background-position: center;}
+#guide[data-mood="happy"] .mayor {background-position: right center;}
+.speech {
+  position: relative;
+  flex: 1;
+  background: #fff9e8;
+  padding: 11px 16px;
+  border-radius: 16px;
+  line-height: 1.35;
+}
+.speech:before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 46%;
+  border: 6px solid transparent;
+  border-right: 9px solid #fff9e8;
+  border-left: 0;
+}
+.speech strong {
+  display: block;
+  color: #126957;
+  font-size: 14px;
+  margin-bottom: 3px;
+}
+#guide[data-mood='happy'] .speech {
+  background: #d6ffed;
+}
+#guide[data-mood='happy'] .speech:before {
+  border-right-color: #d6ffed;
+}
+#reset {
+  flex: none;
+  color: #fff4d8;
+  background: #203e51;
+  border-color: #52818c;
+  padding: 8px 11px;
+  font-size: 15px;
+}
+#reset:hover {
+  border-color: #ffcf61;
+}
+#confirm-reset {
+  max-width: min(460px, 94vw);
+}
+#confirm-reset .row {
+  flex-wrap: wrap;
+  margin: 20px 0 0;
+}
+#city .night,
+main .plant {
+  border-radius: 0;
+  padding-top: 0;
+  background: #10293c;
+}
+#city .night {
+  padding-bottom: 16px;
+}
+#city h1 {
+  font-size: clamp(18px, 2.4vw, 25px);
+  margin: 0;
+}
+#city .atlas {
+  margin-top: 10px;
+}
+main .plant > div {
+  padding-block: 20px;
+}
+main .plant h1 {
+  font-size: 24px;
+  margin: 2px 0;
+}
+@media (min-width: 681px) {
+
+}
+@media (max-width: 600px) {
+
+  main .plant > div {width:65%;padding:14px}
+}
+main {
+  margin-top: 12px;
+}
+main :is(button, input, select) {
+  scroll-margin-top: 155px;
+}
+@media (max-width: 680px) {
+  #guide {
+    gap: 9px;
+    padding: 8px 7px;
+  }
+  #guide .mayor {
+    width: clamp(58px, 18vw, 82px);
+    margin-bottom: -8px;
+  }
+  #reset {
+    font-size: 22px;
+    line-height: 1;
+    padding: 6px;
+  }
+  #reset span {
+    display: none;
+  }
+  .speech {
+    font-size: 13px;
+    padding: 7px 9px;
+    border-radius: 12px;
+  }
+  .speech strong {
+    font-size: 12px;
+    margin: 0;
+  }
+  #city .atlas {
+    margin-top: 5px;
+    width: min(100%, max(238px, calc((100svh - 260px) * 0.71428)));
+  }
+  #city .night {
+    padding-bottom: 8px;
+  }
+  #city h1 {
+    font-size: 16px;
+  }
+}
+
+/* Die Kulisse umfasst die Sprechblase und den Stationsbereich. */
+main:has(.plant:not([hidden])) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+}
+main:has(.plant:not([hidden])) #guide {
+  grid-area:1/1;
+  background:transparent;
+}
+main .plant {
+  grid-area:1/1/3/2;
+  display:grid;
+  grid-template-rows:subgrid;
+  border-radius:22px 22px 0 0;
+}
+main .plant > div {
+  grid-row:2;
+  align-self:center;
+  box-sizing:border-box;
+}
+main .plant img {
+  width:61%;
+  mask-image:linear-gradient(to right,transparent,#000 38%);
+}
+@media(min-width:681px){
+  main .plant > div{min-height:208px;display:flex;flex-direction:column;justify-content:center}
+}
+@media(max-width:680px){
+  main .plant img {width:53%;mask-image:linear-gradient(to right,transparent,#000 56%)}
+}

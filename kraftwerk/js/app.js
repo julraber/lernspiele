@@ -1,3 +1,4 @@
+import { say } from './funki.js';
 import { city, places } from './stadt.js';
 import { board, puzzle } from './netz.js';
 import { standard } from './config.js';
@@ -21,6 +22,27 @@ if (!s.lights) {
   s.lights = stations.map((_, i) => i).slice(0, Math.floor((s.n * 8) / size));
   s.q = null;
 }
+function newRound() {
+  s = {
+    ...fresh,
+    r: (s.r || 1) + 1,
+    round: [],
+    lights: [],
+    errors: s.errors,
+    verbs: s.verbs,
+    recent: s.recent,
+  };
+  save();
+  showMap();
+}
+const confirmReset = $('#confirm-reset');
+$('#reset').onclick = () => {
+  confirmReset.returnValue = 'cancel';
+  confirmReset.showModal();
+};
+confirmReset.onclose = () => {
+  if (confirmReset.returnValue === 'reset') newRound();
+};
 function showMap(win) {
   window.scrollTo(0, 0);
   $('#city').hidden = false;
@@ -89,6 +111,10 @@ function render() {
     $('#map').hidden = true;
     $('#number').textContent = 'Schaltplan · ' + (pos + 1);
     s.board ??= board(pos);
+    say(
+      name + ' · Schaltplan',
+      'Drehe die Felder vom Blitz zur Lampe. Die leuchtende Linie zeigt dir, wie weit der Strom fließt.',
+    );
     puzzle(el, s.board, name, save, () => {
       const completed = s.place;
       s.lights.push(completed);
@@ -100,6 +126,16 @@ function render() {
     return;
   }
   if (done) {
+    say(
+      'Lichterfest',
+      s.bonus
+        ? 'Auch die Zugabe läuft! Mit „Neue Runde“ starten wir wieder von vorn.'
+        : extra.length
+          ? 'Alle acht Orte haben Strom! Für die Zugabe kannst du jetzt ins Expertenlabor.'
+          : 'Geschafft! Starte eine neue Runde, wenn du weiterüben möchtest.',
+      'happy',
+    );
+
     el.innerHTML =
       '<h2>' +
       (s.bonus ? 'Auch die Reserve läuft.' : 'Das Kraftwerk versorgt die Stadt.') +
@@ -111,26 +147,25 @@ function render() {
       (extra.length && !s.bonus ? '<button class="go" id="extra">★ Expertenlabor starten</button> ' : '') +
       '<button id="restart">Neue Runde</button>';
     if ($('#extra')) $('#extra').onclick = startBonus;
-    $('#restart').onclick = () => {
-      Object.assign(s, {
-        r: (s.r || 1) + 1,
-        n: 0,
-        x: 0,
-        miss: 0,
-        bonus: false,
-        round: [],
-        q: null,
-        lights: [],
-        place: null,
-        board: null,
-      });
-      save();
-      showMap();
-    };
+    $('#restart').onclick = newRound;
     save();
     return;
   }
   const q = (s.q ??= choose(s.bonus ? extra : normal, s, o.adapt));
+  const location = name + ' · Aufgabe ' + (count - start + 1) + '/' + (end - start);
+  say(
+    location,
+    q.options
+      ? 'Lies den Satz und tippe auf die passende Antwort.'
+      : q.parts
+        ? 'Tippe die Verbteile in der richtigen Reihenfolge an. Prüfe dann deine Lösung.'
+        : q.id === 'ersatz'
+          ? 'Achte auf die Mehrzahl. Gib nur die Verbteile ein.'
+          : q.target
+            ? 'Schau auf die Lücken im Zielsatz. Gib nur die fehlenden Verbteile ein.'
+            : 'Forme „' + q.v + '“ um. Gib nur die Verbteile in der Reihenfolge des Satzes ein.',
+  );
+
   save();
   el.innerHTML =
     '<h2>' +
@@ -194,6 +229,11 @@ function render() {
       if (!s.bonus) s.miss++;
       s.errors[q.id] = Math.min(5, (s.errors[q.id] || 0) + 2);
       q.attempts = (q.attempts || 0) + 1;
+      say(
+        location,
+        q.attempts >= 2 ? 'Lies die Lösung unter der Aufgabe und probiere es noch einmal.' : q.tip,
+        'hint',
+      );
       note.className = 'bad';
       note.textContent =
         'Versuch es noch einmal. ' + q.tip + (q.attempts >= 2 ? ' Lösung zum Üben → ' + q.answer : '');
@@ -210,6 +250,18 @@ function render() {
     s.q = null;
     save();
     $('#solve').remove();
+    const left = end - count - 1;
+    say(
+      name + ' · ' + (count - start + 1) + '/' + (end - start) + ' Zellen',
+      left
+        ? 'Das passt! ' +
+            (left === 1 ? 'Noch eine Zelle fehlt.' : 'Noch ' + left + ' Zellen fehlen.') +
+            ' Tippe auf „Weiter“.'
+        : s.bonus
+          ? 'Die Reserve ist voll. Auf zum Fest!'
+          : 'Der Generator ist voll! Tippe auf „Leitungen verbinden“.',
+      'happy',
+    );
     note.className = 'good';
     note.textContent =
       '✓ Zelle geladen! ' +
@@ -265,4 +317,7 @@ $('#verb').onchange = table;
 if (normal.length) {
   save();
   home();
-} else $('#task').textContent = 'Bitte die Lehrkraft, mindestens eine passende Form freizuschalten.';
+} else {
+  $('#reset').hidden = true;
+  say('Kraftwerk', 'Bitte die Lehrkraft, mindestens eine passende Form freizuschalten.');
+}

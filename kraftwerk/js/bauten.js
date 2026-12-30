@@ -8,17 +8,29 @@ const shop = (cafe) => `
 <path fill="${cafe ? '#287282' : '#b15850'}" d="M7 39L22 15H98L113 39Z"/>
 <path stroke="#ffe0a2" d="M23 18H97"/>
 <rect x="30" y="23" width="60" height="22" rx="8" fill="#57364a"/>
-${cafe ? '<path fill="#ffeac1" d="M48 27H68Q68 41 58 41T48 27ZM68 28H74Q75 35 67 35"/><path stroke="#fff4dd" d="M55 22q-5 -4 0 -9M62 22q-5 -4 0 -9"/>' : '<ellipse fill="#ffbf60" cx="60" cy="33" rx="19" ry="7"/><path stroke="#a76233" d="M49 28l4 5m5-6 4 5m5-5 4 5"/>'}
+${cafe ? '<path fill="#ffeac1" d="M48 27H68Q68 41 58 41T48 27ZM68 28H74Q75 35 67 35"/>' : '<ellipse fill="#ffbf60" cx="60" cy="33" rx="19" ry="7"/><path stroke="#a76233" d="M49 28l4 5m5-6 4 5m5-5 4 5"/>'}
 ${panes(22, 59, 3, 13, 23)}<path fill="#423554" d="M76 96V57H98V96Z"/>${panes(80, 62, 1, 14, 18)}
 <path d="M12 86H72V92H12Z" fill="#a6644c"/>
 ${repeat(9, (i) => `<path fill="${i % 2 ? '#ffedcc' : cafe ? '#218d86' : '#df6255'}" d="M${15 + i * 10} 45h10l${i - 3} 10q-5 10-11 0Z"/>`)}
 ${repeat(6, (i) => `<circle cx="${21 + i * 9}" cy="84" r="4" fill="${i % 2 ? '#e78296' : '#6dc091'}"/>`)}`;
+// Weiche Lichtquerschnitte in zunehmender Entfernung vom Lampenhaus.
+// Die vordere Hälfte liegt über der Fassade, die hintere hinter dem Dach.
+function beams(layer) {
+  return `<g class="beacon ${layer}" stroke="none" fill="url(#strahl)">${repeat(
+    2,
+    (side) =>
+      `<g style="--side:${side ? -1 : 1}">${repeat(23, (i) => {
+        const t = (i + 1) / 23;
+        return `<circle cx="60" cy="25" r="${6 + 24 * t}" opacity="${0.48 * (1 - t) ** 1.25}" style="--reach:${125 * t}px"/>`;
+      })}</g>`,
+  )}</g>`;
+}
 export const art = [
   `<path fill="#e1ae80" d="M8 96V51H112V96Z"/><path d="M3 53L13 34H107L117 53Z" fill="#50788b"/>
 ${panes(13, 62, 2, 9, 20)}${panes(85, 62, 2, 9, 20)}
 <path fill="#f3d09e" d="M38 96V32L60 13 82 32V96Z"/><path fill="#c85a45" d="M28 34L60 5 92 34 85 39 60 17 35 39Z"/>
 <circle cx="60" cy="40" r="13" fill="#fff3cd"/><path d="M60 30V40L67 44" fill="none" stroke-width="3"/>
-<path class="lamp" d="M46 96V75a14 14 0 0128 0V96Z"/><path d="M60 62V96M46 76H74M6 96H114" stroke-width="3"/> `,
+<path class="lamp" d="M46 96V75a14 14 0 0128 0V96Z"/><path d="M6 96H114" stroke-width="3"/> `,
   `<path d="M81 57L85 9H99L103 57Z" fill="#b3594e"/><path stroke="#ffdda5" stroke-width="5" d="M84 17H100M84 28H100"/>
 <path d="M7 96V47L41 26V46L75 26V46L110 26V96Z" fill="#ab6962"/>
 <path stroke="#f59d69" d="M12 48L38 32M46 48L72 32M80 48L106 32"/>
@@ -26,11 +38,14 @@ ${panes(13, 53, 6, 12, 10)}<path fill="#486073" d="M16 96V70H64V96Z"/><path stro
 <circle cx="87" cy="80" r="13" fill="#ffc056" stroke-dasharray="5 3" stroke-width="5"/><circle cx="87" cy="80" r="5" fill="#344752"/>`,
   shop(false),
   `<path d="M40 72L60 12 80 72M49 44H71L43 65H77L49 44" fill="none" stroke="#bfd3de" stroke-width="4"/>
-<circle cx="60" cy="14" r="6" fill="#ff8776"/><path class="wave" stroke-width="4" d="M46 7Q34 16 46 27M74 7Q86 16 74 27M34 3Q15 16 34 35M86 3Q105 16 86 35"/>
+<circle cx="60" cy="14" r="6" fill="#ff8776"/>${repeat(3, (i) => `<g transform="translate(60 14) scale(${1 + i * 0.7})"><path class="broadcast" style="--step:${i}" fill="none" stroke="#ffe699" stroke-linecap="round" stroke-width="${3.5 / (1 + i * 0.7)}" d="M-12 -8Q-21 0 -12 8M12 -8Q21 0 12 8"/></g>`)}
 <path fill="#6ba6b7" d="M10 97V68H110V97Z"/><rect x="6" y="61" width="108" height="8" rx="3" fill="#e17766"/>
 ${panes(16, 75, 6, 11, 15)}<rect x="40" y="56" width="40" height="19" rx="5" fill="#22364f"/>
 <path d="M46 65H51L54 61 58 71 63 59 67 65H74" stroke="#ffb38b" fill="none"/>`,
-  `<path fill="#f6e5c4" d="M39 93L48 35H72L81 93Z"/>
+  `<defs>
+ <radialGradient id="strahl"><stop stop-color="#fffad1"/><stop offset=".58" stop-color="#ffeb9c" stop-opacity=".55"/><stop offset="1" stop-color="#ffe599" stop-opacity="0"/></radialGradient></defs>
+ ${beams('rear')}
+ <path fill="#f6e5c4" d="M39 93L48 35H72L81 93Z"/>
 <path d="M44 57L74 44 76 57 42 71ZM40 81L78 67 80 81 53 94H39Z" fill="#e35749"/>
 <path fill="#283f56" d="M33 35H87L77 42H43Z"/><rect class="lamp" x="44" y="17" width="32" height="17"/>
 <path d="M54 17V34M66 17V34M60 2V12M36 35V27H43M84 35V27H77" fill="none"/>
@@ -41,7 +56,7 @@ ${panes(16, 75, 6, 11, 15)}<rect x="40" y="56" width="40" height="19" rx="5" fil
 <path fill="#37495e" d="M35 101L50 90 64 92 70 101Z"/>
 <path fill="#82929b" d="M64 92L75 86 90 91 81 96Z"/>
 <path fill="#637687" d="M79 101L91 94 102 96 110 102Z"/>
-</g>`,
+</g>${beams('front')}`,
   `<path d="M32 98L60 47 88 98M21 98H99" stroke="#eda363" fill="none" stroke-width="6"/><circle cx="60" cy="47" r="38" stroke="#f9b883" stroke-width="4" fill="none"/>
 <g class="wheel">${repeat(12, (i) => `<g transform="rotate(${i * 30} 60 47)"><path d="M60 47V9" stroke="#bce2de"/><circle cx="60" cy="9" r="7" fill="${['#f37d72', '#72cec1', '#ffd17a'][i % 3]}"/><circle class="lamp" cx="60" cy="9" r="3"/></g>`)}</g><circle cx="60" cy="47" r="8" fill="#ffaf56"/>`,
   shop(true),
@@ -52,3 +67,19 @@ ${repeat(9, (i) => `<circle class="lamp" cx="${16 + i * 11}" cy="37" r="3"/>`)}
 <path d="M60 89V62L70 55" stroke="#ffe5c5" fill="none"/><circle cx="70" cy="55" r="4"/>
 <path fill="#ad725c" d="M4 88H116V97H4Z"/><path d="M35 97H85V102H35Z" fill="#d2a581"/>${panes(10, 91, 3, 6, 3)}${panes(84, 91, 3, 6, 3)}`,
 ];
+
+// Bewegte Details sind rein dekorativ. Ihre Startzeiten sind versetzt.
+art[1] += repeat(
+  4,
+  (i) => `<circle class="smoke" cx="92" cy="8" r="6" fill="#d3e2ea" stroke="none" style="--step:${i}"/>`,
+);
+art[6] += repeat(
+  3,
+  (i) =>
+    `<path class="steam" d="M${51 + i * 7} 25q-5 -5 0 -10t0 -10" fill="none" stroke="#fff8d6" stroke-width="2.6" stroke-linecap="round" style="--step:${i}"/>`,
+);
+art[7] += repeat(
+  4,
+  (i) =>
+    `<g transform="translate(${[38, 76, 53, 88][i]} 24)"><g class="music-note" style="--step:${i}" fill="${['#ffdf78', '#9bffef'][i % 2]}" stroke="none"><ellipse rx="4.3" ry="3.3"/><path d="M1 -1V-16L11 -13V-8L4 -11V0Z"/></g></g>`,
+);

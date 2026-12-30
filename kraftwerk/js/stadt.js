@@ -1,3 +1,4 @@
+import { say } from './funki.js';
 import { landscape, sites, portrait } from './plan.js';
 export const places = [
   [
@@ -45,8 +46,28 @@ import { art } from './bauten.js';
 export function city(s, go, win) {
   const el = document.querySelector('#city');
   const n = s.lights.length;
-  el.innerHTML = `<div class="night"><small>Konjunktiv-Kraftwerk · ${n} von 8 Orten</small><h1>${n === 8 ? 'Das Lichterfest beginnt!' : n ? 'Wo fehlt noch Strom?' : 'Stromausfall in Lichterstadt!'}</h1>
- <p>${n === 8 ? 'Das Riesenrad dreht sich, die Band spielt und die Boote leuchten. Du hast das Fest gerettet!' : n ? 'Wähle einen Ort mit Blitz. Jeder Anschluss bringt mehr Licht in die Stadt.' : 'Gleich beginnt das Lichterfest. Ein Sturm hat alle Leitungen verdreht. Du übernimmst das Kraftwerk. Wo schaltest du zuerst den Strom ein?'}</p>
+  const available = places.findIndex((_, i) => !s.lights.includes(i) && (i < 4 || s.lights.includes(i - 4)));
+  const next = win != null && win < 4 ? win + 4 : available;
+  const scene = 'Stadtplan · ' + n + '/8';
+  if (n === 8)
+    say(
+      scene,
+      (win != null ? places[win][2] + ' ' : '') + 'Du hast das Lichterfest gerettet! Tippe auf „Zum Fest“.',
+      'happy',
+    );
+  else if (win != null)
+    say(
+      places[win][0] + ' am Netz · ' + n + '/8',
+      places[win][2] + ' Mein nächster Tipp: ' + places[next][0] + '.',
+      'happy',
+    );
+  else if (!n && !s.n)
+    say(
+      scene,
+      'Ich bin Mira, eure Bürgermeisterin. Hilf mir, das Lichterfest zu retten! Wähle einen Ort mit Blitz.',
+    );
+  else say(scene, 'Wähle einen Ort mit Blitz. Wie wäre es mit „' + places[next][0] + '“?');
+  el.innerHTML = `<div class="night"><h1>${n === 8 ? 'Das Lichterfest beginnt!' : n ? 'Wo fehlt noch Strom?' : 'Stromausfall in Lichterstadt!'}</h1>
  <div class="atlas"><div class="town">${landscape(s.lights)}${places
    .map(([name], i) => {
      const on = s.lights.includes(i),
@@ -62,13 +83,14 @@ export function city(s, go, win) {
    })
    .join(
      '',
-   )}</div></div></div><div class="dispatch">${win != null ? '<strong>⚡ ' + places[win][0] + ' am Netz!</strong> ' + places[win][2] : ''}
- ${n === 8 ? '<button class="go" id="finale">Zum Fest →</button>' : '<div id="mission" aria-live="polite"><p>Tippe auf ein Gebäude mit Blitz. Lade den Generator mit Sprachaufgaben zum Indikativ und zu beiden Konjunktiven. Drehe dann die Leitungen, bis der Strom fließt.</p></div>'}</div>`;
+   )}</div></div></div><div class="dispatch"> ${n === 8 ? '<button class="go" id="finale">Zum Fest →</button>' : '<div id="mission" aria-live="polite"><p>Tippe auf ein Gebäude mit Blitz. Lade den Generator mit Sprachaufgaben zum Indikativ und zu beiden Konjunktiven. Drehe dann die Leitungen, bis der Strom fließt.</p></div>'}</div>`;
   for (const btn of el.querySelectorAll('.town button:disabled:not(.power)')) {
     btn.disabled = false;
     btn.classList.add('locked');
     btn.onclick = () => {
-      el.querySelector('#mission').textContent = btn.title + '. Dann kannst du diesen Ort versorgen.';
+      el.querySelectorAll('.selected').forEach((x) => x.classList.remove('selected'));
+      say(places[+btn.dataset.place][0], btn.title + '. Dann kannst du diesen Ort versorgen.', 'hint');
+      el.querySelector('#mission').textContent = btn.title + '.';
     };
   }
   if (n === 8) {
@@ -79,6 +101,10 @@ export function city(s, go, win) {
     btn.onclick = () => {
       const i = +btn.dataset.place;
       el.querySelectorAll('[data-place]').forEach((x) => x.classList.toggle('selected', x === btn));
+      say(
+        places[i][0],
+        'Tippe auf „Generator starten“. Mit jeder richtigen Antwort lädst du eine Zelle. Danach verbinden wir die Leitungen.',
+      );
       const box = el.querySelector('#mission');
       box.innerHTML =
         '<p><b>' +

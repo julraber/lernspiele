@@ -23,6 +23,12 @@
   <div class="totals" id="totals" aria-label="Gesammelte Sterne"></div>
 </header>
 <main>
+<aside id="guide" aria-label="Bürgermeisterin Mira begleitet dich">
+<div class="mayor" aria-hidden="true"></div>
+<div class="speech" role="status" aria-atomic="true"><strong id="where"></strong><span id="words"></span></div>
+<button id="reset" aria-label="Runde neu starten" title="Runde neu starten">↻<span> Neustart</span></button>
+</aside>
+
 <section id="city" hidden></section>
 <section class="plant">
 <div><small id="phase"></small><h1 id="station"></h1><p id="meter"></p><div id="cells"></div><div id="systems" aria-label="Stationen"></div></div>
@@ -68,4 +74,10 @@
 <p>Konjunktiv I Perfekt drückt Vorzeitigkeit aus. Futur I blickt nach vorn, Futur II auf etwas bis dahin Abgeschlossenes. Konjunktiv II Gegenwart kann auch die Zukunft meinen.</p>
 </details></dialog>
 <script type="module" src="js/app.js"></script>
+<dialog id="confirm-reset" aria-labelledby="confirm-title">
+<form method="dialog">
+<h2 id="confirm-title">Lichterstadt neu starten?</h2>
+<p>Alle Orte werden wieder dunkel. Die geladenen Zellen und der aktuelle Schaltplan gehen verloren. Deine bisherigen Fehlerschwerpunkte und die Auswertung für die Lehrkraft bleiben erhalten.</p>
+<div class="row"><button value="cancel" autofocus>Weiterspielen</button><button class="go" value="reset">Neu starten</button></div>
+</form></dialog>
 </body></html>
