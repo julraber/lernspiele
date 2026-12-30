@@ -974,7 +974,7 @@ main .plant img {
   display: grid;
   align-items: center;
   overflow: auto;
-  background: #061b30aa;
+  background: #061b3055;
   padding: 12px;
   color: var(--ink);
 }
@@ -993,10 +993,6 @@ main .plant img {
 .results button {
   margin: 4px;
 }
-.finished .celebration,
-.finished .sky {
-  display: none;
-}
 @media (prefers-reduced-motion: no-preference) {
   .pulse {
     animation: festivalPulse 1.4s ease-in-out infinite alternate;
@@ -1012,7 +1008,7 @@ main .plant img {
     animation: waveArms 0.65s ease-in-out var(--beat) infinite alternate;
   }
   .spark {
-    animation: firework 3.5s ease-out 2;
+    animation: firework 3.5s ease-out infinite;
   }
   .results {
     animation: reveal 0.55s ease-out;
